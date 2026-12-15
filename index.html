@@ -160,6 +160,42 @@ textarea{min-height:90px} label{font-size:13px;font-weight:700;display:block;mar
 #himnario .favbtn{background:#fffdf6;border-color:#d9c391;color:#4a0f1c}
 #himnario .favbtn.on{background:#fbeec3;border-color:#d9a441;color:#7a4d05}
 #himnario .card .btn.ghost{background:transparent;color:#4a0f1c;border-color:#cbb27f}
+
+/* Himno abierto: hoja blanca a todo el ancho útil, texto grande centrado */
+#himnario.hymn-open{background:#fff;border:0;border-top:0;border-radius:0;box-shadow:none;padding:0;margin:-14px -14px -40px;min-height:calc(100dvh - var(--barh));color:#111}
+#hymnDetail{background:#fff;color:#111;min-height:calc(100dvh - var(--barh))}
+.hymn-topbar{position:sticky;top:var(--barh);z-index:6;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.97);padding:8px 8px 8px 4px;border-bottom:1px solid #eee}
+.hymn-iconbtn{flex:0 0 auto;width:44px;height:44px;min-height:44px;border:0;background:transparent;color:#111;font-size:26px;line-height:1;cursor:pointer;border-radius:50%}
+.hymn-toptitle{flex:1;min-width:0;font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+#himnario.hymn-open .favbtn{flex:0 0 auto;width:44px;height:44px;padding:0;border:0;background:transparent;color:#f59e0b;font-size:26px;line-height:1}
+#himnario.hymn-open .favbtn.on{background:transparent;border:0;color:#f59e0b}
+#himnario.hymn-open .fontctl{gap:4px;flex:0 0 auto}
+#himnario.hymn-open .fontctl button{width:40px;height:40px;min-height:40px;border:0;background:transparent;color:#555;font-size:17px}
+.hymn-sheet{width:100%;max-width:760px;margin:0 auto;padding:30px 10px 110px;text-align:center}
+#himnario.hymn-open .hdetail .hbig{display:none}
+#himnario.hymn-open .hdetail h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(32px,9.5vw,48px);line-height:1.18;color:#111;text-transform:uppercase;margin:0 auto 8px;max-width:100%}
+#hdBody{width:100%}
+#himnario.hymn-open .stanza{margin:38px auto 0;max-width:720px;text-align:center}
+#himnario.hymn-open .stanza .etag{font-family:Georgia,'Times New Roman',serif;font-size:clamp(25px,7vw,34px);font-weight:700;letter-spacing:0;text-transform:none;color:#111;margin-bottom:24px}
+#himnario.hymn-open .stanza p{line-height:1.55;margin:0 auto 14px;color:#111;overflow-wrap:break-word}
+.hymn-credit{margin-top:44px;font-size:12.5px;color:#777;text-align:center}
+#himnario.hymn-open .chapnav{margin-top:22px}
+#himnario.hymn-open .chapnav .btn{background:#fff;color:#111;border:1px solid #ddd}
+.hymn-present-btn{position:fixed;right:max(18px,calc((100vw - 680px)/2 + 18px));bottom:calc(20px + env(safe-area-inset-bottom));z-index:35;display:flex;align-items:center;gap:8px;border:0;border-radius:18px;background:#4b4b4b;color:#fff;font-weight:800;font-size:16px;padding:14px 18px;min-height:58px;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer}
+.hymn-present-btn:disabled{opacity:.45;cursor:default}
+.hymn-present-btn span{font-size:22px;line-height:1}
+/* Presentación: un párrafo o coro por pantalla, avance deslizando hacia abajo */
+.hymn-present{position:fixed;inset:0;z-index:90;background:#fff;color:#111}
+.hymn-present-slides{height:100dvh;overflow-y:auto;scroll-snap-type:y proximity;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.hymn-slide{min-height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:72px 14px 84px;width:100%}
+.hymn-slide-title{font-family:Georgia,'Times New Roman',serif;font-size:clamp(30px,9vw,46px);font-weight:700;line-height:1.18;text-transform:uppercase;margin-bottom:34px;max-width:760px}
+.hymn-slide .etag{font-family:Georgia,'Times New Roman',serif;font-size:clamp(27px,7.5vw,36px);font-weight:700;margin-bottom:28px}
+.hymn-slide p{font-size:var(--hymn-present-font,32px);line-height:1.5;margin:0 auto 16px;max-width:780px;overflow-wrap:break-word}
+.hymn-slide.long p{font-size:calc(var(--hymn-present-font,32px)*.78);line-height:1.42}
+.hymn-slide.verylong p{font-size:calc(var(--hymn-present-font,32px)*.62);line-height:1.38}
+.hymn-present-close{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:2;width:48px;height:48px;min-height:48px;border:0;border-radius:50%;background:rgba(0,0,0,.06);color:#111;font-size:24px;cursor:pointer}
+.hymn-present-hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:2;background:rgba(0,0,0,.06);color:#444;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none}
+@media(max-width:420px){.hymn-toptitle{font-size:17px}.hymn-sheet{padding-left:6px;padding-right:6px}.hymn-slide{padding-left:8px;padding-right:8px}}
 /* Manual 2023: tapa negra y dorada como la portada del libro */
 .mancover{background:#0b0b0d;border:1px solid #8a6d1f;border-radius:22px;padding:26px 20px 22px;text-align:center;color:#f3e9d2;box-shadow:0 14px 34px rgba(0,0,0,.35)}
 .covframe{border:2px solid #c9a227;border-radius:14px;padding:26px 14px 22px;outline:1px solid rgba(201,162,39,.45);outline-offset:5px}
@@ -425,7 +461,51 @@ textarea{min-height:90px} label{font-size:13px;font-weight:700;display:block;mar
 .memformgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 @media(max-width:560px){.memformgrid{grid-template-columns:1fr}}
 .badge.src{background:var(--teal2);color:#087f76}
-/* Biblia ampliada: plan anual, audio, compartir, referencias, concordancia, diccionario y favoritos */
+/* Biblia simple: pestañas en la barra superior y lectura limpia */
+body.biblia-mode .appbar .inner{gap:2px;padding:0 4px}
+body.biblia-mode .appbar .iconbtn{width:36px;min-width:36px}
+.bibtopnav{display:none;flex:1 1 auto;min-width:0;align-items:center;gap:1px}
+body.biblia-mode .bibtopnav{display:flex}
+body.biblia-mode #barTitle{display:none}
+.bibtopbtn{flex:1 1 0;min-width:0;border:0;background:transparent;color:#dbe4f2;border-radius:10px;padding:6px 2px;min-height:46px;font-family:Sora,sans-serif;font-size:11.5px;font-weight:700;line-height:1.12;cursor:pointer;white-space:normal}
+.bibtopbtn:hover{background:rgba(255,255,255,.12);color:#fff}
+.bibtopbtn.active{background:var(--teal);color:#04201e}
+.bibtopbtn.plan{flex-grow:1.05}.bibtopbtn.conc{flex-grow:1.4}.bibtopbtn.stats{flex-grow:1.3}
+.bibmorebtn{flex:0 0 34px;font-size:20px;padding:4px 0}
+.bibmore{position:fixed;top:calc(var(--barh) + 6px);right:8px;z-index:44;display:none;width:min(230px,calc(100vw - 16px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 16px 38px rgba(0,0,0,.28)}
+.bibmore.open{display:block}
+.bibmore button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:transparent;color:var(--ink);text-align:left;border-radius:12px;padding:11px 12px;min-height:46px;font-weight:800;cursor:pointer}
+.bibmore button:hover,.bibmore button.active{background:var(--teal2)}
+.reader-simple{background:transparent;border:0;box-shadow:none;padding:2px 2px 8px;margin-bottom:0}
+.reader-head{display:flex;align-items:flex-start;gap:8px;margin:2px 0 18px}
+.reader-title{flex:1 1 auto;min-width:0}
+.reader-title h3{font-size:30px;line-height:1.08;letter-spacing:-.02em}
+.reader-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px;color:var(--mut);font-size:14.5px}
+.readpill{display:inline-flex;align-items:center;background:var(--teal2);color:#087f76;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+.reader-icon{flex:0 0 auto;width:44px;height:44px;min-height:44px;border:0;background:transparent;color:var(--ink);border-radius:50%;font-size:21px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.reader-icon:hover{background:var(--teal2)}
+.reader-tools{display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 18px}
+.reader-tools.open{display:block}
+.reader-tools .audiobar{margin-top:12px}
+.reader-simple .vtxt{font-size:clamp(19px,5.4vw,22px);line-height:1.68;letter-spacing:-.01em}
+.reader-simple .vtxt p{margin:0 0 18px}
+.reader-simple .vnum{font-size:.78em;font-weight:800;color:var(--ink);vertical-align:baseline;margin-right:.38em}
+.reader-simple .chead{font-family:Sora,sans-serif;font-weight:800;font-size:.86em;line-height:1.45;color:#087f76;margin-bottom:20px!important}
+.reader-foot{display:flex;gap:8px;align-items:center;margin-top:8px}
+.reader-foot .btn{flex:1;min-height:46px;padding:9px 8px}
+.reader-foot .booksbtn{flex:0 0 auto;background:var(--teal2);color:#087f76;border:1px solid var(--line)}
+#bibSelBar{width:min(350px,calc(100vw - 20px));border-radius:18px;padding:10px}
+#bibSelBar.open{display:flex;flex-direction:column;gap:9px;align-items:stretch}
+#bibSelBar.below{transform:translate(-50%,12px)}
+.selacts{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:6px}
+#bibSelBar .selact{background:rgba(255,255,255,.13);color:#fff;border:0;border-radius:11px;padding:8px 5px;min-height:42px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+#bibSelBar .selact:hover{background:var(--teal);color:#04201e}
+.selhl{display:flex;align-items:center;gap:7px;color:#dbe4f2;font-size:12.5px;font-weight:800;padding:0 2px}
+.selhl span{margin-right:auto}
+#bibSelBar .swatch{width:31px;height:31px;min-height:31px}
+@media(max-width:430px){.bibtopbtn{font-size:11px;letter-spacing:-.02em}}
+@media(max-width:360px){body.biblia-mode .appbar .iconbtn{width:32px;min-width:32px}.bibmorebtn{flex-basis:30px}.bibtopbtn{font-size:10.5px}.reader-title h3{font-size:27px}.selacts{grid-template-columns:1fr 1.25fr 1fr}#bibSelBar .selact{font-size:11.5px}}
+/* Biblia: plan anual, audio, referencias, concordancia, diccionario y favoritos */
 .bibtabs{flex-wrap:wrap}
 .bibtabs .subtab{flex:1 1 30%;min-width:100px;font-size:13px;padding:10px 6px}
 .vacts{display:inline-flex;gap:2px;margin-left:6px;vertical-align:middle}
@@ -444,8 +524,6 @@ textarea{min-height:90px} label{font-size:13px;font-weight:700;display:block;mar
 .wchip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink);min-height:36px}
 .wchip:hover{border-color:var(--teal)}
 .dictterm{font-family:Sora,sans-serif;font-size:16px}
-.shareprev{margin-top:12px;text-align:center}
-.shareprev img{max-width:100%;width:320px;border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.25);border:1px solid var(--line)}
 .xrefitem{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;cursor:pointer;color:var(--ink)}
 .xrefitem b{color:#0a7c74;font-family:Sora,sans-serif}
 .xrefitem span{display:block;color:var(--mut);font-size:13.5px;line-height:1.55;margin-top:3px}
@@ -459,7 +537,18 @@ textarea{min-height:90px} label{font-size:13px;font-weight:700;display:block;mar
 <button class="iconbtn" id="menuBtn" aria-label="Abrir menú">☰</button>
 <button class="iconbtn" id="backBtn" aria-label="Volver a Inicio">←</button>
 <div class="title" id="barTitle">Asistente Ministerial</div>
+<nav class="bibtopnav" id="bibTopNav" aria-label="Secciones de lectura">
+<button class="bibtopbtn active" id="subBusqBtn" onclick="bibliaTab('busqueda')">Lectura</button>
+<button class="bibtopbtn plan" id="subPlanBtn" onclick="bibliaTab('plan')">Plan 1 año</button>
+<button class="bibtopbtn conc" id="subConcBtn" onclick="bibliaTab('concordancia')">Concordancia</button>
+<button class="bibtopbtn stats" id="subEstBtn" onclick="bibliaTab('estadisticas')">Estadísticas</button>
+<button class="bibtopbtn bibmorebtn" id="bibMoreBtn" onclick="bibToggleMore(event)" aria-label="Más opciones" aria-haspopup="menu" aria-expanded="false">⋮</button>
+</nav>
 </div></header>
+<div class="bibmore" id="bibMoreMenu" role="menu" aria-label="Más opciones">
+<button id="subDicBtn" onclick="bibliaTab('diccionario')">📚 Diccionario</button>
+<button id="subFavBtn" onclick="bibliaTab('favoritos')">⭐ Favoritos</button>
+</div>
 
 <!-- Menú lateral con todas las opciones -->
 <div class="overlay" id="overlay"></div>
@@ -489,21 +578,14 @@ textarea{min-height:90px} label{font-size:13px;font-weight:700;display:block;mar
 </div></div>
 </section>
 
-<!-- BIBLIA: lectura, plan anual, concordancia, diccionario, favoritos y estadísticas -->
+<!-- BIBLIA: lectura simple, plan anual, concordancia, diccionario, favoritos y estadísticas -->
 <section class="sec" id="biblia">
-<div class="subtabs bibtabs" role="tablist" aria-label="Biblia">
-<button class="subtab active" id="subBusqBtn" onclick="bibliaTab('busqueda')">🔍 Lectura</button>
-<button class="subtab" id="subPlanBtn" onclick="bibliaTab('plan')">🗓️ Plan 1 año</button>
-<button class="subtab" id="subConcBtn" onclick="bibliaTab('concordancia')">🔎 Concordancia</button>
-<button class="subtab" id="subDicBtn" onclick="bibliaTab('diccionario')">📚 Diccionario</button>
-<button class="subtab" id="subFavBtn" onclick="bibliaTab('favoritos')">⭐ Favoritos</button>
-<button class="subtab" id="subEstBtn" onclick="bibliaTab('estadisticas')">📊 Estadísticas</button>
-</div>
 <div class="subpanel active" id="bib-busqueda">
-<div class="card">
-<label style="margin-top:0">Versión de la Biblia</label><select id="verSel"></select>
+<div class="card reader-simple">
+<div id="readerHead"></div>
+<div class="reader-tools" id="readerTools" aria-label="Opciones de lectura">
+<label style="margin-top:0">Versión</label><select id="verSel"></select>
 <div class="row" style="margin-top:4px"><div><label>Libro</label><select id="bookSel"></select></div><div style="flex:0 0 112px"><label>Capítulo</label><select id="chapSel"></select></div></div>
-<div id="readerHead" style="margin-top:16px"></div>
 <div class="audiobar" aria-label="Escuchar el capítulo">
 <span style="font-weight:800;font-size:13.5px">🎧 Audio</span>
 <button class="btn teal" id="audioPlayBtn" onclick="bibAudioPlay()">▶ Escuchar capítulo</button>
@@ -512,21 +594,11 @@ textarea{min-height:90px} label{font-size:13px;font-weight:700;display:block;mar
 <select id="audioRate" aria-label="Velocidad de lectura" onchange="bibAudioRate()"><option value="0.85">Lenta</option><option value="1" selected>Normal</option><option value="1.2">Rápida</option></select>
 <span class="mut" id="audioStatus" style="font-size:12.5px;flex:1 1 100%">Escucha el capítulo completo, ideal para manejar o caminar.</span>
 </div>
-<div id="readerBody" class="vtxt"><p class="mut">Cargando la Biblia…</p></div>
-<p class="mut" style="margin-top:10px;font-size:12.5px">En cada versículo: 🔗 referencias cruzadas · ☆ guardar en Favoritos por tema · 📤 compartir como imagen. Selecciona una frase para crear una nota o resaltarla.</p>
+<button class="btn teal" id="markReadBtn" onclick="toggleRead()" style="width:100%;margin-top:12px">Marcar capítulo como leído</button>
+</div>
+<div id="readerBody" class="vtxt"><p class="mut">Cargando…</p></div>
 <p class="mut" id="bibCopyright" style="margin-top:6px;font-size:12.5px;line-height:1.55"></p>
-<div class="chapnav"><button class="btn ghost" id="prevChap">← Anterior</button><button class="btn ghost" id="nextChap">Siguiente →</button></div>
-<button class="btn teal" id="markReadBtn" onclick="toggleRead()" style="width:100%;margin-top:10px">Marcar capítulo como leído</button>
-</div>
-<div class="card"><h2>📤 Versículo para compartir</h2>
-<p class="mut" style="margin-top:4px">Crea una imagen bonita con un versículo de este capítulo, lista para WhatsApp.</p>
-<label>Versículo de <span id="shareChapLbl">este capítulo</span></label>
-<div class="row"><select id="shareVerseSel" aria-label="Versículo para compartir"></select><button class="btn teal" onclick="bibMakeShareImage()">Crear imagen</button></div>
-<div class="shareprev" id="sharePreview" style="display:none">
-<img id="shareImg" alt="Imagen del versículo lista para compartir">
-<div class="row" style="margin-top:12px"><button class="btn" onclick="bibDownloadShare()">⬇ Descargar imagen</button><button class="btn teal" onclick="bibShareWhatsApp()">💬 WhatsApp</button><button class="btn ghost" onclick="bibShareNative()">Compartir…</button></div>
-<p class="mut" id="shareMsg" style="margin-top:8px"></p>
-</div>
+<div class="reader-foot"><button class="btn ghost" id="prevChap">← Anterior</button><button class="btn booksbtn" onclick="bibToggleReaderTools()">📖 Libros</button><button class="btn ghost" id="nextChap">Siguiente →</button></div>
 </div>
 </div>
 <div class="subpanel" id="bib-plan">
@@ -565,7 +637,7 @@ textarea{min-height:90px} label{font-size:13px;font-weight:700;display:block;mar
 </div>
 <div class="subpanel" id="bib-favoritos">
 <div class="card"><h2>⭐ Favoritos por tema</h2>
-<p class="mut" style="margin-top:4px">Tus versículos guardados, ordenados por tema. En la lectura toca ☆ junto a un versículo para guardarlo.</p>
+<p class="mut" style="margin-top:4px">Tus versículos guardados, ordenados por tema. En la lectura selecciona el texto y toca «Favorito» en el menú.</p>
 <label>Ver por tema</label><select id="favFilter" onchange="renderBibFavs()"></select>
 <button class="btn ghost" style="margin-top:10px" onclick="toggleFavTopicMgr()">✏️ Editar lista de temas</button>
 <div id="favTopicMgr" style="display:none;margin-top:10px"><div id="favTopicRows"></div><div class="row" style="margin-top:8px"><input id="newFavTopic" placeholder="Nuevo tema…"><button class="btn teal" onclick="addFavTopic()">Agregar tema</button></div></div>
@@ -589,14 +661,19 @@ textarea{min-height:90px} label{font-size:13px;font-weight:700;display:block;mar
 <div class="list" id="hymnList"></div>
 </div>
 <div id="hymnDetail" class="hdetail" style="display:none">
-<button class="btn ghost" onclick="closeHymn()" style="margin-bottom:12px">← Lista de himnos</button>
-<div class="card">
-<div class="row" style="align-items:flex-start"><div><div class="hbig" id="hdNum"></div><h2 id="hdTitle"></h2></div><button class="favbtn" id="hdFav" onclick="toggleHymnFav()"></button></div>
-<div class="row" style="margin-top:14px;align-items:center"><div class="fontctl"><button onclick="hymnFont(-1)" aria-label="Reducir letra">A−</button><button onclick="hymnFont(1)" aria-label="Aumentar letra">A+</button><span class="mut" id="hdFontLbl" style="font-size:13px"></span></div></div>
-<div id="hdBody" style="margin-top:6px"></div>
-<p class="mut" style="margin-top:20px;font-size:12.5px">Himnario Gracia y Devoción — graciaydevocion.com</p>
+<div class="hymn-topbar"><button class="hymn-iconbtn" onclick="closeHymn()" aria-label="Volver a la lista de himnos">←</button><div class="hymn-toptitle" id="hdTopTitle"></div><button class="favbtn" id="hdFav" onclick="toggleHymnFav()" aria-label="Favorito"></button><div class="fontctl"><button onclick="hymnFont(-1)" aria-label="Reducir letra">A−</button><button onclick="hymnFont(1)" aria-label="Aumentar letra">A+</button></div></div>
+<div class="hymn-sheet">
+<div class="hbig" id="hdNum"></div><h2 id="hdTitle"></h2>
+<div id="hdBody"></div>
+<p class="hymn-credit">Himnario Gracia y Devoción — graciaydevocion.com</p>
 <div class="chapnav"><button class="btn ghost" id="hdPrev" onclick="openHymn(curHymn-1)">← Anterior</button><button class="btn ghost" id="hdNext" onclick="openHymn(curHymn+1)">Siguiente →</button></div>
 </div>
+<button class="hymn-present-btn" id="hdPresentBtn" onclick="openHymnPresentation()" disabled><span aria-hidden="true">⛶</span> Presentar</button>
+</div>
+<div id="hymnPresent" class="hymn-present" style="display:none" role="dialog" aria-modal="true" aria-label="Presentación del himno">
+<button class="hymn-present-close" onclick="closeHymnPresentation()" aria-label="Salir de la presentación">✕</button>
+<div id="hymnPresentSlides" class="hymn-present-slides" onscroll="updHymnPresentHint()"></div>
+<div id="hymnPresentHint" class="hymn-present-hint"></div>
 </div>
 </section>
 
@@ -806,8 +883,11 @@ textarea{min-height:90px} label{font-size:13px;font-weight:700;display:block;mar
 
 <div class="modal" id="modal"><div class="sheet"><h3 id="mRef"></h3><p id="mText" style="line-height:1.8;font-size:17px"></p><p class="mut" id="mVer"></p><button class="btn" onclick="closeModal()">Cerrar</button></div></div>
 <div class="modal" id="noteModal"><div class="sheet"><h3 id="nRef" style="color:var(--ink)"></h3><div class="mnote-quote" id="nQuote" style="background:rgba(15,181,168,.10);border-left-color:#0fb5a8"></div><label>Mi nota de estudio</label><textarea id="nText" placeholder="Escribe aquí tu nota sobre esta frase…"></textarea><p class="mut">La nota se guarda solo en este dispositivo, junto con la frase que seleccionaste. Puedes crear varias notas en un mismo versículo.</p><div class="row" style="margin-top:10px"><button class="btn teal" onclick="bibNoteSave()">Guardar nota</button><button class="btn ghost" id="nDelete" onclick="bibNoteDelete()">Borrar</button><button class="btn ghost" onclick="bibNoteClose()">Cerrar</button></div></div></div>
-<!-- Barra flotante al seleccionar texto de la Biblia: crear nota o resaltar con color -->
-<div class="selbar" id="bibSelBar"><button type="button" onclick="bibSelCreate()">✎ Nota</button><button type="button" class="swatch c-y" onclick="bibApplyHl('y')" aria-label="Resaltar en amarillo" title="Amarillo"></button><button type="button" class="swatch c-g" onclick="bibApplyHl('g')" aria-label="Resaltar en verde" title="Verde"></button><button type="button" class="swatch c-p" onclick="bibApplyHl('p')" aria-label="Resaltar en rosa" title="Rosa"></button><button type="button" class="swatch c-b" onclick="bibApplyHl('b')" aria-label="Resaltar en azul" title="Azul"></button><button type="button" class="swatch c-o" onclick="bibApplyHl('o')" aria-label="Resaltar en naranja" title="Naranja"></button></div>
+<!-- Menú secundario al seleccionar texto: nota, referencias, favorito y resaltado -->
+<div class="selbar" id="bibSelBar" role="menu" aria-label="Opciones del texto seleccionado">
+<div class="selacts"><button type="button" class="selact" onclick="bibSelCreate()">✎ Nota</button><button type="button" class="selact" onclick="bibSelCrossRefs()">🔗 Referencias</button><button type="button" class="selact" onclick="bibSelFavorite()">☆ Favorito</button></div>
+<div class="selhl"><span>Resaltar</span><button type="button" class="swatch c-y" onclick="bibApplyHl('y')" aria-label="Resaltar en amarillo" title="Amarillo"></button><button type="button" class="swatch c-g" onclick="bibApplyHl('g')" aria-label="Resaltar en verde" title="Verde"></button><button type="button" class="swatch c-p" onclick="bibApplyHl('p')" aria-label="Resaltar en rosa" title="Rosa"></button><button type="button" class="swatch c-b" onclick="bibApplyHl('b')" aria-label="Resaltar en azul" title="Azul"></button><button type="button" class="swatch c-o" onclick="bibApplyHl('o')" aria-label="Resaltar en naranja" title="Naranja"></button></div>
+</div>
 <div class="modal" id="hlModal"><div class="sheet"><h3 style="color:var(--ink)">🖍️ Resaltado</h3><p class="mut" id="hlRef" style="margin-top:2px"></p><div class="mnote-quote" id="hlQuote" style="background:rgba(15,181,168,.10);border-left-color:#0fb5a8"></div><label>Color del marcatexto</label><div id="hlColors"><button type="button" class="swatch c-y" data-color="y" onclick="bibHlSetColor('y')" aria-label="Amarillo"></button><button type="button" class="swatch c-g" data-color="g" onclick="bibHlSetColor('g')" aria-label="Verde"></button><button type="button" class="swatch c-p" data-color="p" onclick="bibHlSetColor('p')" aria-label="Rosa"></button><button type="button" class="swatch c-b" data-color="b" onclick="bibHlSetColor('b')" aria-label="Azul"></button><button type="button" class="swatch c-o" data-color="o" onclick="bibHlSetColor('o')" aria-label="Naranja"></button></div><div class="row" style="margin-top:12px"><button class="btn teal" onclick="bibHlToNote()">✎ Nota en este texto</button><button class="btn ghost" onclick="bibHlRemove()">Quitar resaltado</button><button class="btn ghost" onclick="bibHlClose()">Cerrar</button></div></div></div>
 <div class="modal" id="xrefModal"><div class="sheet"><h3 id="xrefTitle" style="color:var(--ink)">🔗 Referencias cruzadas</h3><p class="mut" id="xrefVerse" style="margin-top:4px;line-height:1.6"></p><div id="xrefList"></div><button class="btn ghost" style="width:100%;margin-top:14px" onclick="document.getElementById('xrefModal').classList.remove('open')">Cerrar</button></div></div>
 <div class="modal" id="favModal"><div class="sheet"><h3 style="color:var(--ink)">⭐ Guardar en Favoritos</h3><p class="mut" id="favRef" style="margin-top:2px"></p><div class="mnote-quote" id="favQuote" style="background:rgba(15,181,168,.10);border-left-color:#0fb5a8"></div><label>Tema</label><select id="favTopicSel"></select><div class="row" style="margin-top:12px"><button class="btn teal" onclick="bibFavSave()">Guardar favorito</button><button class="btn ghost" id="favRemoveBtn" onclick="bibFavRemove()" style="display:none">Quitar de favoritos</button><button class="btn ghost" onclick="document.getElementById('favModal').classList.remove('open')">Cerrar</button></div></div></div>
@@ -834,11 +914,15 @@ document.getElementById('drawerClose').onclick=closeDrawer;
 overlay.onclick=closeDrawer;
 document.getElementById('backBtn').onclick=function(){go('inicio')};
 /* Navegación: al entrar a un módulo se oculta todo Inicio y queda la flecha de volver */
-function go(id){document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('active')}); var el=document.getElementById(id); if(el) el.classList.add('active'); if(id==='himnario'){var lv=document.getElementById('hymnListView'),dt=document.getElementById('hymnDetail');if(lv&&dt){lv.style.display='block';dt.style.display='none'}} window.scrollTo({top:0,behavior:'smooth'}); document.getElementById('backBtn').style.display=(id==='inicio')?'none':'flex'; document.getElementById('barTitle').textContent=(id==='inicio')?'Asistente Ministerial':TITLES[id]; document.querySelectorAll('#drawerNav .mitem').forEach(function(b){b.classList.toggle('active',b.dataset.id===id)})}
+function go(id){document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('active')}); var el=document.getElementById(id); if(el) el.classList.add('active'); if(id==='himnario'){var lv=document.getElementById('hymnListView'),dt=document.getElementById('hymnDetail');if(lv&&dt){lv.style.display='block';dt.style.display='none'}} window.scrollTo({top:0,behavior:'smooth'}); document.getElementById('backBtn').style.display=(id==='inicio')?'none':'flex'; document.body.classList.toggle('biblia-mode',id==='biblia'); if(id!=='biblia'&&typeof bibCloseMore==='function')bibCloseMore(); document.getElementById('barTitle').textContent=(id==='inicio')?'Asistente Ministerial':TITLES[id]; document.querySelectorAll('#drawerNav .mitem').forEach(function(b){b.classList.toggle('active',b.dataset.id===id)})}
 /* Calendario: cambia la vista Mes / Agenda del embed de Google Calendar sin salir de la página */
 function calView(mode){var f=document.getElementById('calFrame');if(!f)return;var base='https://calendar.google.com/calendar/embed?src=idn.distrito.surfronterizo%40gmail.com&ctz=America%2FMexico_City&mode=';f.src=base+mode;var mes=document.getElementById('calTabMes'),ag=document.getElementById('calTabAgenda');if(mes)mes.classList.toggle('active',mode==='MONTH');if(ag)ag.classList.toggle('active',mode==='AGENDA')}
-/* Biblia: dos pestañas, Búsqueda y Estadísticas */
-function bibliaTab(t){var tabs={busqueda:['bib-busqueda','subBusqBtn'],plan:['bib-plan','subPlanBtn'],concordancia:['bib-concordancia','subConcBtn'],diccionario:['bib-diccionario','subDicBtn'],favoritos:['bib-favoritos','subFavBtn'],estadisticas:['bib-estadisticas','subEstBtn']};Object.keys(tabs).forEach(function(k){var p=document.getElementById(tabs[k][0]),b=document.getElementById(tabs[k][1]);if(p)p.classList.toggle('active',k===t);if(b)b.classList.toggle('active',k===t)});if(t==='plan'&&typeof renderPlan==='function')renderPlan();if(t==='diccionario'&&typeof renderDict==='function')renderDict();if(t==='favoritos'&&typeof renderBibFavs==='function')renderBibFavs();if(t==='concordancia'&&typeof renderConcChips==='function')renderConcChips()}
+/* Biblia: Lectura, Plan, Concordancia y Estadísticas arriba; Diccionario y Favoritos en el menú ⋮ */
+function bibCloseMore(){var m=document.getElementById('bibMoreMenu'),b=document.getElementById('bibMoreBtn');if(m)m.classList.remove('open');if(b)b.setAttribute('aria-expanded','false')}
+function bibToggleMore(e){if(e)e.stopPropagation();var m=document.getElementById('bibMoreMenu'),b=document.getElementById('bibMoreBtn');if(!m)return;var open=!m.classList.contains('open');m.classList.toggle('open',open);if(b)b.setAttribute('aria-expanded',open?'true':'false')}
+document.addEventListener('click',function(e){var m=document.getElementById('bibMoreMenu');if(m&&m.classList.contains('open')&&!e.target.closest('#bibMoreMenu')&&!e.target.closest('#bibMoreBtn'))bibCloseMore()});
+function bibToggleReaderTools(force){var t=document.getElementById('readerTools');if(!t)return;var open=(typeof force==='boolean')?force:!t.classList.contains('open');t.classList.toggle('open',open);if(open)t.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function bibliaTab(t){var tabs={busqueda:['bib-busqueda','subBusqBtn'],plan:['bib-plan','subPlanBtn'],concordancia:['bib-concordancia','subConcBtn'],diccionario:['bib-diccionario','subDicBtn'],favoritos:['bib-favoritos','subFavBtn'],estadisticas:['bib-estadisticas','subEstBtn']};Object.keys(tabs).forEach(function(k){var p=document.getElementById(tabs[k][0]),b=document.getElementById(tabs[k][1]);if(p)p.classList.toggle('active',k===t);if(b)b.classList.toggle('active',k===t)});var mb=document.getElementById('bibMoreBtn');if(mb)mb.classList.toggle('active',t==='diccionario'||t==='favoritos');bibCloseMore();if(t==='plan'&&typeof renderPlan==='function')renderPlan();if(t==='diccionario'&&typeof renderDict==='function')renderDict();if(t==='favoritos'&&typeof renderBibFavs==='function')renderBibFavs();if(t==='concordancia'&&typeof renderConcChips==='function')renderConcChips()}
 function openVerse(r){document.getElementById('mRef').textContent=r;document.getElementById('mVer').textContent=verObj().name;var mt=document.getElementById('mText');document.getElementById('modal').classList.add('open');var p=parseRef(r);if(!p){mt.textContent='Abre el módulo de Biblia para leer este pasaje.';return}mt.textContent='Cargando…';getChapter(p.book,p.chap).then(function(d){var v=null;d.verses.forEach(function(x){if(x.verse===p.verse)v=x});mt.textContent=v?v.text:'Versículo no encontrado en esta versión.'}).catch(function(){mt.textContent='Sin conexión: no se pudo cargar el texto. Revisa tu internet e inténtalo de nuevo.'})}
 function closeModal(){document.getElementById('modal').classList.remove('open')}
 document.addEventListener('click',function(e){if(e.target.classList.contains('ref')) openVerse(e.target.dataset.ref)});
@@ -1137,9 +1221,10 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 function getChapter(b,c){var k=curVer+'|'+b+'-'+c;if(chapCache[k])return Promise.resolve(chapCache[k]);return apiGet('/bibles/'+curVer+'/chapters/'+CODES[b-1]+'.'+c+'?content-type=text&include-verse-numbers=true').then(function(d){var parsed=parseContent(d.content);parsed.copyright=d.copyright||'';chapCache[k]=parsed;return parsed})}
 function fillBooks(){var sel=document.getElementById('bookSel');sel.innerHTML='';var at=document.createElement('optgroup');at.label='Antiguo Testamento';var nt=document.createElement('optgroup');nt.label='Nuevo Testamento';BOOKS.forEach(function(b){var o=document.createElement('option');o.value=b.bookid;o.textContent=b.name;(b.bookid<=39?at:nt).appendChild(o)});sel.appendChild(at);sel.appendChild(nt);sel.value=curBook}
 function fillChaps(){var b=bookById(curBook),sel=document.getElementById('chapSel');sel.innerHTML='';for(var i=1;i<=b.chapters;i++){var o=document.createElement('option');o.value=i;o.textContent=i;sel.appendChild(o)}sel.value=curChap}
-function updMarkBtn(){var btn=document.getElementById('markReadBtn'),on=READ[curBook]&&READ[curBook][curChap];btn.textContent=on?'✓ Capítulo leído — toca para desmarcar':'Marcar capítulo como leído';btn.className=on?'btn ghost':'btn teal';btn.style.width='100%';btn.style.marginTop='10px'}
-function renderChapter(d){curChapData=d;var b=bookById(curBook);document.getElementById('readerHead').innerHTML='<h3 style="font-size:19px">'+b.name+' '+curChap+'</h3><p class="mut" style="margin-top:2px">'+verObj().name+'</p>';document.getElementById('readerBody').innerHTML=(d.head?'<p class="chead">'+esc(d.head)+'</p>':'')+d.verses.map(function(v){var ns=bibNotesFor(curBook,curChap,v.verse);var ico=ns.length?' <span class="noteico" title="'+ns.length+(ns.length>1?' notas':' nota')+' de estudio en este versículo">📝'+(ns.length>1?ns.length:'')+'</span>':'';var isFav=(typeof bibIsFav==='function'&&bibIsFav(curBook,curChap,v.verse));var acts='<span class="vacts"><button type="button" class="vact" title="Referencias cruzadas" aria-label="Ver referencias cruzadas de '+b.name+' '+curChap+':'+v.verse+'" onclick="showCrossRefs('+curBook+','+curChap+','+v.verse+')">🔗</button><button type="button" class="vact'+(isFav?' on':'')+'" title="Guardar en Favoritos por tema" aria-label="Guardar '+b.name+' '+curChap+':'+v.verse+' en favoritos" onclick="bibOpenFav('+curBook+','+curChap+','+v.verse+')">'+(isFav?'⭐':'☆')+'</button><button type="button" class="vact" title="Compartir como imagen" aria-label="Compartir '+b.name+' '+curChap+':'+v.verse+' como imagen" onclick="bibShareVerseQuick('+v.verse+')">📤</button></span>';return '<p data-bverse="'+v.verse+'"><span class="vnum">'+v.verse+'</span><span class="vs'+(v.verse===hlVerse?' hl':'')+'">'+bibTextWithMarks(v.text,curBook,curChap,v.verse)+'</span>'+ico+acts+'</p>'}).join('');showCopyright(d.copyright);updMarkBtn();if(typeof fillShareVerses==='function')fillShareVerses();if(hlVerse){var el=document.querySelector('#readerBody .hl');if(el)el.scrollIntoView({block:'center'})}}
-function loadChapter(b,c,hl,cb){if(typeof bibAudioStop==='function'&&(curBook!==b||curChap!==c))bibAudioStop();curBook=b;curChap=c;hlVerse=hl||0;document.getElementById('bookSel').value=b;fillChaps();var bk=bookById(b);document.getElementById('readerHead').innerHTML='<h3 style="font-size:19px">'+bk.name+' '+c+'</h3>';document.getElementById('readerBody').innerHTML='<p class="mut">Cargando '+bk.name+' '+c+'…</p>';getChapter(b,c).then(function(d){if(curBook===b&&curChap===c)renderChapter(d);if(cb)cb()}).catch(function(){if(curBook===b&&curChap===c)document.getElementById('readerBody').innerHTML='<p class="mut">Sin conexión: no se pudo cargar el capítulo. Tus notas y tu avance siguen guardados en este dispositivo. <a href="#" onclick="loadChapter('+b+','+c+');return false">Reintentar</a>.</p>'})}
+function bibReaderHeadHtml(b,c,verName){var on=READ[curBook]&&READ[curBook][curChap];return '<div class="reader-head"><div class="reader-title"><h3>'+esc(b.name)+'</h3><div class="reader-sub"><span>Capítulo '+c+'</span>'+(on?'<span class="readpill" id="readPill">Leído</span>':'<span class="readpill" id="readPill" style="display:none">Leído</span>')+(verName?'<span>'+esc(verName)+'</span>':'')+'</div></div><button type="button" class="reader-icon" onclick="bibAudioPlay()" aria-label="Escuchar el capítulo" title="Escuchar el capítulo">▶</button><button type="button" class="reader-icon" onclick="bibToggleReaderTools()" aria-label="Opciones de lectura" title="Opciones de lectura">⋮</button></div>'}
+function updMarkBtn(){var btn=document.getElementById('markReadBtn'),on=READ[curBook]&&READ[curBook][curChap];if(btn){btn.textContent=on?'✓ Capítulo leído — toca para desmarcar':'Marcar capítulo como leído';btn.className=on?'btn ghost':'btn teal';btn.style.width='100%';btn.style.marginTop='12px'}var pill=document.getElementById('readPill');if(pill)pill.style.display=on?'':'none'}
+function renderChapter(d){curChapData=d;var b=bookById(curBook);document.getElementById('readerHead').innerHTML=bibReaderHeadHtml(b,curChap,verObj().name);document.getElementById('readerBody').innerHTML=(d.head?'<p class="chead">'+esc(d.head)+'</p>':'')+d.verses.map(function(v){return '<p data-bverse="'+v.verse+'"><span class="vnum">'+v.verse+'.</span><span class="vs'+(v.verse===hlVerse?' hl':'')+'">'+bibTextWithMarks(v.text,curBook,curChap,v.verse)+'</span></p>'}).join('');showCopyright(d.copyright);updMarkBtn();if(hlVerse){var el=document.querySelector('#readerBody .hl');if(el)el.scrollIntoView({block:'center'})}}
+function loadChapter(b,c,hl,cb){if(typeof bibAudioStop==='function'&&(curBook!==b||curChap!==c))bibAudioStop();curBook=b;curChap=c;hlVerse=hl||0;document.getElementById('bookSel').value=b;fillChaps();var bk=bookById(b);document.getElementById('readerHead').innerHTML=bibReaderHeadHtml(bk,c,'');document.getElementById('readerBody').innerHTML='<p class="mut">Cargando '+bk.name+' '+c+'…</p>';getChapter(b,c).then(function(d){if(curBook===b&&curChap===c)renderChapter(d);if(cb)cb()}).catch(function(){if(curBook===b&&curChap===c)document.getElementById('readerBody').innerHTML='<p class="mut">Sin conexión: no se pudo cargar el capítulo. Tus notas y tu avance siguen guardados en este dispositivo. <a href="#" onclick="loadChapter('+b+','+c+');return false">Reintentar</a>.</p>'})}
 function toggleRead(){if(!READ[curBook])READ[curBook]={};if(READ[curBook][curChap]){delete READ[curBook][curChap]}else{READ[curBook][curChap]=1;READLOG.unshift({d:isoDaysAgo(0),label:bookById(curBook).name+' '+curChap})}lsSet('pn_read',READ);lsSet('pn_readlog',READLOG);updMarkBtn();renderStats()}
 function readCount(){var n=0,b;for(b in READ)n+=Object.keys(READ[b]).length;return n}
 var MESES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
@@ -1173,13 +1258,16 @@ function bibCaptureSel(){
 function bibShowSelBar(rect,x,y){
   var bar=document.getElementById('bibSelBar'); if(!bar)return;
   var left=(typeof x==='number')?x:(rect.left+rect.width/2);
-  var top=(typeof y==='number')?y:rect.top;
-  left=Math.min(Math.max(left,150),window.innerWidth-150);
-  if(window.innerWidth<340)left=window.innerWidth/2;
+  var half=Math.min(175,(window.innerWidth-20)/2);
+  left=Math.min(Math.max(left,half+10),window.innerWidth-half-10);
+  var below=rect.top<205;
+  bar.classList.toggle('below',below);
   bar.style.left=left+'px';
-  bar.style.top=Math.max(top-12,66)+'px';
+  bar.style.top=(below?rect.bottom:Math.max(rect.top-12,66))+'px';
   bar.classList.add('open');
 }
+function bibSelCrossRefs(){if(!bibPendingSel)return;var p=bibPendingSel;bibHideSelBar();showCrossRefs(p.book,p.chap,p.verse)}
+function bibSelFavorite(){if(!bibPendingSel)return;var p=bibPendingSel;bibHideSelBar();bibOpenFav(p.book,p.chap,p.verse)}
 function bibHideSelBar(){var bar=document.getElementById('bibSelBar');if(bar)bar.classList.remove('open')}
 function bibRefreshSelBar(){
   if(document.getElementById('noteModal').classList.contains('open'))return;
@@ -1194,6 +1282,11 @@ document.addEventListener('mouseup',function(){setTimeout(bibRefreshSelBar,10)})
 document.addEventListener('touchend',function(){setTimeout(bibRefreshSelBar,80)},{passive:true});
 document.getElementById('readerBody').addEventListener('contextmenu',function(e){
   var info=bibCaptureSel();
+  if(!info){
+    var p=e.target&&e.target.closest?e.target.closest('[data-bverse]'):null;
+    var vs=p?p.querySelector('.vs'):null;
+    if(vs){var r=document.createRange();r.selectNodeContents(vs);var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);info=bibCaptureSel()}
+  }
   if(info){e.preventDefault();bibPendingSel=info;bibShowSelBar(info.rect,e.clientX,e.clientY)}
 });
 /* Tocar una frase con nota abre su nota; tocar un resaltado abre su editor
@@ -1332,7 +1425,7 @@ function renderBibLists(){
 /* ============================================================
    MEJORAS DE LA BIBLIA (las 7 propuestas):
    1) Plan de lectura en 1 año con avance diario
-   2) Versículo para compartir como imagen (WhatsApp)
+   2) Menú secundario al seleccionar texto: nota, referencias, favorito y resaltado
    3) Referencias cruzadas al tocar un versículo
    4) Diccionario bíblico sencillo de nombres y lugares
    5) Audio del capítulo (voz del dispositivo, para manejar)
@@ -1357,20 +1450,10 @@ function goPlanChap(b,c){bibliaTab('busqueda');loadChapter(b,c)}
 var bibAudioOn=false,bibAudioPaused=false;
 function bibAudioStatus(t){var el=document.getElementById('audioStatus');if(el)el.textContent=t}
 function bibAudioPlay(){if(!('speechSynthesis' in window)){bibAudioStatus('Este dispositivo o navegador no tiene lectura en voz alta.');return}if(bibAudioPaused&&window.speechSynthesis.paused){window.speechSynthesis.resume();bibAudioPaused=false;bibAudioUi(true);bibAudioStatus('Reanudando la lectura…');return}if(!curChapData||!curChapData.verses.length){bibAudioStatus('Espera a que cargue el capítulo y vuelve a tocar Escuchar.');return}window.speechSynthesis.cancel();var b=bookById(curBook);var rate=parseFloat((document.getElementById('audioRate')||{}).value||'1');var verses=curChapData.verses;var idx=0;bibAudioOn=true;bibAudioPaused=false;bibAudioUi(true);bibAudioStatus('Escuchando '+b.name+' '+curChap+' — versículo 1 de '+verses.length+'. Puedes bloquear la pantalla y seguir escuchando.');function next(){if(!bibAudioOn)return;if(idx>=verses.length){bibAudioOn=false;bibAudioUi(false);bibAudioStatus('Terminó '+b.name+' '+curChap+'. ¡Buena lectura!');return}var v=verses[idx];var u=new SpeechSynthesisUtterance(v.text);u.lang='es-MX';u.rate=rate;u.onend=function(){idx++;if(bibAudioOn)bibAudioStatus('Escuchando '+b.name+' '+curChap+' — versículo '+Math.min(idx+1,verses.length)+' de '+verses.length+'.');next()};u.onerror=function(){idx++;next()};window.speechSynthesis.speak(u)}next()}
-function bibAudioUi(on){var p=document.getElementById('audioPlayBtn'),pa=document.getElementById('audioPauseBtn');if(p)p.textContent=on?'🔊 Escuchando…':'▶ Escuchar capítulo';if(pa)pa.style.display=on?'':'none'}
+function bibAudioUi(on){var p=document.getElementById('audioPlayBtn'),pa=document.getElementById('audioPauseBtn'),ri=document.querySelector('.reader-icon');if(p)p.textContent=on?'🔊 Escuchando…':'▶ Escuchar capítulo';if(pa)pa.style.display=on?'':'none';if(ri)ri.textContent=on?'🔊':'▶'}
 function bibAudioPause(){if(!('speechSynthesis' in window))return;if(window.speechSynthesis.speaking&&!window.speechSynthesis.paused){window.speechSynthesis.pause();bibAudioPaused=true;document.getElementById('audioPauseBtn').textContent='▶ Reanudar';bibAudioStatus('Lectura en pausa. Toca ▶ Escuchar capítulo para continuar.')}else if(window.speechSynthesis.paused){window.speechSynthesis.resume();bibAudioPaused=false;document.getElementById('audioPauseBtn').textContent='⏸ Pausar'}}
 function bibAudioStop(){if('speechSynthesis' in window)window.speechSynthesis.cancel();bibAudioOn=false;bibAudioPaused=false;bibAudioUi(false);var pa=document.getElementById('audioPauseBtn');if(pa)pa.textContent='⏸ Pausar';bibAudioStatus('Lectura detenida.')}
 function bibAudioRate(){if(bibAudioOn){bibAudioStop();setTimeout(bibAudioPlay,120)}}
-/* ---------- 2) VERSÍCULO PARA COMPARTIR COMO IMAGEN ---------- */
-var shareDataUrl='',shareRefTxt='',shareVerseTxt='';
-function fillShareVerses(){var sel=document.getElementById('shareVerseSel');if(!sel||!curChapData)return;var b=bookById(curBook);var lbl=document.getElementById('shareChapLbl');if(lbl)lbl.textContent=b.name+' '+curChap;var cur=sel.value;sel.innerHTML=curChapData.verses.map(function(v){return '<option value="'+v.verse+'">'+b.name+' '+curChap+':'+v.verse+'</option>'}).join('');if(cur&&curChapData.verses.some(function(v){return String(v.verse)===String(cur)}))sel.value=cur}
-function bibShareVerseQuick(vn){bibliaTab('busqueda');var sel=document.getElementById('shareVerseSel');if(sel)sel.value=String(vn);bibMakeShareImage();var pv=document.getElementById('sharePreview');if(pv)pv.scrollIntoView({block:'center',behavior:'smooth'})}
-function bibWrapText(ctx,text,x,y,maxW,lineH,maxLines){var words=String(text).split(/\s+/),lines=[],line='';words.forEach(function(w){var test=line?line+' '+w:w;if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=w}else line=test});if(line)lines.push(line);if(maxLines&&lines.length>maxLines){lines=lines.slice(0,maxLines);lines[maxLines-1]=lines[maxLines-1].replace(/…?$/,'')+'…'}lines.forEach(function(l,i){ctx.fillText(l,x,y+i*lineH)});return lines.length}
-function bibMakeShareImage(){if(!curChapData){document.getElementById('shareMsg').textContent='Espera a que cargue el capítulo.';return}var vn=+(document.getElementById('shareVerseSel').value||curChapData.verses[0].verse);var v=null;curChapData.verses.forEach(function(x){if(x.verse===vn)v=x});if(!v)return;var b=bookById(curBook);shareRefTxt=b.name+' '+curChap+':'+vn;shareVerseTxt=v.text;var cv=document.createElement('canvas');cv.width=1080;cv.height=1080;var ctx=cv.getContext('2d');var g=ctx.createLinearGradient(0,0,1080,1080);g.addColorStop(0,'#0f2040');g.addColorStop(.62,'#162e5a');g.addColorStop(1,'#0a7c74');ctx.fillStyle=g;ctx.fillRect(0,0,1080,1080);ctx.strokeStyle='rgba(232,199,102,.85)';ctx.lineWidth=4;ctx.strokeRect(42,42,996,996);ctx.fillStyle='#8ee8e0';ctx.font='700 34px Manrope, sans-serif';ctx.textAlign='center';ctx.fillText('ASISTENTE MINISTERIAL',540,150);ctx.fillStyle='#ffffff';var fs=58;ctx.font='600 '+fs+'px Georgia, serif';while(fs>34&&ctx.measureText('“'+v.text+'”').width>900&&bibMeasureLines(ctx,'“'+v.text+'”',900)>6){fs-=4;ctx.font='600 '+fs+'px Georgia, serif'}var linesUsed=bibWrapText(ctx,'“'+v.text+'”',540,300,900,Math.round(fs*1.42),9);ctx.fillStyle='#e8c766';ctx.font='800 46px Manrope, sans-serif';ctx.fillText(shareRefTxt,540,300+linesUsed*Math.round(fs*1.42)+70);ctx.fillStyle='rgba(255,255,255,.82)';ctx.font='600 30px Manrope, sans-serif';ctx.fillText(verObj().name,540,300+linesUsed*Math.round(fs*1.42)+122);ctx.fillStyle='rgba(255,255,255,.65)';ctx.font='600 27px Manrope, sans-serif';ctx.fillText('Iglesia del Nazareno · Distrito Sur Fronterizo',540,972);shareDataUrl=cv.toDataURL('image/png');document.getElementById('shareImg').src=shareDataUrl;document.getElementById('sharePreview').style.display='block';document.getElementById('shareMsg').textContent='Imagen lista: descárgala o compártela por WhatsApp.'}
-function bibMeasureLines(ctx,text,maxW){var words=String(text).split(/\s+/),n=1,line='';words.forEach(function(w){var t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){n++;line=w}else line=t});return n}
-function bibDownloadShare(){if(!shareDataUrl)return;var a=document.createElement('a');a.href=shareDataUrl;a.download='versiculo-'+shareRefTxt.replace(/[^\wáéíóúñ]+/gi,'-')+'.png';document.body.appendChild(a);a.click();a.remove()}
-function bibShareWhatsApp(){var txt='“'+shareVerseTxt+'” — '+shareRefTxt+' ('+verObj().short+')';window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');var m=document.getElementById('shareMsg');if(m)m.textContent='Se abrió WhatsApp con el texto del versículo. Para enviar la imagen, descárgala y adjúntala en el chat.'}
-function bibShareNative(){var done=function(){};if(navigator.share){try{var f=null;if(shareDataUrl&&navigator.canShare){var bin=atob(shareDataUrl.split(',')[1]),arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);f=new File([arr],'versiculo.png',{type:'image/png'});if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:shareRefTxt,text:'“'+shareVerseTxt+'” — '+shareRefTxt}).catch(done);return}}navigator.share({title:shareRefTxt,text:'“'+shareVerseTxt+'” — '+shareRefTxt+' ('+verObj().short+')'}).catch(done)}catch(e){bibShareWhatsApp()}}else bibShareWhatsApp()}
 /* ---------- 3) REFERENCIAS CRUZADAS ---------- */
 var CROSSREFS={'43-3-16':['Romanos 5:8','1 Juan 4:9','Juan 1:12','Efesios 2:8','Romanos 6:23'],'45-8-28':['Jeremías 29:11','Génesis 50:20','Filipenses 1:6','Romanos 8:1'],'45-5-8':['Juan 3:16','1 Juan 4:10','Efesios 2:4','Isaías 53:5'],'19-23-1':['Juan 10:11','Ezequiel 34:11','Isaías 40:11','Salmos 95:7'],'50-4-13':['2 Corintios 12:9','Efesios 3:16','Isaías 41:10','Colosenses 1:11'],'24-29-11':['Romanos 8:28','Proverbios 3:5','Jeremías 31:17','Romanos 15:13'],'23-41-10':['Deuteronomio 31:6','Josué 1:9','Salmos 27:1','Filipenses 4:13'],'20-3-5':['Salmos 37:5','Proverbios 16:3','Jeremías 29:11','Salmos 55:22'],'43-1-12':['Romanos 10:9','Gálatas 3:26','Juan 3:16','1 Juan 5:13'],'49-2-8':['Romanos 3:24','Tito 2:11','Juan 3:16','Hechos 15:11'],'23-53-5':['1 Pedro 2:24','Isaías 53:4','Romanos 5:8','2 Corintios 5:21'],'40-14-29':['Marcos 9:23','Hebreos 11:6','Mateo 21:22','Filipenses 4:13'],'45-8-1':['Juan 8:1','Romanos 5:1','2 Corintios 5:17','Romanos 8:28'],'58-11-1':['Romanos 10:17','Santiago 2:17','Marcos 11:22','Gálatas 5:6'],'19-1-1':['Josué 1:8','Salmos 119:105','2 Timoteo 3:16','Juan 5:39'],'40-11-28':['Isaías 40:29','Salmos 55:22','1 Pedro 5:7','Juan 14:27'],'43-14-27':['Isaías 26:3','Filipenses 4:7','Juan 16:33','Colosenses 3:15'],'50-4-6':['1 Pedro 5:7','Salmos 55:22','Mateo 11:28','Proverbios 3:5'],'50-4-7':['Juan 14:27','Colosenses 3:15','Isaías 26:3','Romanos 15:13'],'62-4-8':['Juan 3:16','Romanos 5:8','1 Juan 4:9','Efesios 2:4']};
 var CROSS_THEMES=[['Salmos 119:105','Juan 5:39','2 Timoteo 3:16'],['Mateo 11:28','Juan 14:27','Filipenses 4:7'],['Romanos 8:28','Jeremías 29:11','Proverbios 3:5']];
@@ -1423,17 +1506,29 @@ var hymnCache=lsGet('pn_hymn_cache',{});
 var hymnFontSize=lsGet('pn_hymn_font',17);
 var hymnFavOnly=false;
 var curHymn=0;
+var curHymnData=null;
 function hymnTitle(n){for(var i=0;i<HYMN_INDEX.length;i++)if(HYMN_INDEX[i][0]===n)return HYMN_INDEX[i][1];return ''}
 function isHymnFav(n){return hymnFavs.indexOf(n)>=0}
 function renderHymns(){var q=(document.getElementById('hymnSearch').value||'').trim();var nq=normName(q);var isNum=/^\d+$/.test(q);var list=HYMN_INDEX.filter(function(h){if(hymnFavOnly&&!isHymnFav(h[0]))return false;if(!q)return true;if(isNum)return String(h[0]).indexOf(q)===0||String(h[0])===q;return normName(h[1]).indexOf(nq)>=0||String(h[0])===q});document.getElementById('hymnCount').textContent=list.length+(list.length===1?' himno':' himnos')+(hymnFavOnly?' favoritos':' de 424');document.getElementById('hymnFavFilter').className=hymnFavOnly?'btn teal':'btn ghost';var el=document.getElementById('hymnList');if(!list.length){el.innerHTML='<div class="item"><h4>Sin resultados</h4><p>'+(hymnFavOnly?'Todavía no marcas favoritos. Toca ⭐ en un himno para guardarlo aquí.':'Prueba con otro nombre o número.')+'</p></div>';return}el.innerHTML=list.map(function(h){return '<button class="hitem" onclick="openHymn('+h[0]+')"><span class="hnum">'+h[0]+'</span><span class="htitle">'+esc(h[1])+'</span>'+(isHymnFav(h[0])?'<span class="hfav">⭐</span>':'')+'</button>'}).join('')}
 function toggleHymnFavFilter(){hymnFavOnly=!hymnFavOnly;renderHymns()}
 function toggleHymnFav(){if(!curHymn)return;var i=hymnFavs.indexOf(curHymn);if(i>=0)hymnFavs.splice(i,1);else hymnFavs.push(curHymn);lsSet('pn_hymn_favs',hymnFavs);updHymnFavBtn();renderHymns()}
-function updHymnFavBtn(){var b=document.getElementById('hdFav');if(!b||!curHymn)return;var on=isHymnFav(curHymn);b.textContent=on?'⭐ Favorito':'☆ Favorito';b.className='favbtn'+(on?' on':'')}
+function updHymnFavBtn(){var b=document.getElementById('hdFav');if(!b||!curHymn)return;var on=isHymnFav(curHymn);b.textContent=on?'⭐':'☆';b.className='favbtn'+(on?' on':'');b.setAttribute('aria-label',on?'Quitar de favoritos':'Marcar favorito');b.title=on?'Quitar de favoritos':'Marcar favorito'}
 function hymnFont(d){hymnFontSize=Math.min(24,Math.max(14,hymnFontSize+d));lsSet('pn_hymn_font',hymnFontSize);applyHymnFont()}
-function applyHymnFont(){var b=document.getElementById('hdBody');if(b)b.style.fontSize=hymnFontSize+'px';var l=document.getElementById('hdFontLbl');if(l)l.textContent='Letra '+hymnFontSize}
-function renderHymnData(d){document.getElementById('hdNum').textContent='Himno '+d.numero;document.getElementById('hdTitle').textContent=d.titulo||hymnTitle(d.numero);var body=document.getElementById('hdBody');body.innerHTML=(d.estrofas||[]).map(function(s){return '<div class="stanza"><div class="etag">'+esc(s.etiqueta||'')+'</div>'+(s.lineas||[]).map(function(l){return '<p>'+esc(l)+'</p>'}).join('')+'</div>'}).join('');applyHymnFont();updHymnFavBtn();document.getElementById('hdPrev').disabled=d.numero<=1;document.getElementById('hdNext').disabled=d.numero>=424}
-function openHymn(n){if(n<1||n>424)return;curHymn=n;document.getElementById('hymnListView').style.display='none';document.getElementById('hymnDetail').style.display='block';window.scrollTo({top:0,behavior:'smooth'});document.getElementById('hdNum').textContent='Himno '+n;document.getElementById('hdTitle').textContent=hymnTitle(n);updHymnFavBtn();applyHymnFont();document.getElementById('hdPrev').disabled=n<=1;document.getElementById('hdNext').disabled=n>=424;if(hymnCache[n]){renderHymnData(hymnCache[n]);return}document.getElementById('hdBody').innerHTML='<p class="mut">Cargando la letra…</p>';fetch(PROXY+'/himno/'+n).then(function(r){if(!r.ok)throw new Error('http');return r.json()}).then(function(d){if(!d||!d.estrofas)throw new Error('api');hymnCache[n]=d;lsSet('pn_hymn_cache',hymnCache);if(curHymn===n)renderHymnData(d)}).catch(function(){if(curHymn===n)document.getElementById('hdBody').innerHTML='<p class="mut">Sin conexión: este himno todavía no está guardado en tu dispositivo. Conéctate una vez para abrirlo y quedará guardado para releerlo sin internet. <a href="#" onclick="openHymn('+n+');return false">Reintentar</a>.</p>'})}
-function closeHymn(){document.getElementById('hymnDetail').style.display='none';document.getElementById('hymnListView').style.display='block';renderHymns();window.scrollTo({top:0,behavior:'smooth'})}
+function applyHymnFont(){var b=document.getElementById('hdBody');if(b)b.style.fontSize=(hymnFontSize+8)+'px';document.documentElement.style.setProperty('--hymn-present-font',(hymnFontSize+15)+'px')}
+function isHymnChorus(s){return /coro|estribillo/i.test((s&&s.etiqueta)||'')}
+function hymnStanzaLabel(s,verseNo){var raw=((s&&s.etiqueta)||'').toString().trim();if(isHymnChorus(s))return 'Coro';var m=raw.match(/(\d+)/);if(m&&(/^\d+$/.test(raw)||/p[aá]rrafo|estrofa/i.test(raw)))return 'Párrafo '+m[1];if(!raw)return 'Párrafo '+verseNo;return raw}
+function hymnSequence(d){var blocks=(d.estrofas||[]).filter(function(s){return s&&(s.lineas||[]).length});var choruses=blocks.filter(isHymnChorus);var seq=[];var verseNo=0;
+function push(s){if(!isHymnChorus(s))verseNo++;seq.push({etiqueta:hymnStanzaLabel(s,verseNo),lineas:s.lineas||[]})}
+if(choruses.length===1){blocks.forEach(function(s){if(isHymnChorus(s))return;push(s);push(choruses[0])});if(!seq.length)push(choruses[0])}
+else{blocks.forEach(push);if(choruses.length&&seq.length&&seq[seq.length-1].etiqueta!=='Coro')push(choruses[0])}
+return seq}
+function renderHymnData(d){curHymnData=d;var title=d.titulo||hymnTitle(d.numero);document.getElementById('hdNum').textContent='Himno '+d.numero;document.getElementById('hdTitle').textContent=d.numero+' - '+title;document.getElementById('hdTopTitle').textContent=d.numero+' - '+title;var body=document.getElementById('hdBody');body.innerHTML=hymnSequence(d).map(function(s){return '<div class="stanza"><div class="etag">'+esc(s.etiqueta)+'</div>'+s.lineas.map(function(l){return '<p>'+esc(l)+'</p>'}).join('')+'</div>'}).join('');applyHymnFont();updHymnFavBtn();document.getElementById('hdPrev').disabled=d.numero<=1;document.getElementById('hdNext').disabled=d.numero>=424;document.getElementById('hdPresentBtn').disabled=false}
+function openHymnPresentation(){if(!curHymnData)return;var d=curHymnData;var title=d.titulo||hymnTitle(d.numero);var seq=hymnSequence(d);document.getElementById('hymnPresentSlides').innerHTML=seq.map(function(s,i){var chars=s.lineas.join(' ').length;var cls=s.lineas.length>9||chars>340?' verylong':(s.lineas.length>6||chars>240||(i===0&&s.lineas.length>5)?' long':'');return '<section class="hymn-slide'+cls+'">'+(i===0?'<div class="hymn-slide-title">'+esc(d.numero+' - '+title)+'</div>':'')+'<div class="etag">'+esc(s.etiqueta)+'</div>'+s.lineas.map(function(l){return '<p>'+esc(l)+'</p>'}).join('')+'</section>'}).join('');var ov=document.getElementById('hymnPresent');ov.style.display='block';document.body.style.overflow='hidden';var sc=document.getElementById('hymnPresentSlides');sc.scrollTop=0;updHymnPresentHint();if(ov.requestFullscreen){try{var pr=ov.requestFullscreen({navigationUI:'hide'});if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}}
+function closeHymnPresentation(){var ov=document.getElementById('hymnPresent');if(!ov||ov.style.display==='none')return;ov.style.display='none';document.body.style.overflow='';if(document.fullscreenElement&&document.exitFullscreen){try{var pr=document.exitFullscreen();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}}
+function updHymnPresentHint(){var sc=document.getElementById('hymnPresentSlides');var hint=document.getElementById('hymnPresentHint');if(!sc||!hint)return;var slides=sc.querySelectorAll('.hymn-slide');if(!slides.length){hint.textContent='';return}var idx=0;var best=1e12;for(var i=0;i<slides.length;i++){var dist=Math.abs(slides[i].offsetTop-sc.scrollTop);if(dist<best){best=dist;idx=i}}hint.textContent=(idx+1)+' / '+slides.length+(idx<slides.length-1?' · Desliza hacia abajo ↓':'')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeHymnPresentation()});
+function openHymn(n){if(n<1||n>424)return;closeHymnPresentation();curHymn=n;curHymnData=null;document.getElementById('himnario').classList.add('hymn-open');document.getElementById('hymnListView').style.display='none';document.getElementById('hymnDetail').style.display='block';window.scrollTo({top:0,behavior:'smooth'});document.getElementById('hdNum').textContent='Himno '+n;document.getElementById('hdTitle').textContent=n+' - '+hymnTitle(n);document.getElementById('hdTopTitle').textContent=n+' - '+hymnTitle(n);document.getElementById('hdPresentBtn').disabled=true;updHymnFavBtn();applyHymnFont();document.getElementById('hdPrev').disabled=n<=1;document.getElementById('hdNext').disabled=n>=424;if(hymnCache[n]){renderHymnData(hymnCache[n]);return}document.getElementById('hdBody').innerHTML='<p style="color:#777">Cargando la letra…</p>';fetch(PROXY+'/himno/'+n).then(function(r){if(!r.ok)throw new Error('http');return r.json()}).then(function(d){if(!d||!d.estrofas)throw new Error('api');hymnCache[n]=d;lsSet('pn_hymn_cache',hymnCache);if(curHymn===n)renderHymnData(d)}).catch(function(){if(curHymn===n)document.getElementById('hdBody').innerHTML='<p style="color:#777">Sin conexión: este himno todavía no está guardado en tu dispositivo. Conéctate una vez para abrirlo y quedará guardado para releerlo sin internet. <a href="#" onclick="openHymn('+n+');return false">Reintentar</a>.</p>'})}
+function closeHymn(){closeHymnPresentation();curHymnData=null;document.getElementById('himnario').classList.remove('hymn-open');document.getElementById('hymnDetail').style.display='none';document.getElementById('hymnListView').style.display='block';renderHymns();window.scrollTo({top:0,behavior:'smooth'})}
 renderHymns();document.getElementById('hymnSearch').addEventListener('input',renderHymns);
 /* ===== Directorio de Ministros: leído en vivo de Firestore,
    la misma base de la app de asistencias (proyecto videoconferencia-bf1a6,
