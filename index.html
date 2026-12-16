@@ -353,6 +353,10 @@ textarea{min-height:90px} label{font-size:13px;font-weight:700;display:block;mar
 .mnote-card .mn-text{font-size:14.5px;line-height:1.6;margin-top:6px;white-space:pre-wrap}
 .mnote-card .mn-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .mnote-card .mn-actions .btn{min-height:38px;padding:7px 14px;font-size:13px}
+.mnote-card .mn-date{font-size:12.5px;color:var(--mut);margin-top:3px}
+.notes-search{margin-top:12px}
+.notes-count{margin-top:8px}
+@media(max-width:420px){.mnote-card{padding:13px}.mnote-card .mn-actions .btn{flex:1 1 auto}}
 /* Sermones: temas editables y presentación */
 .topicrow{margin-top:6px;flex-wrap:nowrap}
 .topicrow input{flex:1 1 auto;min-width:0;width:auto}
@@ -548,6 +552,7 @@ body.biblia-mode #barTitle{display:none}
 <div class="bibmore" id="bibMoreMenu" role="menu" aria-label="Más opciones">
 <button id="subDicBtn" onclick="bibliaTab('diccionario')">📚 Diccionario</button>
 <button id="subFavBtn" onclick="bibliaTab('favoritos')">⭐ Favoritos</button>
+<button id="subNotasBtn" onclick="bibliaTab('notas')">📝 Mis notas</button>
 </div>
 
 <!-- Menú lateral con todas las opciones -->
@@ -644,9 +649,19 @@ body.biblia-mode #barTitle{display:none}
 <div id="favList" style="margin-top:6px"></div>
 </div>
 </div>
+<div class="subpanel" id="bib-notas">
+<div class="card"><h2>📝 Mis notas</h2>
+<p class="mut" style="margin-top:4px">Historial de tus notas de estudio. Se guardan solo en este dispositivo. Toca una nota para ir al pasaje.</p>
+<input class="notes-search" id="bibNotesSearch" type="search" placeholder="🔍 Buscar por referencia, texto o nota…" aria-label="Buscar en mis notas" autocomplete="off" oninput="renderBibNotesRepo()">
+<p class="mut notes-count" id="bibNotesCount"></p>
+<div id="bibNotesRepoList"></div>
+</div>
+</div>
 <div class="subpanel" id="bib-estadisticas">
 <div class="card"><h2>📊 Mi avance de lectura</h2><div class="donut"><svg width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="#e2e8f0" stroke-width="12"/><circle id="donutArc" cx="55" cy="55" r="46" fill="none" stroke="#0fb5a8" stroke-width="12" stroke-dasharray="289" stroke-dashoffset="289" transform="rotate(-90 55 55)"/></svg><div><b id="totalPct" style="font-size:28px">0%</b><div class="mut">de la Biblia<br><span id="totalTxt">0 de 1,189 capítulos</span></div></div></div>
-<div id="bookBars" style="margin-top:16px"></div></div>
+<div id="bookBars" style="margin-top:16px"></div>
+<button type="button" class="btn ghost" id="resetReadStatsBtn" onclick="resetReadStats()" style="width:100%;margin-top:16px;color:#b91c1c;border-color:#fecaca">↺ Reiniciar estadísticas de lectura</button>
+<p class="mut" style="margin-top:8px;text-align:center">Solo reinicia capítulos leídos, avance y registro por día. No borra notas, resaltados ni favoritos.</p></div>
 <div class="card"><h2>🗓️ Registro por día</h2><div id="dayLog"></div></div>
 <div class="card"><h2>📝 Mis notas de estudio</h2><div id="notesList" class="list" style="margin-top:10px"></div></div>
 <div class="card"><h2>🖍️ Mis resaltados</h2><div id="hlList" class="list" style="margin-top:10px"></div></div>
@@ -922,7 +937,7 @@ function bibCloseMore(){var m=document.getElementById('bibMoreMenu'),b=document.
 function bibToggleMore(e){if(e)e.stopPropagation();var m=document.getElementById('bibMoreMenu'),b=document.getElementById('bibMoreBtn');if(!m)return;var open=!m.classList.contains('open');m.classList.toggle('open',open);if(b)b.setAttribute('aria-expanded',open?'true':'false')}
 document.addEventListener('click',function(e){var m=document.getElementById('bibMoreMenu');if(m&&m.classList.contains('open')&&!e.target.closest('#bibMoreMenu')&&!e.target.closest('#bibMoreBtn'))bibCloseMore()});
 function bibToggleReaderTools(force){var t=document.getElementById('readerTools');if(!t)return;var open=(typeof force==='boolean')?force:!t.classList.contains('open');t.classList.toggle('open',open);if(open)t.scrollIntoView({block:'nearest',behavior:'smooth'})}
-function bibliaTab(t){var tabs={busqueda:['bib-busqueda','subBusqBtn'],plan:['bib-plan','subPlanBtn'],concordancia:['bib-concordancia','subConcBtn'],diccionario:['bib-diccionario','subDicBtn'],favoritos:['bib-favoritos','subFavBtn'],estadisticas:['bib-estadisticas','subEstBtn']};Object.keys(tabs).forEach(function(k){var p=document.getElementById(tabs[k][0]),b=document.getElementById(tabs[k][1]);if(p)p.classList.toggle('active',k===t);if(b)b.classList.toggle('active',k===t)});var mb=document.getElementById('bibMoreBtn');if(mb)mb.classList.toggle('active',t==='diccionario'||t==='favoritos');bibCloseMore();if(t==='plan'&&typeof renderPlan==='function')renderPlan();if(t==='diccionario'&&typeof renderDict==='function')renderDict();if(t==='favoritos'&&typeof renderBibFavs==='function')renderBibFavs();if(t==='concordancia'&&typeof renderConcChips==='function')renderConcChips()}
+function bibliaTab(t){var tabs={busqueda:['bib-busqueda','subBusqBtn'],plan:['bib-plan','subPlanBtn'],concordancia:['bib-concordancia','subConcBtn'],diccionario:['bib-diccionario','subDicBtn'],favoritos:['bib-favoritos','subFavBtn'],notas:['bib-notas','subNotasBtn'],estadisticas:['bib-estadisticas','subEstBtn']};Object.keys(tabs).forEach(function(k){var p=document.getElementById(tabs[k][0]),b=document.getElementById(tabs[k][1]);if(p)p.classList.toggle('active',k===t);if(b)b.classList.toggle('active',k===t)});var mb=document.getElementById('bibMoreBtn');if(mb)mb.classList.toggle('active',t==='diccionario'||t==='favoritos'||t==='notas');bibCloseMore();if(t==='plan'&&typeof renderPlan==='function')renderPlan();if(t==='diccionario'&&typeof renderDict==='function')renderDict();if(t==='favoritos'&&typeof renderBibFavs==='function')renderBibFavs();if(t==='concordancia'&&typeof renderConcChips==='function')renderConcChips();if(t==='notas'&&typeof renderBibNotesRepo==='function')renderBibNotesRepo()}
 function openVerse(r){document.getElementById('mRef').textContent=r;document.getElementById('mVer').textContent=verObj().name;var mt=document.getElementById('mText');document.getElementById('modal').classList.add('open');var p=parseRef(r);if(!p){mt.textContent='Abre el módulo de Biblia para leer este pasaje.';return}mt.textContent='Cargando…';getChapter(p.book,p.chap).then(function(d){var v=null;d.verses.forEach(function(x){if(x.verse===p.verse)v=x});mt.textContent=v?v.text:'Versículo no encontrado en esta versión.'}).catch(function(){mt.textContent='Sin conexión: no se pudo cargar el texto. Revisa tu internet e inténtalo de nuevo.'})}
 function closeModal(){document.getElementById('modal').classList.remove('open')}
 document.addEventListener('click',function(e){if(e.target.classList.contains('ref')) openVerse(e.target.dataset.ref)});
@@ -1229,6 +1244,16 @@ function toggleRead(){if(!READ[curBook])READ[curBook]={};if(READ[curBook][curCha
 function readCount(){var n=0,b;for(b in READ)n+=Object.keys(READ[b]).length;return n}
 var MESES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 function fmtDay(iso){if(iso===isoDaysAgo(0))return 'Hoy';if(iso===isoDaysAgo(1))return 'Ayer';var p=iso.split('-');return (+p[2])+' '+MESES[(+p[1])-1]+' '+p[0]}
+function resetReadStats(){
+  var n=readCount();
+  if(!n&&!READLOG.length){alert('Tus estadísticas de lectura ya están en cero.');return}
+  if(!confirm('¿Reiniciar tus estadísticas de lectura?\n\nSe pondrán en cero los capítulos leídos ('+n+'), el porcentaje de avance y el registro por día.\n\nNo se borrarán tus notas, resaltados ni favoritos, y tampoco cambiará tu Plan de 1 año.\n\nEsta acción no se puede deshacer.'))return;
+  READ={}; READLOG=[];
+  lsSet('pn_read',READ); lsSet('pn_readlog',READLOG);
+  updMarkBtn(); renderStats();
+  if(typeof renderPlan==='function')renderPlan();
+  alert('Estadísticas de lectura reiniciadas. Tus notas, resaltados y favoritos quedaron intactos.');
+}
 function renderStats(){var n=readCount(),pct=Math.round(n/1189*100);document.getElementById('totalPct').textContent=pct+'%';document.getElementById('totalTxt').textContent=n+' de 1,189 capítulos';document.getElementById('donutArc').style.strokeDashoffset=Math.round(289*(1-n/1189));document.getElementById('homeReadTxt').textContent='Vas en el '+pct+'% de la Biblia — '+n+' de 1,189 capítulos leídos.';document.getElementById('bookBars').innerHTML=BOOKS.filter(function(b){return READ[b.bookid]&&Object.keys(READ[b.bookid]).length}).map(function(b){var r=Object.keys(READ[b.bookid]).length,p2=Math.round(r/b.chapters*100);return '<div class="row"><span>'+b.name+'</span><b>'+p2+'%</b></div><div class="bar"><i style="width:'+p2+'%"></i></div><p class="mut">'+r+' de '+b.chapters+' capítulos</p>'}).join('')||'<p class="mut">Aún no marcas capítulos como leídos.</p>';var groups={},order=[];READLOG.forEach(function(e){if(!groups[e.d]){groups[e.d]=[];order.push(e.d)}groups[e.d].push(e.label)});order.sort().reverse();document.getElementById('dayLog').innerHTML=order.slice(0,10).map(function(d){return '<div class="check"><span>'+fmtDay(d)+'</span><b>'+groups[d].join(' • ')+'</b><span class="pill">Leído</span></div>'}).join('')||'<p class="mut">Sin registro todavía.</p>';renderBibLists()}
 /* --- Selección de texto en la lectura bíblica: al seleccionar una frase o
    unas palabras aparece la barrita flotante con «✎ Nota» y los colores del
@@ -1362,8 +1387,12 @@ function bibNoteClose(){document.getElementById('noteModal').classList.remove('o
 function bibNoteSave(){
   var txt=document.getElementById('nText').value.trim();
   if(bibEditingNoteId){
-    if(txt)BIB_SEL_NOTES.forEach(function(n){if(n.id===bibEditingNoteId)n.note=txt});
-    else BIB_SEL_NOTES=BIB_SEL_NOTES.filter(function(n){return n.id!==bibEditingNoteId});
+    if(txt)BIB_SEL_NOTES.forEach(function(n){if(n.id===bibEditingNoteId){n.note=txt;n.updated=Date.now()}});
+    else{
+      var en=bibNoteById(bibEditingNoteId);
+      if(!confirm('La nota quedó vacía. ¿Quieres borrarla'+(en?' de '+en.ref:'')+'?'))return;
+      BIB_SEL_NOTES=BIB_SEL_NOTES.filter(function(n){return n.id!==bibEditingNoteId});
+    }
   }else{
     if(!bibPendingSel)return;
     if(!txt){bibNoteClose();return}
@@ -1377,12 +1406,19 @@ function bibNoteSave(){
 }
 function bibNoteDelete(){
   if(!bibEditingNoteId)return;
-  BIB_SEL_NOTES=BIB_SEL_NOTES.filter(function(n){return n.id!==bibEditingNoteId});
+  var n=bibNoteById(bibEditingNoteId);
+  if(!confirm('¿Borrar tu nota'+(n?' de '+n.ref:'')+'? Esta acción no se puede deshacer.'))return;
+  BIB_SEL_NOTES=BIB_SEL_NOTES.filter(function(x){return x.id!==bibEditingNoteId});
   bibSaveNotes();
   bibNoteClose();
   bibRerenderChapter(); renderBibLists();
 }
-function bibDeleteNoteById(id){BIB_SEL_NOTES=BIB_SEL_NOTES.filter(function(n){return n.id!==id});bibSaveNotes();bibRerenderChapter();renderBibLists()}
+function bibDeleteNoteById(id){
+  var n=bibNoteById(id); if(!n)return;
+  if(!confirm('¿Borrar tu nota de '+n.ref+'? Esta acción no se puede deshacer.'))return;
+  BIB_SEL_NOTES=BIB_SEL_NOTES.filter(function(x){return x.id!==id});
+  bibSaveNotes(); bibRerenderChapter(); renderBibLists();
+}
 function goToNote(id){
   var n=bibNoteById(id); if(!n)return;
   go('biblia'); bibliaTab('busqueda');
@@ -1399,18 +1435,49 @@ function goToHl(id){
     if(el){el.scrollIntoView({block:'center'});el.classList.add('bnote-flash');setTimeout(function(){el.classList.remove('bnote-flash')},2200)}
   },90)});
 }
+/* --- Repositorio «Mis notas»: historial buscable de las notas guardadas
+   en este dispositivo (misma lista pn_bib_selnotes, sin perder ninguna) --- */
+function bibNoteDate(n){
+  var c=+n.created||0,u=+n.updated||0,parts=[];
+  function f(t){try{return new Date(t).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}}
+  if(c)parts.push('Creada el '+f(c));
+  if(u&&u!==c)parts.push('editada el '+f(u));
+  return parts.join(' · ');
+}
+function bibNoteCardHtml(n){
+  var id=String(n.id).replace(/'/g,'');
+  var fecha=bibNoteDate(n);
+  return '<div class="mnote-card" onclick="goToNote(\''+id+'\')"><div class="mn-origin">📖 '+esc(n.ref||'')+'</div>'
+    +(fecha?'<div class="mn-date">'+esc(fecha)+'</div>':'')
+    +(n.quote?'<div class="mn-quote">“'+esc(n.quote)+'”</div>':'')
+    +'<div class="mn-text">'+esc(n.note||'')+'</div>'
+    +'<div class="mn-actions"><button class="btn teal" onclick="event.stopPropagation();goToNote(\''+id+'\')">Ir al pasaje</button><button class="btn ghost" onclick="event.stopPropagation();bibOpenNoteEditor(\''+id+'\')">Editar</button><button class="btn ghost" onclick="event.stopPropagation();bibDeleteNoteById(\''+id+'\')">Borrar</button></div></div>';
+}
+function bibUpdNotesMenu(){
+  var b=document.getElementById('subNotasBtn');
+  if(b)b.textContent='📝 Mis notas'+(BIB_SEL_NOTES.length?' ('+BIB_SEL_NOTES.length+')':'');
+}
+function renderBibNotesRepo(){
+  bibUpdNotesMenu();
+  var box=document.getElementById('bibNotesRepoList'); if(!box)return;
+  var inp=document.getElementById('bibNotesSearch');
+  var q=normName(inp?inp.value:'');
+  var all=BIB_SEL_NOTES.slice().sort(function(a,b){return ((+b.updated||+b.created||0)-(+a.updated||+a.created||0))||a.book-b.book||a.chap-b.chap||a.verse-b.verse});
+  var list=q?all.filter(function(n){return normName((n.ref||'')+' '+(n.quote||'')+' '+(n.note||'')+' '+bibNoteDate(n)).indexOf(q)>=0}):all;
+  var cnt=document.getElementById('bibNotesCount');
+  if(cnt)cnt.textContent=!all.length?'':(q?(list.length+' de '+all.length+(all.length===1?' nota':' notas')):(all.length+(all.length===1?' nota guardada':' notas guardadas')));
+  box.innerHTML=list.length?list.map(bibNoteCardHtml).join(''):(all.length
+    ?'<p class="mut" style="margin-top:12px">Ninguna nota coincide con tu búsqueda.</p>'
+    :'<p class="mut" style="margin-top:12px">Aún no tienes notas. En la lectura, selecciona una frase o unas palabras de un versículo y toca «✎ Nota» en el menú que aparece: aquí quedará guardada en tu historial.</p>');
+}
 /* --- Listas de Estadísticas: «Mis notas de estudio» y «Mis resaltados» --- */
 function renderBibLists(){
+  renderBibNotesRepo();
   var byRef=function(a,b){return a.book-b.book||a.chap-b.chap||a.verse-b.verse||(b.created||0)-(a.created||0)};
   var nl=document.getElementById('notesList');
   if(nl){
     var sorted=BIB_SEL_NOTES.slice().sort(byRef);
-    nl.innerHTML=sorted.length?sorted.map(function(n){
-      return '<div class="mnote-card" onclick="goToNote(\''+n.id+'\')"><div class="mn-origin">📖 '+esc(n.ref)+'</div>'
-        +(n.quote?'<div class="mn-quote">“'+esc(n.quote)+'”</div>':'')
-        +'<div class="mn-text">'+esc(n.note||'')+'</div>'
-        +'<div class="mn-actions"><button class="btn teal" onclick="event.stopPropagation();goToNote(\''+n.id+'\')">Ir al versículo</button><button class="btn ghost" onclick="event.stopPropagation();bibOpenNoteEditor(\''+n.id+'\')">Editar</button><button class="btn ghost" onclick="event.stopPropagation();bibDeleteNoteById(\''+n.id+'\')">Borrar</button></div></div>';
-    }).join(''):'<p class="mut">Aún no tienes notas. En la lectura, selecciona una frase o unas palabras de un versículo y toca «✎ Nota» en la barrita que aparece: puedes crear varias notas en un mismo versículo.</p>';
+    nl.innerHTML=sorted.length?sorted.map(bibNoteCardHtml).join(''):'<p class="mut">Aún no tienes notas. En la lectura, selecciona una frase o unas palabras de un versículo y toca «✎ Nota» en la barrita que aparece: puedes crear varias notas en un mismo versículo.</p>';
   }
   var hl=document.getElementById('hlList');
   if(hl){
