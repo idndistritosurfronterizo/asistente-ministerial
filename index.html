@@ -532,6 +532,88 @@ body.biblia-mode #barTitle{display:none}
 .xrefitem b{color:#0a7c74;font-family:Sora,sans-serif}
 .xrefitem span{display:block;color:var(--mut);font-size:13.5px;line-height:1.55;margin-top:3px}
 .favtopic{font-family:Sora,sans-serif;font-size:13px;font-weight:800;color:#0a7c74;letter-spacing:.03em;margin-top:14px}
+
+/* ===== Rediseño moderno (15 dic 2026): Sermones, Calendario, Oración,
+   Evangelización y Miembros con el lenguaje visual del Directorio de
+   Ministros — pestañas píldora, buscadores redondeados con anillo de foco,
+   tarjetas elevadas, chips de categoría y botones degradados grandes.
+   Solo CSS: no cambian funciones ni datos guardados en el dispositivo. ===== */
+#sermones .card,#calendario .card,#oracion .card,#evangelizacion .card,#miembros .card{border-radius:22px;box-shadow:0 8px 24px rgba(15,32,64,.08);padding:20px 18px}
+@media(prefers-color-scheme:dark){#sermones .card,#calendario .card,#oracion .card,#evangelizacion .card,#miembros .card{box-shadow:0 8px 24px rgba(0,0,0,.35)}}
+#sermones .card h2,#oracion .card h2,#evangelizacion .card h2,#miembros .card h2{font-size:21px;letter-spacing:-.01em}
+#sermones label,#oracion label,#evangelizacion label,#miembros label{font-family:Sora,sans-serif;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:16px 0 7px}
+#sermones input,#sermones select,#sermones textarea,#oracion input,#oracion select,#evangelizacion input,#miembros input,#miembros select{border-radius:14px;padding:13px 15px;font-size:15px;background:var(--bg);border:1.5px solid var(--line);transition:border-color .15s ease,box-shadow .15s ease}
+#sermones textarea{line-height:1.65}
+#sermones input:focus,#sermones select:focus,#sermones textarea:focus,#oracion input:focus,#oracion select:focus,#evangelizacion input:focus,#miembros input:focus,#miembros select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal2);background:var(--card)}
+/* Pestañas píldora como las del Directorio */
+#sermones .subtabs,#oracion .subtabs,#calendario .caltabs{gap:4px;background:var(--teal2);border:1px solid var(--line);border-radius:999px;padding:4px}
+#sermones .subtab,#oracion .subtab,#calendario .subtab{border:0;background:transparent;color:var(--mut);border-radius:999px;padding:10px 6px;font-size:13px;min-height:44px;transition:background .18s ease,color .18s ease}
+#sermones .subtab.active,#oracion .subtab.active,#calendario .subtab.active{background:var(--navy);color:#fff;box-shadow:0 4px 12px rgba(15,32,64,.30)}
+#sermones .card .subtabs{margin-top:10px}
+/* Botones degradados grandes, como Llamar/WhatsApp del Directorio */
+#sermones .btn,#oracion .btn,#evangelizacion .btn,#miembros .btn{min-height:50px;padding:12px 18px;font-family:Sora,sans-serif;font-size:14.5px;border-radius:16px;transition:transform .15s ease,filter .15s ease}
+#sermones .btn:hover,#oracion .btn:hover,#evangelizacion .btn:hover,#miembros .btn:hover{filter:brightness(1.07)}
+#sermones .btn:active,#oracion .btn:active,#evangelizacion .btn:active,#miembros .btn:active{transform:scale(.97)}
+#sermones .btn:not(.teal):not(.ghost),#oracion .btn:not(.teal):not(.ghost),#evangelizacion .btn:not(.teal):not(.ghost),#miembros .btn:not(.teal):not(.ghost){background:linear-gradient(135deg,#1e40af 0%,#2563eb 55%,#0e9bb5 100%);box-shadow:0 8px 18px rgba(37,99,235,.28)}
+#sermones .btn.teal,#oracion .btn.teal,#evangelizacion .btn.teal,#miembros .btn.teal{background:linear-gradient(135deg,#0fb5a8 0%,#0a9488 55%,#087f76 100%);color:#fff;box-shadow:0 8px 18px rgba(15,181,168,.30)}
+#sermones .btn.ghost,#oracion .btn.ghost,#evangelizacion .btn.ghost,#miembros .btn.ghost{background:var(--card);border:1.5px solid var(--line);box-shadow:none}
+#sermones .btnsm,#oracion .btnsm,#evangelizacion .btnsm,#miembros .btnsm{min-height:40px;padding:8px 14px;border-radius:999px;font-size:13px}
+@media(prefers-reduced-motion:reduce){#sermones .btn,#oracion .btn,#evangelizacion .btn,#miembros .btn,#sermones .subtab,#oracion .subtab,#calendario .subtab{transition:none}}
+/* Tarjetas de lista elevadas con acento, como las del Directorio */
+#sermones .item,#oracion .item,#evangelizacion .item,#miembros .item{border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(15,32,64,.06)}
+@media(prefers-color-scheme:dark){#sermones .item,#oracion .item,#evangelizacion .item,#miembros .item{box-shadow:0 4px 14px rgba(0,0,0,.30)}}
+#sermones .item h4,#oracion .item h4,#evangelizacion .item h4,#miembros .item h4{font-size:15.5px;line-height:1.35}
+#miembros .item{transition:border-color .15s ease,transform .15s ease}
+#miembros .item:hover{border-color:var(--teal)}
+#miembros .item:active{transform:scale(.99)}
+#sermones .pill,#evangelizacion .pill{font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:3px 10px;vertical-align:middle}
+#miembros .badge{font-size:11px;letter-spacing:.03em;padding:4px 10px}
+/* Sermones: presentación como hoja destacada y registro en tarjetas */
+#sermonPres{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px 18px}
+#sermonPres:empty{display:none}
+.pressec{letter-spacing:.05em;text-transform:uppercase;font-size:13px}
+#sermones .predtable th{background:linear-gradient(135deg,var(--navy2),var(--navy))}
+@media(max-width:640px){#sermones .predtable tr,#oracion .predtable tr{border-radius:18px;box-shadow:0 4px 14px rgba(15,32,64,.06);padding:12px 14px}}
+/* Calendario: encabezado degradado tipo Directorio y marco redondeado */
+#calendario .calcard{padding:0}
+#calendario .calhead{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#0a7c74 130%);color:#fff;padding:22px 20px 18px}
+#calendario .calhead h2{font-size:22px}
+#calendario .calhead .mut{color:#cbd6ea}
+#calendario .caltabs{margin:16px 18px 0}
+#calendario .calwrap{margin:16px 14px 14px;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 4px 14px rgba(15,32,64,.08)}
+/* Oración: agregar en píldora y controles cómodos en celular */
+#oracion .prayeraddrow input,#evangelizacion .evaddrow input{border-radius:999px;padding-left:18px}
+#oracion .prayeraddbtn,#evangelizacion .prayeraddbtn{border-radius:999px;min-height:50px;padding:12px 20px}
+#oracion .prayercancel,#evangelizacion .prayercancel{border-radius:999px;min-height:50px}
+#oracion .praystat{letter-spacing:.03em;padding:5px 12px}
+#oracion .prayctrls .btn{min-height:46px;border-radius:14px}
+#oracion .datein,#evangelizacion .datein,#sermones .datein{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:7px 12px}
+/* Evangelización: etapas como tarjetas con encabezado en chip */
+#evangelizacion .stage{border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(15,32,64,.06)}
+#evangelizacion .stage h3{display:inline-block;background:var(--teal2);color:#087f76;border-radius:999px;padding:6px 14px;font-size:13px}
+@media(prefers-color-scheme:dark){#evangelizacion .stage h3{color:#5eead4}}
+#evangelizacion .evperson{align-items:center;background:var(--bg)}
+#evangelizacion .evbtns{flex-wrap:wrap;justify-content:flex-end}
+#evangelizacion .card>.btn{width:100%}
+/* Miembros: buscador como el del Directorio y grupos destacados */
+#miembros .row{gap:10px}
+#memSearch{border-radius:14px}
+#miembros .memgroup{margin-top:22px}
+#miembros .memgroup>h3{font-size:16px;background:var(--teal2);border-radius:999px;padding:9px 16px;display:inline-block}
+@media(prefers-color-scheme:dark){#miembros .memgroup>h3{color:#5eead4}}
+#addForm{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:16px}
+#memCount{font-family:Sora,sans-serif;font-size:14px;color:#087f76}
+@media(prefers-color-scheme:dark){#memCount{color:#5eead4}}
+@media(max-width:560px){
+#sermones .card,#oracion .card,#evangelizacion .card,#miembros .card{padding:18px 15px}
+#sermones .row .btn,#miembros .row .btn{flex:1 1 100%}
+#miembros .row input{flex:1 1 100%}
+#oracion .prayeraddrow,#evangelizacion .evaddrow{flex-wrap:wrap}
+#oracion .prayeraddrow input,#evangelizacion .evaddrow input{flex:1 1 100%}
+#oracion .prayeraddbtn,#evangelizacion .prayeraddbtn{flex:1}
+#evangelizacion .evperson{align-items:flex-start}
+}
+@media(max-width:380px){#sermones .subtab,#oracion .subtab{font-size:12px;padding:10px 2px}}
 </style>
 </head>
 <body>
@@ -946,11 +1028,10 @@ function highlight(t){REFKEYS.forEach(function(k){t=t.split(k).join('<span class
    Guardado personal, solo en este dispositivo. «Guardar en»: por libro,
    automático según la cita base, o manual por tema (lista editable). ===== */
 var S_TOPICS=lsGet('pn_sermon_topics',null)||['Amor','Fidelidad','Pecado','Perdón','Diezmo'];
-var S_SERMONS=lsGet('pn_sermons',null);
-if(!S_SERMONS){S_SERMONS=[
- {id:'ej1',title:'El amor que salva',base:'Juan 3:16',intro:'Dios no esperó que el mundo lo buscara…',dev:'1. El amor de Dios es iniciativa suya. Como dice Juan 3:16, amó primero. Ver también Romanos 5:8.\n2. El regalo es su Hijo. Compáralo con Isaías 53:5 y Efesios 2:8.\n3. La respuesta es creer para vida eterna. Juan 1:12 lo confirma.',concl:'Hoy puedes recibir ese amor…',mode:'libro',folder:'Juan'},
- {id:'ej2',title:'Caminar sobre las aguas',base:'Mateo 14:29',intro:'',dev:'',concl:'',mode:'tema',folder:'Fe'}
-];lsSet('pn_sermons',S_SERMONS)}
+var S_SERMONS=lsGet('pn_sermons',[]);
+if(!Array.isArray(S_SERMONS))S_SERMONS=[];
+/* Arranque limpio: retira solo los sermones de ejemplo exactos de versiones anteriores; conserva los reales del dispositivo. */
+(function(){var antes=S_SERMONS.length;S_SERMONS=S_SERMONS.filter(function(x){return !((x.id==='ej1'&&x.title==='El amor que salva')||(x.id==='ej2'&&x.title==='Caminar sobre las aguas'))});if(S_SERMONS.length!==antes)lsSet('pn_sermons',S_SERMONS)})();
 var S_PREDICAS=lsGet('pn_predicas',[]);
 var editingSermonId=null, folderMode='libro';
 function sermonTab(t){
@@ -1678,11 +1759,10 @@ agLoad();
    puede cambiar, con botones Editar y Eliminar. Pestaña Registro en tabla
    con columnas PETICIÓN, FECHA, STATUS. El botón Agregar es pequeño para
    dar más espacio al campo de nueva petición. ===== */
-var PRAYERS=lsGet('pn_prayers',null);
-if(!PRAYERS){PRAYERS=[
- {id:'pr1',text:'Por la familia que visitamos el martes',fecha:isoDaysAgo(2),status:'seguimiento'},
- {id:'pr2',text:'Por la Reunión Pastoral del 15 de diciembre',fecha:isoDaysAgo(1),status:'seguimiento'}
-];lsSet('pn_prayers',PRAYERS)}
+var PRAYERS=lsGet('pn_prayers',[]);
+if(!Array.isArray(PRAYERS))PRAYERS=[];
+/* Arranque limpio: retira solo las peticiones de ejemplo exactas de versiones anteriores; conserva las reales del dispositivo. */
+(function(){var antes=PRAYERS.length;PRAYERS=PRAYERS.filter(function(x){return !((x.id==='pr1'&&x.text==='Por la familia que visitamos el martes')||(x.id==='pr2'&&x.text==='Por la Reunión Pastoral del 15 de diciembre'))});if(PRAYERS.length!==antes)lsSet('pn_prayers',PRAYERS)})();
 var editingPrayerId=null;
 function prayerTab(t){
   document.getElementById('pray-peticiones').classList.toggle('active',t==='peticiones');
