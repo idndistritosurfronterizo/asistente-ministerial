@@ -640,6 +640,7 @@ body.biblia-mode #barTitle{display:none}
 <button class="bibtopbtn stats" id="subEstBtn" onclick="bibliaTab('estadisticas')">Estadísticas</button>
 <button class="bibtopbtn bibmorebtn" id="bibMoreBtn" onclick="bibToggleMore(event)" aria-label="Más opciones" aria-haspopup="menu" aria-expanded="false">⋮</button>
 </nav>
+<button class="iconbtn" type="button" title="Sincronizar" aria-label="Sincronizar" onclick="go('cuenta')" style="margin-left:auto;font-size:17px;width:38px;min-width:38px">🔄</button>
 </div></header>
 <div class="bibmore" id="bibMoreMenu" role="menu" aria-label="Más opciones">
 <button id="subFavBtn" onclick="bibliaTab('favoritos')">⭐ Favoritos</button>
@@ -672,7 +673,7 @@ body.biblia-mode #barTitle{display:none}
 <div class="item"><h4>Próxima actividad</h4><p>Mar 15 Dic 2026 — Reunión Pastoral, Colonia Hidalgo.</p></div>
 <div class="item"><h4>Oración</h4><p id="homePrayerTxt">2 peticiones activas en seguimiento.</p></div>
 </div></div>
-<p style="text-align:center;margin:18px 0 2px"><a class="btn ghost" href="asistente-ministerial.apk" download style="display:inline-block;text-decoration:none;font-size:13px;padding:8px 14px">⬇ Descargar APK</a></p>
+<p style="text-align:center;margin:18px 0 2px"><a class="btn ghost" href="asistente-ministerial.apk" download style="display:inline-block;text-decoration:none;font-size:13px;padding:8px 14px">⬇ Descargar APK</a> <button class="btn ghost" type="button" title="Restaurar lista de módulos" onclick="bibRebuildMetaIndex()" style="font-size:13px;padding:8px 14px">Restaurar lista</button></p>
 </section>
 
 <!-- BIBLIA: lectura simple, plan anual, concordancia, diccionario, favoritos y estadísticas -->
@@ -1067,8 +1068,8 @@ body.biblia-mode #barTitle{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 var REFKEYS=["Juan 3:16","Romanos 8:1","Romanos 5:8","Isaías 53:5","Efesios 2:8","Juan 1:12","Mateo 14:29"];
-var MODULES=[["inicio","🏠","Inicio","Portada y resumen del día"],["biblia","📖","Biblia","Versiones y avance diario"],["comentarios","💬","Comentarios","Módulos de comentario"],["diccionario","📕","Diccionario","Palabras y números Strong"],["himnario","🎵","Himnario","Gracia y Devoción"],["manual","📘","Manual IDN","Manual 2023 completo"],["sermones","✍️","Sermones","Personales, por libro o tema"],["agenda","👥","Directorio de Ministros","Presbíteros, licenciados y laicos"],["calendario","📅","Calendario","Actividades del distrito"],["biblioteca","📚","Biblioteca","BiblioNaz"],["oracion","🙏","Oración","Peticiones y seguimiento"],["evangelizacion","🌱","Evangelización","CRM: 10 etapas"],["miembros","⛪","Miembros","Base de datos de la iglesia"],["cuenta","👤","Cuenta","Sincronizar con tu correo"]];
-var TITLES={}; MODULES.forEach(function(m){TITLES[m[0]]=m[2]});
+var MODULES=[["inicio","🏠","Inicio","Portada y resumen del día"],["biblia","📖","Biblia","Versiones y avance diario"],["comentarios","💬","Comentarios","Módulos de comentario"],["diccionario","📕","Diccionario","Palabras y números Strong"],["himnario","🎵","Himnario","Gracia y Devoción"],["manual","📘","Manual IDN","Manual 2023 completo"],["sermones","✍️","Sermones","Personales, por libro o tema"],["agenda","👥","Directorio de Ministros","Presbíteros, licenciados y laicos"],["calendario","📅","Calendario","Actividades del distrito"],["biblioteca","📚","Biblioteca","BiblioNaz"],["oracion","🙏","Oración","Peticiones y seguimiento"],["evangelizacion","🌱","Evangelización","CRM: 10 etapas"],["miembros","⛪","Miembros","Base de datos de la iglesia"]];
+var TITLES={cuenta:"Cuenta"}; MODULES.forEach(function(m){TITLES[m[0]]=m[2]});
 /* Rejilla de módulos en Inicio */
 var grid=document.getElementById('modGrid'); MODULES.slice(1).forEach(function(m){var b=document.createElement('button');b.className='modbtn';b.innerHTML='<span class="mi">'+m[1]+'</span><b>'+m[2]+'</b><span>'+m[3]+'</span>';b.onclick=function(){go(m[0])};grid.appendChild(b)});
 /* Menú lateral */
