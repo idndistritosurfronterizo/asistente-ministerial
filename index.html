@@ -683,7 +683,7 @@ body.biblia-mode #barTitle{display:none}
 <div class="row" style="margin-top:8px"><button type="button" class="btn ghost" id="addVerBtn" onclick="document.getElementById('addVerFile').click()">＋ Agregar versión</button><button type="button" class="btn ghost" id="delVerBtn" style="display:none" onclick="bibDeleteLocalVersion()">Quitar esta versión</button></div>
 <input type="file" id="addVerFile" accept=".mybible,.bbl.mybible,.cmt.mybible,.dct.mybible,.sqlite,.sqlite3,.db" multiple style="display:none" onchange="bibImportBatch(this)">
 <label id="strongToggleWrap" style="display:none;margin-top:10px;align-items:center;gap:8px;font-weight:700"><input type="checkbox" id="strongToggle" onchange="bibToggleStrong(this)" style="width:auto"> Mostrar Strong</label>
-<div class="mut" id="addVerStatus" style="margin-top:6px;font-size:12.5px">Puedes agregar uno o varios módulos MySword a la vez (Biblia .bbl, comentario .cmt o diccionario .dct): cada archivo se reconoce por su tipo y queda en su lista, guardado solo en este aparato.</div>
+<div class="mut" id="addVerStatus" style="margin-top:6px;font-size:12.5px"></div>
 <div class="row" style="margin-top:4px"><div><label>Libro</label><select id="bookSel"></select></div><div style="flex:0 0 112px"><label>Capítulo</label><select id="chapSel"></select></div></div>
 <div class="audiobar" aria-label="Escuchar el capítulo">
 <span style="font-weight:800;font-size:13.5px">🎧 Audio</span>
@@ -758,11 +758,11 @@ body.biblia-mode #barTitle{display:none}
 <!-- COMENTARIOS: sección principal, módulos MySword locales -->
 <section class="sec" id="comentarios">
 <div class="card"><h2>💬 Comentarios</h2>
-<p class="mut" style="margin-top:4px">Elige un comentario agregado y el libro y capítulo que quieres consultar. El comentario elegido también se muestra bajo el capítulo en la Biblia. Selecciona texto de una entrada (o clic derecho) para ponerle nota o resaltarlo con colores, como en la Biblia.</p>
+
 <label>Comentario</label><select id="commSel" size="1" style="width:100%" onchange="bibSelectCommentary(this.value)"><option value="">Sin comentario</option></select>
 <div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="document.getElementById('addCommFile').click()">＋ Agregar comentario</button><button type="button" class="btn ghost" id="delCommBtn" style="display:none" onclick="bibDeleteCommentary()">Quitar este comentario</button></div>
 <input type="file" id="addCommFile" accept=".mybible,.bbl.mybible,.cmt.mybible,.dct.mybible,.sqlite,.sqlite3,.db" multiple style="display:none" onchange="bibImportBatch(this)">
-<div class="mut" id="commStatus" style="margin-top:6px;font-size:12.5px">Puedes agregar uno o varios módulos MySword a la vez (comentario .cmt, Biblia .bbl o diccionario .dct): cada archivo se reconoce por su tipo y queda en su lista, guardado solo en este aparato.</div>
+<div class="mut" id="commStatus" style="margin-top:6px;font-size:12.5px"></div>
 <div class="row" style="margin-top:4px"><div><label>Libro</label><select id="commBookSel" onchange="bibCommMainBook(this.value)"></select></div><div style="flex:0 0 112px"><label>Capítulo</label><select id="commChapSel" onchange="bibCommMainChap(this.value)"></select></div></div>
 <div id="commMainBox" style="margin-top:12px"></div>
 </div>
@@ -771,13 +771,13 @@ body.biblia-mode #barTitle{display:none}
 <!-- DICCIONARIO: sección principal, módulos MySword locales y diccionario bíblico -->
 <section class="sec" id="diccionario">
 <div class="card"><h2>📕 Diccionario</h2>
-<p class="mut" style="margin-top:4px">Nombres, lugares y conceptos importantes, explicados de forma sencilla. En las definiciones del diccionario agregado puedes seleccionar texto (o clic derecho) para ponerle nota o resaltarlo con colores.</p>
+
 <label>Diccionario agregado</label><select id="localDictSel" size="1" style="width:100%" onchange="bibSelectDictionary(this.value)"><option value="">Sin diccionario agregado</option></select>
 <div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="document.getElementById('addDictFile2').click()">＋ Agregar diccionario</button><button type="button" class="btn ghost" id="delDictBtn" style="display:none" onclick="bibDeleteDictionary()">Quitar este diccionario</button></div>
 <input type="file" id="addDictFile2" accept=".mybible,.bbl.mybible,.cmt.mybible,.dct.mybible,.sqlite,.sqlite3,.db" multiple style="display:none" onchange="bibImportBatch(this)">
 <div class="row" style="margin-top:10px"><input id="localDictSearch" placeholder="🔍 Palabra o número Strong, ej. pacto, H7225…" aria-label="Buscar en el diccionario agregado"><button type="button" class="btn teal" onclick="bibSearchDictionary()">Buscar</button></div>
 <p class="mut" id="localDictMsg" style="margin-top:8px"></p>
-<div class="mut" id="dictStatus" style="margin-top:6px;font-size:12.5px">Puedes agregar uno o varios módulos MySword a la vez (diccionario .dct, Biblia .bbl o comentario .cmt): cada archivo se reconoce por su tipo y queda en su lista, guardado solo en este aparato.</div>
+<div class="mut" id="dictStatus" style="margin-top:6px;font-size:12.5px"></div>
 <div id="localDictResults" class="list" style="margin-top:10px"></div>
 <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
 <input id="dictSearch" placeholder="🔍 Buscar: Belén, Moisés, pacto, Jordán…" aria-label="Buscar en el diccionario bíblico" style="margin-top:10px">
@@ -1507,7 +1507,7 @@ function bibDeleteDictionary(){bibDeleteAux('dictionary')}
 function bibCommentaryEntriesHtml(rows,m,b,c){
   var bk=bookById(b);
   if(!rows.length)return '<div class="comm-box"><h3>💬 Comentario</h3><p class="mut">'+esc(m?m.name:'')+' no tiene comentario para '+esc(bk.name)+' '+c+'.</p></div>';
-  return '<div class="comm-box"><h3>💬 Comentario</h3><p class="mut">'+esc(m?m.name:'')+' · '+esc(bk.name)+' '+c+' · toca una entrada para leerla. Selecciona texto para nota o resaltado.</p>'+rows.map(function(r,ix){
+  return '<div class="comm-box"><h3>💬 Comentario</h3>'+rows.map(function(r,ix){
     var range=(+r.fromverse===1&&+r.toverse<=1&&String(r.data||'').length>2000)?(bk.name+' '+c+' (capítulo completo)'):((+r.fromverse===+r.toverse||!+r.toverse)?(bk.name+' '+c+':'+r.fromverse):(bk.name+' '+c+':'+r.fromverse+'-'+r.toverse));
     var entry=r.fromverse+'-'+r.toverse+'-'+ix;
     var txt=bibCleanModuleText(r.data);
