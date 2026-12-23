@@ -664,6 +664,7 @@ body.biblia-mode #barTitle{display:none}
 .help-quick{display:flex;gap:8px;padding:10px 12px;overflow-x:auto;background:var(--card);flex:0 0 auto;scrollbar-width:none}
 .help-quick::-webkit-scrollbar{display:none}
 .help-quick button{flex:0 0 auto;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:10px 14px;cursor:pointer;font-weight:700;font-size:15px}
+.help-quick button.activo{background:#0f2040;color:#fff;border-color:#0f2040;box-shadow:0 2px 8px rgba(15,32,64,.35)}
 .help-form{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line);background:var(--card);flex:0 0 auto}
 .help-form input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:16px;padding:14px;background:var(--bg);color:var(--ink);font-size:17px}
 .help-form button{border:0;border-radius:16px;padding:12px 18px;background:var(--teal);font-weight:800;font-size:16px;cursor:pointer}
@@ -3915,20 +3916,31 @@ document.addEventListener('DOMContentLoaded',function(){
 <div id="helpPanel" role="dialog" aria-label="Asistente Ministerial">
 <div class="help-head"><img alt="" src="data:image/webp;base64,UklGRrQEAABXRUJQVlA4IKgEAADwFwCdASpgAGAAPpVCnUqlo6KhqPTaKLASiWcA1oyCOmFvE50/cUswmDgp2tOBGzDxWdx5xrsgfozaBFQlV8YJ0/f9OWIDcZhL+Sv1Ue1bqMCDAfcXR6bzIsvBbTNox3Pm+zwlMJkZimFT3wknBICuMr3wMBzT0nSmcmU9r8mNe7rtvCJmyo4w1uRHVJqRAS0bN+I7HFcaLJq/uoMmhbwJzOEb2zGGEtFdlBOq4vvzuI+B0bV40MXc/KnCUpuRcPel+t79LWzmgAD+/IaMSh9MudezSosCGMUentFG91F0Pu39uLTxEy/nioLsqUUoQ9EKZwfzjxbHpRvS6Qpo7MA7gO33NS2we3UiQ95uOk3PR5Hc3K941VVPpKMJOz3yMrlMtth7tfJLJ0PMZv7/gKYvPBN97SZRK2d+00p2yyaE7kziQMbkOx9m8YrS+EEJk0bxd1+oVh/kd2ul/PJclwuHv2ECH68miOQVEoRRTev7z8jKiF+ufqw1QWL9FdzO7rH7jgWqetHIOKr1ztnmcl+NywIQwWbX/n1fn95WPLZfjVJMA9wnJ2CP8j0z26qtSlyMrlHDH9RJcDqeM+hI+DoN2GIzJhpLfpIf1exM5lylj3yEqCcXybIHaObzF7MCueWlOL+DsPfXZn3l5GoWIEuRsCzYa1F9PSuHyh/YFuWBoEaD9p6NM92ULeXrhjQCKKvw0d/pCnqWtpLhToMnLWULbizBfdzzw4NTOefr/80+kfmPKhxRRx71i+SHzldUfOwQ89d/mG5fbppUjKisRqU5UwF6nVKGi0qyXL7gnpOizKMNU25qiviJZF8AFvOsLLMxFK6pvLUBIFLUFssXOLa0RoJcQZCJUM4BxPOKytQXJWaX26pklIQ2Zv04KyoiZr/W4fBMY7pN81i8qWGxCBX6xboGc2aQJ4luFQ7bYFd/z7PbYmINTTEoT915B1l6Ke5QAgVrt2FYkuI80t7XmTRVESXxG2y0kkpwCMa5z9kV84iV/F/eG1x9+Rd4kCxoac4jML+CBIB6tmn99R5u/ee8qnX7Dq2QO7cMbgfkZYXSmXD0YUs/poQkvd2uun9GR2qeER0ENI1uhQhXlDfxptNXJx0cBHPYw4j7KgTu7zPz9bJ1K8mdmp1jviyHwPG/hj1IsHvcOsDsYzfUhSKrpkKmG20KM4LkkX8lqOqr+85v3xpkPHsl4W5qjcVsplEinilI+p8XIpUEcyEIzvDGctehWE7UGuHde+ezK+O0TgR4upbDbLa2NlMKyo7hN30q3L8IxaGqxPYPnY5yuYgeyLfhX2Isvtlh5Uz2fv1Q5WpydDhXO+DbTo8DJkic896ccBKky8bylF8KlTHaKsK5SIB4IXchi7r6+FVV6DDGC5JF/fErt9pOb2DNvaieq+qYS7pRbzgNj88cfcn4VMK7PGUlCR9v9a/N22X89wrnoDVWtQLRdRHds8ARZsiPrcAzIAacVv9CLVPlVlSL1n3+tvkKum9Hc72SZCu4RN4yqAGx/CP2MPkXLudC7uEzyMDkllPlsFVj6QXUdjnLWseG99MyOxrrxMj+Jjuen3Gi/r08zHhZgHMAAAAA"><div><b>Asistente Ministerial</b><span>Creado por Pbro. Marco A. Herrera Constantino</span></div><button type="button" aria-label="Cerrar asistente" onclick="helpToggle(false)">×</button></div>
 <form class="help-form" onsubmit="return helpSend(event)"><input id="helpInput" placeholder="Pregúntame…" autocomplete="off"><button type="submit">Enviar</button></form>
-<div class="help-quick">
-<button type="button" onclick="helpAsk('¿Qué dice Juan 3:16?')">Biblia</button>
-<button type="button" onclick="helpAsk('Dame los 16 artículos de fe')">Manual</button>
-<button type="button" onclick="helpAsk('Actividades de este mes')">Calendario</button>
-<button type="button" onclick="helpAsk('Muéstrame mi último sermón')">Mi sermón</button>
-<button type="button" onclick="helpAsk('¿Cómo sincronizo?')">Sincronizar</button>
-<button type="button" onclick="helpAsk('¿Cómo agrego módulos?')">Módulos</button>
+<div class="help-quick" id="helpScopes" aria-label="Buscar en">
+<button type="button" data-scope="todos" class="activo" onclick="helpScope('todos')">Todos</button>
+<button type="button" data-scope="biblia" onclick="helpScope('biblia')">Biblia</button>
+<button type="button" data-scope="manual" onclick="helpScope('manual')">Manual</button>
+<button type="button" data-scope="directorio" onclick="helpScope('directorio')">Directorio</button>
+<button type="button" data-scope="calendario" onclick="helpScope('calendario')">Calendario</button>
+<button type="button" data-scope="himnos" onclick="helpScope('himnos')">Himnos</button>
+<button type="button" data-scope="sermones" onclick="helpScope('sermones')">Sermones</button>
+<button type="button" data-scope="notas" onclick="helpScope('notas')">Notas</button>
+<button type="button" data-scope="oracion" onclick="helpScope('oracion')">Oración</button>
+<button type="button" data-scope="miembros" onclick="helpScope('miembros')">Miembros</button>
+<button type="button" data-scope="ayuda" onclick="helpScope('ayuda')">Ayuda</button>
 </div>
 <div id="helpMsgs"></div>
 </div>
 <script>
 (function(){
 'use strict';
-var actions=[],lastResultsEl=null,calPromise=null;
+var actions=[],lastResultsEl=null,calPromise=null,helpScopeActual='todos';
+var HELP_SCOPES={todos:'Pregúntame…',biblia:'Buscar en la Biblia…',manual:'Buscar en el Manual…',directorio:'Buscar en el directorio…',calendario:'Buscar en el calendario…',himnos:'Buscar un himno…',sermones:'Buscar en tus sermones…',notas:'Buscar en tus notas…',oracion:'Buscar en oración…',miembros:'Buscar un miembro…',ayuda:'¿Cómo uso la app?'};
+window.helpScope=function(scope){
+  helpScopeActual=HELP_SCOPES[scope]?scope:'todos';
+  document.querySelectorAll('#helpScopes button').forEach(function(b){var on=b.dataset.scope===helpScopeActual;b.classList.toggle('activo',on);b.setAttribute('aria-pressed',on?'true':'false')});
+  var inp=$('helpInput');if(inp){inp.placeholder=HELP_SCOPES[helpScopeActual];inp.focus()}
+};
 function $(id){return document.getElementById(id)}
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
 function plain(s){var d=document.createElement('div');d.innerHTML=String(s||'');return (d.textContent||'').replace(/\s+/g,' ').trim()}
@@ -3971,7 +3983,7 @@ window.helpToggle=function(open){
   if(show){
     var ret=$('helpReturn');if(ret)ret.classList.remove('show');
     if(!$('helpMsgs').children.length){
-      addMsg('Hola, soy Asistente Ministerial. Puedo buscar en la Biblia, el Manual, el directorio, el calendario y el himnario; también tus sermones, notas, oración y miembros guardados en esta app.','bot');
+      addMsg('Hola, soy Asistente Ministerial. Puedo buscar en la Biblia, el Manual, el directorio, el calendario y el himnario; también tus sermones, notas, oración y miembros guardados en esta app. Toca un botón de arriba para buscar solo en esa sección; el botón activo se pinta de azul.','bot');
     }
     setTimeout(function(){var i=$('helpInput');if(i)i.focus()},80);
   }
@@ -3998,8 +4010,22 @@ function clean(q){
 }
 function stripLead(q,patterns){
   var out=clean(q);
-  patterns.forEach(function(re){out=out.replace(re,'').trim()});
-  return out.replace(/^[:,-]\s*/,'').trim();
+  /* Prefijos de sección: «Biblia, tengo sed», «busca en la biblia: tengo sed»,
+     «en el manual, …» — la sección marca la intención, no forma parte de la búsqueda. */
+  var generic=[
+    /^(?:por favor\s+)?(?:busca|buscar|encuentra|dime|muestrame|muéstrame|quiero saber|quisiera saber|quiero|dame|lee|leer)\b\s*[:.,;-]?\s*/i,
+    /^(?:en\s+)?(?:la|el|los|las)\s+(?:biblia|manual|calendario|directorio|himnario|himno|canto)\b\s*[:.,;-]?\s*/i,
+    /^(?:biblia|manual|calendario|directorio(?:\s+de\s+ministros)?|himnario|himno|canto)\b\s*[:.,;-]?\s*/i,
+    /^[:.,;-]+\s*/
+  ];
+  for(var i=0;i<3;i++){
+    var before=out;
+    generic.forEach(function(re){out=out.replace(re,'').trim()});
+    patterns.forEach(function(re){out=out.replace(re,'').trim()});
+    out=out.replace(/^[:.,;-]+\s*/,'').trim();
+    if(out===before)break;
+  }
+  return out;
 }
 var STOP={de:1,la:1,el:1,los:1,las:1,un:1,una:1,unos:1,unas:1,que:1,en:1,y:1,o:1,a:1,al:1,del:1,por:1,para:1,con:1,sin:1,su:1,sus:1,es:1,se:1,lo:1,le:1,me:1,te:1,mi:1,tu:1};
 function toks(s,keepStop){
@@ -4461,6 +4487,36 @@ function answer(q){
   if(/lectura de hoy|que leo hoy|plan de hoy/.test(n))return Promise.resolve(todayAnswer('lectura'));
   if(/como (agrego|uso|sincronizo|pongo|edito|descargo|instalo)|ayuda|que puedes hacer/.test(n))
     return Promise.resolve(helpAnswer(q));
+  /* Botón activo: buscar solo en esa sección. Un prefijo escrito manda y pinta su botón. */
+  var explicit=null;
+  var lead=norm(q).replace(/^(por favor )?(busca|buscar|encuentra|dime|muestrame|quiero|dame|lee) /,'').replace(/^(en )?(la|el|los|las) /,'');
+  if(/^biblia\b/.test(lead))explicit='biblia';
+  else if(/^manual\b/.test(lead))explicit='manual';
+  else if(/^directorio\b/.test(lead))explicit='directorio';
+  else if(/^calendario\b/.test(lead))explicit='calendario';
+  else if(/^(himnario|himno|canto)\b/.test(lead))explicit='himnos';
+  else if(/^sermon(es)?\b/.test(lead))explicit='sermones';
+  else if(/^notas?\b/.test(lead))explicit='notas';
+  else if(/^(oracion|peticion(es)?)\b/.test(lead))explicit='oracion';
+  else if(/^(miembros?|membresia)\b/.test(lead))explicit='miembros';
+  var scope=explicit||helpScopeActual;
+  if(explicit)helpScope(explicit);
+  if(scope!=='todos'){
+    if(scope==='biblia'){var c2=findCitation(q);return (c2&&(c2.verse||norm(q).split(/\s+/).length<=6))?bibleCitation(c2):bibleWords(q)}
+    if(scope==='manual'){
+      if(/articulos de fe/.test(n))return Promise.resolve(manualArticles());
+      var p2=n.match(/(?:parrafo|¶)\s*(\d+(?:\.\d+)*)/);
+      return Promise.resolve(p2?manualParagraph(p2[1]):manualSearch(q));
+    }
+    if(scope==='directorio')return directorySearch(q);
+    if(scope==='calendario')return calendarAnswer(q);
+    if(scope==='himnos')return Promise.resolve(hymnAnswer(/^\s*\d/.test(q)?'himno '+q:q));
+    if(scope==='sermones')return Promise.resolve(sermonAnswer(q));
+    if(scope==='notas')return Promise.resolve(notesAnswer(q));
+    if(scope==='oracion')return Promise.resolve(prayerAnswer(q));
+    if(scope==='miembros')return Promise.resolve(membersAnswer(q));
+    if(scope==='ayuda')return Promise.resolve(helpAnswer(q));
+  }
   if(/articulos de fe/.test(n))return Promise.resolve(manualArticles());
   var para=n.match(/(?:parrafo|¶)\s*(\d+(?:\.\d+)*)/);
   if(para)return Promise.resolve(manualParagraph(para[1]));
