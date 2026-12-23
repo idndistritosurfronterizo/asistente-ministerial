@@ -1315,15 +1315,16 @@ function bibModuleMeta(db,fileName){var tables=bibRows(db,"SELECT name FROM sqli
    el archivo de cada módulo se lee únicamente cuando se usa. */
 function bibMetaFromRec(m){return{id:m.id,kind:m.kind||'bible',name:m.name,short:m.short||m.name,hasStrong:!!m.hasStrong,entries:m.entries||0,table:m.table||(m.kind==='commentary'?'commentary':undefined),wordCol:m.wordCol,defCol:m.defCol}}
 function bibMetaIndexSave(list){lsSet('pn_modules_meta_v1',list)}
+var bibMetaMissing=false;
 function bibApplyMetaList(all){
   all=all||[];
   LOCAL_VERSIONS=all.filter(function(m){return !m.kind||m.kind==='bible'}).map(function(m){if(m.hasStrong)bibHasStrong[m.id]=true;return{id:m.id,name:m.name,short:m.short||m.name,local:true,hasStrong:!!m.hasStrong}});
   LOCAL_COMMENTARIES=all.filter(function(m){return m.kind==='commentary'}).map(function(m){return{id:m.id,name:m.name,short:m.short||m.name,entries:m.entries||0,table:m.table||'commentary'}});
   LOCAL_DICTIONARIES=all.filter(function(m){return m.kind==='dictionary'}).map(function(m){return{id:m.id,name:m.name,short:m.short||m.name,entries:m.entries||0,table:m.table,wordCol:m.wordCol,defCol:m.defCol}});
-  if(curComm&&!LOCAL_COMMENTARIES.some(function(m){return m.id===curComm})){curComm='';lsSet('pn_commentary','')}
-  if(curDict&&!LOCAL_DICTIONARIES.some(function(m){return m.id===curDict})){curDict='';lsSet('pn_dictionary','')}
+  if(!bibMetaMissing&&curComm&&!LOCAL_COMMENTARIES.some(function(m){return m.id===curComm})){curComm='';lsSet('pn_commentary','')}
+  if(!bibMetaMissing&&curDict&&!LOCAL_DICTIONARIES.some(function(m){return m.id===curDict})){curDict='';lsSet('pn_dictionary','')}
   bibUpdateStrongToggle();bibFillAux();
-  if(isLocalVer(curVer)&&!LOCAL_VERSIONS.some(function(v){return v.id===curVer})){curVer=VERSIONS[0].id;lsSet('pn_version',curVer)}
+  if(!bibMetaMissing&&isLocalVer(curVer)&&!LOCAL_VERSIONS.some(function(v){return v.id===curVer})){curVer=VERSIONS[0].id;lsSet('pn_version',curVer)}
 }
 function bibMetaIndexUpsert(metas){
   var list=lsGet('pn_modules_meta_v1',null)||[];
@@ -1334,23 +1335,37 @@ function bibMetaIndexRemove(id){
   var list=(lsGet('pn_modules_meta_v1',null)||[]).filter(function(x){return x.id!==id});
   bibMetaIndexSave(list);bibApplyMetaList(list);
 }
-function bibLoadLocalVersions(force){
-  if(!window.indexedDB)return Promise.resolve();
+function bibShowRebuildNotice(){
+  ['addVerStatus','commStatus','dictStatus'].forEach(function(id){var el=document.getElementById(id);if(!el)return;
+    el.innerHTML='La lista de módulos agregados aún no está creada en este aparato. Tus módulos siguen guardados. <button type="button" class="btn ghost btnsm" onclick="bibRebuildMetaIndex()">Reconstruir lista de módulos</button>';});
+}
+function bibLoadLocalVersions(){
+  /* NUNCA recorrer IndexedDB al arrancar: cada registro trae el archivo
+     completo del módulo y recorrer 181 en un celular de gama baja mata
+     la app por memoria. Sin índice, listas vacías + botón manual. */
   var cached=lsGet('pn_modules_meta_v1',null);
-  if(cached&&!force){bibApplyMetaList(cached);return Promise.resolve()}
-  /* Sin índice (primera vez tras actualizar): recorrer con cursor de uno
-     en uno, quedándose solo con los metadatos y soltando cada archivo
-     antes de pasar al siguiente. Nunca getAll(). */
-  return bibIdb().then(function(db){return new Promise(function(res,rej){
-    var metas=[];var tx=db.transaction('modules','readonly');
-    var rq=tx.objectStore('modules').openCursor();
-    rq.onsuccess=function(){var cur=rq.result;
-      if(cur){var rec=cur.value;metas.push(bibMetaFromRec(rec));rec.data=null;cur.continue()}
-      else{bibMetaIndexSave(metas);bibApplyMetaList(metas);res()}
-    };
-    rq.onerror=function(){rej(rq.error)};
-    tx.oncomplete=function(){db.close()};
-  })}).catch(function(){});
+  if(cached){bibMetaMissing=false;bibApplyMetaList(cached);return Promise.resolve()}
+  bibMetaMissing=true;bibApplyMetaList([]);bibShowRebuildNotice();
+  return Promise.resolve();
+}
+function bibRebuildMetaIndex(){
+  if(!window.indexedDB)return;
+  var setStatus=function(t){['addVerStatus','commStatus','dictStatus'].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=t})};
+  setStatus('Reconstruyendo lista de módulos, uno por uno…');
+  bibIdbTx('readonly',function(st){return st.getAllKeys()}).then(function(keys){
+    var metas=[],i=0;
+    function next(){
+      if(i>=keys.length){bibMetaMissing=false;bibMetaIndexSave(metas);bibApplyMetaList(metas);fillVers();bibFillAux();
+        setStatus('Lista reconstruida: '+metas.length+' módulo(s).');return}
+      var id=keys[i];i++;
+      setStatus('Reconstruyendo lista: '+i+' de '+keys.length+'…');
+      bibIdbTx('readonly',function(st){return st.get(id)}).then(function(rec){
+        if(rec){metas.push(bibMetaFromRec(rec));rec.data=null;rec=null}
+        setTimeout(next,80);
+      }).catch(function(){setTimeout(next,80)});
+    }
+    next();
+  }).catch(function(){setStatus('No se pudo reconstruir la lista. Vuelve a intentarlo.')});
 }
 function bibImportModule(input){bibImportBatch(input)}
 var bibLocalDbOrder=[],bibLocalDbPending={};
@@ -1585,6 +1600,7 @@ function bibRenderCommentary(keepOpen){
   var box=document.getElementById('commentaryBox');if(!box)return;
   if(!curComm){box.innerHTML='';return}
   var b=curBook,c=curChap,id=curComm;
+  if(!keepOpen){box.innerHTML='<div class="comm-box"><h3>💬 Comentario</h3><button type="button" class="btn ghost" onclick="bibRenderCommentary(1)">Ver comentario de este capítulo</button></div>';return}
   box.innerHTML='<div class="comm-box"><h3>💬 Comentario</h3><p class="mut">Cargando comentario de este capítulo…</p></div>';
   bibFetchCommentaryRows(id,b,c).then(function(res){
     if(curBook!==b||curChap!==c||curComm!==id)return;
