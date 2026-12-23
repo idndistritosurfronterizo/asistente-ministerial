@@ -509,8 +509,10 @@ body.biblia-mode #barTitle{display:none}
 .selhl{display:flex;align-items:center;gap:7px;color:#dbe4f2;font-size:12.5px;font-weight:800;padding:0 2px}
 .selhl span{margin-right:auto}
 #bibSelBar .swatch{width:31px;height:31px;min-height:31px}
+#auxSelBar{width:min(350px,calc(100vw - 20px));border-radius:18px;padding:10px}
+#auxSelBar.open{display:flex;flex-direction:column;gap:9px;align-items:stretch}
 #auxSelBar.below{transform:translate(-50%,12px)}
-#auxSelBar .selact{background:rgba(255,255,255,.13);color:#fff;border:0;border-radius:11px;padding:8px 14px;min-height:42px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;width:100%}
+#auxSelBar .selact{background:rgba(255,255,255,.13);color:#fff;border:0;border-radius:11px;padding:8px 5px;min-height:42px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;width:100%}
 #auxSelBar .selact:hover{background:var(--teal);color:#04201e}
 #auxSelBar .swatch{width:31px;height:31px;min-height:31px}
 #auxHlColors{display:flex;gap:10px;margin:6px 0 2px;flex-wrap:wrap}
@@ -1299,19 +1301,78 @@ function isLocalVer(id){return String(id||'').indexOf('local:')===0}
 function allVersions(){return VERSIONS.concat(LOCAL_VERSIONS)}
 function bibIdb(){return new Promise(function(res,rej){var rq=indexedDB.open('asistente-ministerial-biblias',1);rq.onupgradeneeded=function(){rq.result.createObjectStore('modules',{keyPath:'id'})};rq.onsuccess=function(){res(rq.result)};rq.onerror=function(){rej(rq.error)}})}
 function bibIdbTx(mode,fn){return bibIdb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction('modules',mode);var rq=fn(tx.objectStore('modules'));rq.onsuccess=function(){res(rq.result)};rq.onerror=function(){rej(rq.error)};tx.oncomplete=function(){db.close()}})})}
-function bibLoadSql(){if(bibSqlPromise)return bibSqlPromise;bibSqlPromise=new Promise(function(res,rej){var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js';sc.onload=function(){initSqlJs({locateFile:function(f){return 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/'+f}}).then(res,rej)};sc.onerror=function(){rej(new Error('sqljs'))};document.head.appendChild(sc)});return bibSqlPromise}
+function bibLoadSql(){if(bibSqlPromise)return bibSqlPromise;bibSqlPromise=new Promise(function(res,rej){var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js';sc.onload=function(){initSqlJs({locateFile:function(f){return 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/'+f}}).then(res,function(e){bibSqlPromise=null;rej(e)})};sc.onerror=function(){bibSqlPromise=null;rej(new Error('sqljs'))};document.head.appendChild(sc)});return bibSqlPromise}
 function bibStrongHtml(t){var out='';String(t||'').split(/(<[^>]*>)/g).forEach(function(part){var m=part.match(/^<W([HG])(\d+)>$/);if(m)out+='<sup class="strongnum">'+m[1]+m[2]+'</sup>';else if(part.charAt(0)!=='<')out+=esc(part)});return out.replace(/\s*•\s*/g,' ').replace(/\s+/g,' ').replace(/\s+(<sup)/g,'$1').replace(/\s+([,.;:!?])/g,'$1').trim()}
 function bibUpdateStrongToggle(){var w=document.getElementById('strongToggleWrap');if(!w)return;var show=isLocalVer(curVer)&&bibHasStrong[curVer];w.style.display=show?'flex':'none';var cb=document.getElementById('strongToggle');if(cb)cb.checked=bibShowStrong}
 function bibToggleStrong(cb){bibShowStrong=!!cb.checked;lsSet('pn_show_strong',bibShowStrong);Object.keys(chapCache).forEach(function(k){if(k.indexOf(curVer+'|')===0)delete chapCache[k]});loadChapter(curBook,curChap,hlVerse)}
 function bibCleanVerse(t){return String(t||'').replace(/<[^>]*>/g,' ').replace(/\s*•\s*/g,' ').replace(/\s+/g,' ').replace(/\s+([,.;:!?])/g,'$1').trim()}
 function bibRows(db,sql,params){var st=db.prepare(sql);try{if(params)st.bind(params);var out=[];while(st.step())out.push(st.getAsObject());return out}finally{st.free()}}
 function bibModuleMeta(db,fileName){var tables=bibRows(db,"SELECT name FROM sqlite_master WHERE type='table'").map(function(r){return String(r.name).toLowerCase()});if(tables.indexOf('bible')<0)throw new Error('sin tabla Bible');var cols=bibRows(db,"PRAGMA table_info(Bible)").map(function(r){return String(r.name).toLowerCase()});['book','chapter','verse','scripture'].forEach(function(c){if(cols.indexOf(c)<0)throw new Error('columna '+c)});var nm=bibDetailsName(db,tables,fileName);var name=nm.name,abbr=nm.short;var cnt=bibRows(db,"SELECT COUNT(*) AS n, COUNT(DISTINCT Book) AS libros FROM Bible")[0];var hs=bibRows(db,"SELECT COUNT(*) AS n FROM (SELECT 1 FROM Bible WHERE Scripture LIKE '%<WH%' OR Scripture LIKE '%<WG%' LIMIT 1)")[0];if(!cnt||!cnt.n)throw new Error('módulo vacío');return{hasStrong:!!(hs&&hs.n),name:name||abbr||fileName.replace(/\.bbl\.mybible$/i,'').replace(/\.mybible$/i,''),short:abbr||name||fileName,verses:cnt.n,books:cnt.libros}}
-function bibLoadLocalVersions(){if(!window.indexedDB)return Promise.resolve();return bibIdbTx('readonly',function(st){return st.getAll()}).then(function(all){all=all||[];LOCAL_VERSIONS=all.filter(function(m){return !m.kind||m.kind==='bible'}).map(function(m){if(m.hasStrong)bibHasStrong[m.id]=true;return{id:m.id,name:m.name,short:m.short||m.name,local:true,hasStrong:!!m.hasStrong}});LOCAL_COMMENTARIES=all.filter(function(m){return m.kind==='commentary'}).map(function(m){return{id:m.id,name:m.name,short:m.short||m.name,entries:m.entries||0,table:m.table||'commentary'}});LOCAL_DICTIONARIES=all.filter(function(m){return m.kind==='dictionary'}).map(function(m){return{id:m.id,name:m.name,short:m.short||m.name,entries:m.entries||0,table:m.table,wordCol:m.wordCol,defCol:m.defCol}});if(curComm&&!LOCAL_COMMENTARIES.some(function(m){return m.id===curComm})){curComm='';lsSet('pn_commentary','')}if(curDict&&!LOCAL_DICTIONARIES.some(function(m){return m.id===curDict})){curDict='';lsSet('pn_dictionary','')}bibUpdateStrongToggle();bibFillAux();if(isLocalVer(curVer)&&!LOCAL_VERSIONS.some(function(v){return v.id===curVer})){curVer=VERSIONS[0].id;lsSet('pn_version',curVer)}}).catch(function(){})}
+/* Índice de metadatos de módulos en localStorage: al arrancar NO se leen
+   los módulos de IndexedDB (con 73 comentarios + 108 diccionarios + Biblias,
+   getAll() cargaba todos los archivos en memoria a la vez y el sistema
+   mataba la app en celulares de gama baja). Solo se guarda nombre/tipo;
+   el archivo de cada módulo se lee únicamente cuando se usa. */
+function bibMetaFromRec(m){return{id:m.id,kind:m.kind||'bible',name:m.name,short:m.short||m.name,hasStrong:!!m.hasStrong,entries:m.entries||0,table:m.table||(m.kind==='commentary'?'commentary':undefined),wordCol:m.wordCol,defCol:m.defCol}}
+function bibMetaIndexSave(list){lsSet('pn_modules_meta_v1',list)}
+function bibApplyMetaList(all){
+  all=all||[];
+  LOCAL_VERSIONS=all.filter(function(m){return !m.kind||m.kind==='bible'}).map(function(m){if(m.hasStrong)bibHasStrong[m.id]=true;return{id:m.id,name:m.name,short:m.short||m.name,local:true,hasStrong:!!m.hasStrong}});
+  LOCAL_COMMENTARIES=all.filter(function(m){return m.kind==='commentary'}).map(function(m){return{id:m.id,name:m.name,short:m.short||m.name,entries:m.entries||0,table:m.table||'commentary'}});
+  LOCAL_DICTIONARIES=all.filter(function(m){return m.kind==='dictionary'}).map(function(m){return{id:m.id,name:m.name,short:m.short||m.name,entries:m.entries||0,table:m.table,wordCol:m.wordCol,defCol:m.defCol}});
+  if(curComm&&!LOCAL_COMMENTARIES.some(function(m){return m.id===curComm})){curComm='';lsSet('pn_commentary','')}
+  if(curDict&&!LOCAL_DICTIONARIES.some(function(m){return m.id===curDict})){curDict='';lsSet('pn_dictionary','')}
+  bibUpdateStrongToggle();bibFillAux();
+  if(isLocalVer(curVer)&&!LOCAL_VERSIONS.some(function(v){return v.id===curVer})){curVer=VERSIONS[0].id;lsSet('pn_version',curVer)}
+}
+function bibMetaIndexUpsert(metas){
+  var list=lsGet('pn_modules_meta_v1',null)||[];
+  (metas||[]).forEach(function(m){list=list.filter(function(x){return x.id!==m.id});list.push(m)});
+  bibMetaIndexSave(list);bibApplyMetaList(list);
+}
+function bibMetaIndexRemove(id){
+  var list=(lsGet('pn_modules_meta_v1',null)||[]).filter(function(x){return x.id!==id});
+  bibMetaIndexSave(list);bibApplyMetaList(list);
+}
+function bibLoadLocalVersions(force){
+  if(!window.indexedDB)return Promise.resolve();
+  var cached=lsGet('pn_modules_meta_v1',null);
+  if(cached&&!force){bibApplyMetaList(cached);return Promise.resolve()}
+  /* Sin índice (primera vez tras actualizar): recorrer con cursor de uno
+     en uno, quedándose solo con los metadatos y soltando cada archivo
+     antes de pasar al siguiente. Nunca getAll(). */
+  return bibIdb().then(function(db){return new Promise(function(res,rej){
+    var metas=[];var tx=db.transaction('modules','readonly');
+    var rq=tx.objectStore('modules').openCursor();
+    rq.onsuccess=function(){var cur=rq.result;
+      if(cur){var rec=cur.value;metas.push(bibMetaFromRec(rec));rec.data=null;cur.continue()}
+      else{bibMetaIndexSave(metas);bibApplyMetaList(metas);res()}
+    };
+    rq.onerror=function(){rej(rq.error)};
+    tx.oncomplete=function(){db.close()};
+  })}).catch(function(){});
+}
 function bibImportModule(input){bibImportBatch(input)}
-function bibLocalDb(id){if(bibLocalDbCache[id])return Promise.resolve(bibLocalDbCache[id]);return bibIdbTx('readonly',function(st){return st.get(id)}).then(function(rec){if(!rec)throw new Error('módulo no encontrado en este aparato');return bibLoadSql().then(function(SQL){var db=new SQL.Database(new Uint8Array(rec.data));bibLocalDbCache[id]=db;return db})})}
+var bibLocalDbOrder=[],bibLocalDbPending={};
+function bibLocalDbTouch(id){bibLocalDbOrder=bibLocalDbOrder.filter(function(x){return x!==id});bibLocalDbOrder.push(id);
+  /* Máximo 2 bases abiertas a la vez (Biblia + comentario): cada módulo
+     abierto ocupa su tamaño completo en memoria WASM. */
+  while(bibLocalDbOrder.length>2){var old=bibLocalDbOrder.shift();if(bibLocalDbCache[old]){try{bibLocalDbCache[old].close()}catch(e){}delete bibLocalDbCache[old]}}}
+function bibLocalDb(id){
+  if(bibLocalDbCache[id]){bibLocalDbTouch(id);return Promise.resolve(bibLocalDbCache[id])}
+  if(bibLocalDbPending[id])return bibLocalDbPending[id];
+  bibLocalDbPending[id]=bibIdbTx('readonly',function(st){return st.get(id)}).then(function(rec){
+    if(!rec)throw new Error('módulo no encontrado en este aparato');
+    return bibLoadSql().then(function(SQL){
+      var db=new SQL.Database(new Uint8Array(rec.data));rec.data=null;
+      bibLocalDbCache[id]=db;bibLocalDbTouch(id);return db;
+    });
+  }).then(function(db){delete bibLocalDbPending[id];return db},function(e){delete bibLocalDbPending[id];throw e});
+  return bibLocalDbPending[id];
+}
 function bibLocalChapter(id,b,c){return bibLocalDb(id).then(function(db){var rows=bibRows(db,"SELECT Verse,Scripture FROM Bible WHERE Book=? AND Chapter=? ORDER BY Verse",[b,c]);if(!rows.length)throw new Error('capítulo no encontrado');if(rows.some(function(r){return /<W[HG]\d+>/.test(r.Scripture||'')})){bibHasStrong[id]=true;bibUpdateStrongToggle()}return{head:'',copyright:'Módulo agregado por ti; guardado solo en este aparato.',verses:rows.map(function(r){var v={verse:+r.Verse,text:bibCleanVerse(r.Scripture)};if(bibShowStrong)v.html=bibStrongHtml(r.Scripture);return v})}})}
 function bibLocalSearch(id,q){return bibLocalDb(id).then(function(db){var rows=bibRows(db,"SELECT Book,Chapter,Verse,Scripture FROM Bible WHERE Scripture LIKE ? LIMIT 20",['%'+q+'%']);return{verses:rows.map(function(r){var bk=bookById(+r.Book);return{reference:(bk?bk.name:'Libro '+r.Book)+' '+r.Chapter+':'+r.Verse,text:bibCleanVerse(r.Scripture)}})}})}
-function bibDeleteLocalVersion(){if(!isLocalVer(curVer))return;var v=verObj();if(!confirm('¿Quitar «'+v.name+'» de este aparato? Podrás agregarla otra vez con el botón Agregar versión.'))return;var id=curVer;bibIdbTx('readwrite',function(st){return st.delete(id)}).then(function(){if(bibLocalDbCache[id]){try{bibLocalDbCache[id].close()}catch(e){}delete bibLocalDbCache[id]}Object.keys(chapCache).forEach(function(k){if(k.indexOf(id+'|')===0)delete chapCache[k]});curVer=VERSIONS[0].id;lsSet('pn_version',curVer);return bibLoadLocalVersions()}).then(function(){fillVers();fetchVerInfo();document.getElementById('addVerStatus').textContent='Versión quitada de este aparato.';loadChapter(curBook,curChap,hlVerse)})}
+function bibDeleteLocalVersion(){if(!isLocalVer(curVer))return;var v=verObj();if(!confirm('¿Quitar «'+v.name+'» de este aparato? Podrás agregarla otra vez con el botón Agregar versión.'))return;var id=curVer;bibIdbTx('readwrite',function(st){return st.delete(id)}).then(function(){if(bibLocalDbCache[id]){try{bibLocalDbCache[id].close()}catch(e){}delete bibLocalDbCache[id]}Object.keys(chapCache).forEach(function(k){if(k.indexOf(id+'|')===0)delete chapCache[k]});curVer=VERSIONS[0].id;lsSet('pn_version',curVer);bibMetaIndexRemove(id)}).then(function(){fillVers();fetchVerInfo();document.getElementById('addVerStatus').textContent='Versión quitada de este aparato.';loadChapter(curBook,curChap,hlVerse)})}
 
 /* ===== Comentarios y diccionarios agregados por el usuario (módulos
    MySword .cmt.mybible / .dct.mybible): mismo patrón que la Biblia local,
@@ -1435,7 +1496,7 @@ function bibImportOneFile(SQL,f,seen){
         if(meta.hasStrong)bibHasStrong[id]=true;else delete bibHasStrong[id];
         Object.keys(chapCache).forEach(function(k){if(k.indexOf(id+'|')===0)delete chapCache[k]});
       }
-      return {id:id,kind:kind,name:meta.name,replaced:replaced};
+      return {id:id,kind:kind,name:meta.name,replaced:replaced,meta:bibMetaFromRec(rec)};
     });
   });
 }
@@ -1449,7 +1510,7 @@ function bibImportBatch(input){
   var added=[],failed=[],firstOfKind={},seen={};
   bibImportSetStatus('Preparando '+files.length+' archivo(s)…');
   /* ids ya guardados (solo llaves, sin cargar los módulos) para marcar reemplazos */
-  bibIdbTx('readonly',function(st){return st.getAllKeys?st.getAllKeys():st.getAll()}).then(function(keys){
+  bibIdbTx('readonly',function(st){return st.getAllKeys()}).then(function(keys){
     (keys||[]).forEach(function(k){seen[typeof k==='string'?k:k.id]=true});
   }).catch(function(){
     LOCAL_VERSIONS.concat(LOCAL_COMMENTARIES,LOCAL_DICTIONARIES).forEach(function(mod){seen[mod.id]=true});
@@ -1468,7 +1529,7 @@ function bibImportBatch(input){
     });
     return chain;
   }).then(function(){
-    return bibLoadLocalVersions();
+    bibMetaIndexUpsert(added.map(function(r){return r.meta}));
   }).then(function(){
     if(firstOfKind.bible){curVer=firstOfKind.bible;lsSet('pn_version',curVer);verCopyright=''}
     if(firstOfKind.commentary){curComm=firstOfKind.commentary;lsSet('pn_commentary',curComm)}
@@ -1496,7 +1557,7 @@ function bibDeleteAux(kind){
   bibIdbTx('readwrite',function(st){return st.delete(id)}).then(function(){
     if(bibLocalDbCache[id]){try{bibLocalDbCache[id].close()}catch(e){}delete bibLocalDbCache[id]}
     if(kind==='commentary'){curComm='';lsSet('pn_commentary','')}else{curDict='';lsSet('pn_dictionary','')}
-    return bibLoadLocalVersions();
+    bibMetaIndexRemove(id);
   }).then(function(){
     if(kind==='commentary'){var st=document.getElementById('commStatus');if(st)st.textContent='Comentario quitado de este aparato.';bibRenderCommentary();bibRenderCommentaryMain()}
     else{var dm=document.getElementById('localDictMsg');if(dm)dm.textContent='Diccionario quitado de este aparato.';var r=document.getElementById('localDictResults');if(r)r.innerHTML=''}
@@ -1651,12 +1712,12 @@ function normName(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,
 function findBook(name){var n=normName(name),i,b;for(i=0;i<BOOKS.length;i++)if(normName(BOOKS[i].name)===n)return BOOKS[i];for(i=0;i<BOOKS.length;i++)if(normName(BOOKS[i].name).indexOf(n)===0)return BOOKS[i];return null}
 function parseRef(r){var m=String(r).trim().match(/^(.+?)\s+(\d+)(?:\s*[:.]\s*(\d+))?$/);if(!m)return null;var b=findBook(m[1]);if(!b)return null;return{book:b.bookid,chap:Math.min(Math.max(1,+m[2]),b.chapters),verse:m[3]?+m[3]:0}}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function getChapter(b,c){var k=curVer+'|'+(isLocalVer(curVer)&&bibShowStrong?'S|':'')+b+'-'+c;if(chapCache[k])return Promise.resolve(chapCache[k]);if(isLocalVer(curVer))return bibLocalChapter(curVer,b,c).then(function(parsed){chapCache[k]=parsed;return parsed});return apiGet('/bibles/'+curVer+'/chapters/'+CODES[b-1]+'.'+c+'?content-type=text&include-verse-numbers=true').then(function(d){var parsed=parseContent(d.content);parsed.copyright=d.copyright||'';chapCache[k]=parsed;return parsed})}
+var chapPending={};function getChapter(b,c){var k=curVer+'|'+(isLocalVer(curVer)&&bibShowStrong?'S|':'')+b+'-'+c;if(chapCache[k])return Promise.resolve(chapCache[k]);if(chapPending[k])return chapPending[k];var pr=isLocalVer(curVer)?bibLocalChapter(curVer,b,c):apiGet('/bibles/'+curVer+'/chapters/'+CODES[b-1]+'.'+c+'?content-type=text&include-verse-numbers=true').then(function(d){var parsed=parseContent(d.content);parsed.copyright=d.copyright||'';return parsed});chapPending[k]=pr.then(function(parsed){chapCache[k]=parsed;delete chapPending[k];return parsed},function(e){delete chapPending[k];throw e});return chapPending[k]}
 function fillBooks(){var sel=document.getElementById('bookSel');sel.innerHTML='';var at=document.createElement('optgroup');at.label='Antiguo Testamento';var nt=document.createElement('optgroup');nt.label='Nuevo Testamento';BOOKS.forEach(function(b){var o=document.createElement('option');o.value=b.bookid;o.textContent=b.name;(b.bookid<=39?at:nt).appendChild(o)});sel.appendChild(at);sel.appendChild(nt);sel.value=curBook}
 function fillChaps(){var b=bookById(curBook),sel=document.getElementById('chapSel');sel.innerHTML='';for(var i=1;i<=b.chapters;i++){var o=document.createElement('option');o.value=i;o.textContent=i;sel.appendChild(o)}sel.value=curChap}
 function bibReaderHeadHtml(b,c,verName){var on=READ[curBook]&&READ[curBook][curChap];return '<div class="reader-head"><div class="reader-title"><h3>'+esc(b.name)+'</h3><div class="reader-sub"><span>Capítulo '+c+'</span>'+(on?'<span class="readpill" id="readPill">Leído</span>':'<span class="readpill" id="readPill" style="display:none">Leído</span>')+(verName?'<span>'+esc(verName)+'</span>':'')+'</div></div><button type="button" class="reader-icon" onclick="bibAudioPlay()" aria-label="Escuchar el capítulo" title="Escuchar el capítulo">▶</button><button type="button" class="reader-icon" onclick="bibToggleReaderTools()" aria-label="Opciones de lectura" title="Opciones de lectura">⋮</button></div>'}
 function updMarkBtn(){var btn=document.getElementById('markReadBtn'),on=READ[curBook]&&READ[curBook][curChap];if(btn){btn.textContent=on?'✓ Capítulo leído — toca para desmarcar':'Marcar capítulo como leído';btn.className=on?'btn ghost':'btn teal';btn.style.width='100%';btn.style.marginTop='12px'}var pill=document.getElementById('readPill');if(pill)pill.style.display=on?'':'none'}
-function renderChapter(d){curChapData=d;var b=bookById(curBook);document.getElementById('readerHead').innerHTML=bibReaderHeadHtml(b,curChap,verObj().name);document.getElementById('readerBody').innerHTML=(d.head?'<p class="chead">'+esc(d.head)+'</p>':'')+d.verses.map(function(v){return '<p data-bverse="'+v.verse+'"><span class="vnum">'+v.verse+'.</span><span class="vs'+(v.verse===hlVerse?' hl':'')+'">'+(v.html||bibTextWithMarks(v.text,curBook,curChap,v.verse))+'</span></p>'}).join('');showCopyright(d.copyright);updMarkBtn();bibRenderCommentary();if(hlVerse){var el=document.querySelector('#readerBody .hl');if(el)el.scrollIntoView({block:'center'})}}
+function renderChapter(d){curChapData=d;var b=bookById(curBook);document.getElementById('readerHead').innerHTML=bibReaderHeadHtml(b,curChap,verObj().name);document.getElementById('readerBody').innerHTML=(d.head?'<p class="chead">'+esc(d.head)+'</p>':'')+d.verses.map(function(v){return '<p data-bverse="'+v.verse+'"><span class="vnum">'+v.verse+'.</span><span class="vs'+(v.verse===hlVerse?' hl':'')+'">'+(v.html||bibTextWithMarks(v.text,curBook,curChap,v.verse))+'</span></p>'}).join('');showCopyright(d.copyright);updMarkBtn();(function(rb,rc){setTimeout(function(){if(curBook===rb&&curChap===rc)bibRenderCommentary()},250)})(curBook,curChap);if(hlVerse){var el=document.querySelector('#readerBody .hl');if(el)el.scrollIntoView({block:'center'})}}
 function loadChapter(b,c,hl,cb){if(typeof bibAudioStop==='function'&&(curBook!==b||curChap!==c))bibAudioStop();curBook=b;curChap=c;hlVerse=hl||0;document.getElementById('bookSel').value=b;fillChaps();var bk=bookById(b);document.getElementById('readerHead').innerHTML=bibReaderHeadHtml(bk,c,'');document.getElementById('readerBody').innerHTML='<p class="mut">Cargando '+bk.name+' '+c+'…</p>';var cbx=document.getElementById('commentaryBox');if(cbx)cbx.innerHTML='';getChapter(b,c).then(function(d){if(curBook===b&&curChap===c)renderChapter(d);if(cb)cb()}).catch(function(){if(curBook===b&&curChap===c)document.getElementById('readerBody').innerHTML='<p class="mut">No se pudo cargar el capítulo en esta versión. Tus notas y tu avance siguen guardados en este dispositivo. <a href="#" onclick="loadChapter('+b+','+c+');return false">Reintentar</a>.</p>'})}
 function toggleRead(){if(!READ[curBook])READ[curBook]={};if(READ[curBook][curChap]){delete READ[curBook][curChap]}else{READ[curBook][curChap]=1;READLOG.unshift({d:isoDaysAgo(0),label:bookById(curBook).name+' '+curChap})}lsSet('pn_read',READ);lsSet('pn_readlog',READLOG);updMarkBtn();renderStats()}
 function readCount(){var n=0,b;for(b in READ)n+=Object.keys(READ[b]).length;return n}
@@ -2171,7 +2232,7 @@ document.getElementById('chapSel').addEventListener('change',function(e){loadCha
 document.getElementById('verSel').addEventListener('change',function(e){bibClearImportStatus();curVer=e.target.value;lsSet('pn_version',curVer);verCopyright='';fetchVerInfo();loadChapter(curBook,curChap,hlVerse)});
 document.getElementById('prevChap').onclick=function(){if(curChap>1)loadChapter(curBook,curChap-1);else if(curBook>1){var p=bookById(curBook-1);loadChapter(curBook-1,p.chapters)}};
 document.getElementById('nextChap').onclick=function(){var b=bookById(curBook);if(curChap<b.chapters)loadChapter(curBook,curChap+1);else if(curBook<66)loadChapter(curBook+1,1)};
-fillVers();fillBooks();fillChaps();renderStats();bibLoadLocalVersions().then(function(){fillVers();fetchVerInfo();loadChapter(43,3)});
+fillVers();fillBooks();fillChaps();renderStats();loadChapter(43,3);bibLoadLocalVersions().then(function(){fillVers();fetchVerInfo();bibFillAux();if(curComm)bibRenderCommentary()});
 /* Versículo del día: rota según la fecha y se carga de la versión elegida */
 var VOTD=['Juan 3:16','Salmos 23:1','Filipenses 4:13','Jeremías 29:11','Romanos 8:28','Isaías 41:10','Proverbios 3:5','Juan 1:12','Efesios 2:8','Romanos 5:8'];
 (function(){var now=new Date(),start=new Date(now.getFullYear(),0,0),doy=Math.floor((now-start)/86400000),ref=VOTD[doy%VOTD.length],p=parseRef(ref);var chip=document.getElementById('votdRef');chip.textContent=ref;chip.dataset.ref=ref;if(!p)return;getChapter(p.book,p.chap).then(function(d){d.verses.forEach(function(x){if(x.verse===p.verse)document.getElementById('votdText').textContent=x.text})}).catch(function(){document.getElementById('votdText').textContent='Sin conexión para cargar el versículo de hoy. Toca la cita para intentarlo en la Biblia; tus notas y tu avance siguen guardados en este dispositivo.'})})();
