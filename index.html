@@ -4315,9 +4315,16 @@ function parseIcs(text){
 }
 function loadCalendar(){
   if(calPromise)return calPromise;
-  var url='https://calendar.google.com/calendar/ical/idn.distrito.surfronterizo%40gmail.com/public/basic.ics';
+  /* Google sirve el ICS público sin CORS y el navegador bloquea leerlo
+     directo; se lee por el Worker propio asistente-biblia (/calendario),
+     que devuelve el mismo ICS con CORS. Sin claves en la app. */
+  var url=(typeof PROXY!=='undefined'?PROXY:'https://asistente-biblia.idndistritosurfronterizo.workers.dev')+'/calendario';
   calPromise=fetch(url).then(function(r){if(!r.ok)throw new Error('cal');return r.text()})
-    .then(parseIcs).catch(function(e){calPromise=null;throw e});
+    .then(function(text){
+      var events=parseIcs(text);
+      if(!events.length)throw new Error('cal-vacio');
+      return events;
+    }).catch(function(e){calPromise=null;throw e});
   return calPromise;
 }
 function expandEvent(ev,from,to){
