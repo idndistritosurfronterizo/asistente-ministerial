@@ -634,7 +634,6 @@ body.biblia-mode #barTitle{display:none}
 </nav>
 </div></header>
 <div class="bibmore" id="bibMoreMenu" role="menu" aria-label="Más opciones">
-<button id="subDicBtn" onclick="bibliaTab('diccionario')">📚 Diccionario</button>
 <button id="subFavBtn" onclick="bibliaTab('favoritos')">⭐ Favoritos</button>
 <button id="subNotasBtn" onclick="bibliaTab('notas')">📝 Mis notas</button>
 </div>
@@ -678,13 +677,6 @@ body.biblia-mode #barTitle{display:none}
 <input type="file" id="addVerFile" accept=".mybible,.bbl.mybible,.sqlite,.sqlite3,.db" style="display:none" onchange="bibImportModule(this)">
 <label id="strongToggleWrap" style="display:none;margin-top:10px;align-items:center;gap:8px;font-weight:700"><input type="checkbox" id="strongToggle" onchange="bibToggleStrong(this)" style="width:auto"> Mostrar Strong</label>
 <p class="mut" id="addVerStatus" style="margin-top:6px;font-size:12.5px">Puedes agregar un módulo MySword (.bbl.mybible) que ya tengas en tu celular. Queda guardado solo en este aparato.</p>
-<label>Comentario</label><select id="commSel" onchange="bibSelectCommentary(this.value)"><option value="">Sin comentario</option></select>
-<div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="document.getElementById('addCommFile').click()">＋ Agregar comentario</button><button type="button" class="btn ghost" id="delCommBtn" style="display:none" onclick="bibDeleteCommentary()">Quitar este comentario</button></div>
-<input type="file" id="addCommFile" accept=".mybible,.cmt.mybible,.sqlite,.sqlite3,.db" style="display:none" onchange="bibImportAux(this,'commentary')">
-<p class="mut" id="commStatus" style="margin-top:6px;font-size:12.5px">Puedes agregar un módulo MySword de comentario (.cmt.mybible). Queda guardado solo en este aparato y se muestra bajo el capítulo.</p>
-<div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="document.getElementById('addDictFile').click()">＋ Agregar diccionario</button></div>
-<input type="file" id="addDictFile" accept=".mybible,.dct.mybible,.sqlite,.sqlite3,.db" style="display:none" onchange="bibImportAux(this,'dictionary')">
-<p class="mut" id="dictStatus" style="margin-top:6px;font-size:12.5px">Puedes agregar un módulo MySword de diccionario (.dct.mybible). Se busca en Biblia → ⋮ → Diccionario y queda solo en este aparato.</p>
 <div class="row" style="margin-top:4px"><div><label>Libro</label><select id="bookSel"></select></div><div style="flex:0 0 112px"><label>Capítulo</label><select id="chapSel"></select></div></div>
 <div class="audiobar" aria-label="Escuchar el capítulo">
 <span style="font-weight:800;font-size:13.5px">🎧 Audio</span>
@@ -728,21 +720,6 @@ body.biblia-mode #barTitle{display:none}
 <div id="concResults" class="list" style="margin-top:10px"></div>
 </div>
 </div>
-<div class="subpanel" id="bib-diccionario">
-<div class="card"><h2>📚 Diccionario bíblico</h2>
-<p class="mut" style="margin-top:4px">Nombres, lugares y conceptos importantes, explicados de forma sencilla.</p>
-<label>Diccionario agregado</label><select id="localDictSel" onchange="bibSelectDictionary(this.value)"><option value="">Sin diccionario agregado</option></select>
-<div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="document.getElementById('addDictFile2').click()">＋ Agregar diccionario</button><button type="button" class="btn ghost" id="delDictBtn" style="display:none" onclick="bibDeleteDictionary()">Quitar este diccionario</button></div>
-<input type="file" id="addDictFile2" accept=".mybible,.dct.mybible,.sqlite,.sqlite3,.db" style="display:none" onchange="bibImportAux(this,'dictionary')">
-<div class="row" style="margin-top:10px"><input id="localDictSearch" placeholder="🔍 Palabra o número Strong, ej. pacto, H7225…" aria-label="Buscar en el diccionario agregado"><button type="button" class="btn teal" onclick="bibSearchDictionary()">Buscar</button></div>
-<p class="mut" id="localDictMsg" style="margin-top:8px"></p>
-<div id="localDictResults" class="list" style="margin-top:10px"></div>
-<hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
-<input id="dictSearch" placeholder="🔍 Buscar: Belén, Moisés, pacto, Jordán…" aria-label="Buscar en el diccionario bíblico" style="margin-top:10px">
-<p class="mut" id="dictCount" style="margin-top:8px"></p>
-<div id="dictList" class="list" style="margin-top:10px"></div>
-</div>
-</div>
 <div class="subpanel" id="bib-favoritos">
 <div class="card"><h2>⭐ Favoritos por tema</h2>
 <p class="mut" style="margin-top:4px">Tus versículos guardados, ordenados por tema. En la lectura selecciona el texto y toca «Favorito» en el menú.</p>
@@ -768,6 +745,37 @@ body.biblia-mode #barTitle{display:none}
 <div class="card"><h2>🗓️ Registro por día</h2><div id="dayLog"></div></div>
 <div class="card"><h2>📝 Mis notas de estudio</h2><div id="notesList" class="list" style="margin-top:10px"></div></div>
 <div class="card"><h2>🖍️ Mis resaltados</h2><div id="hlList" class="list" style="margin-top:10px"></div></div>
+</div>
+</section>
+
+<!-- COMENTARIOS: sección principal, módulos MySword locales -->
+<section class="sec" id="comentarios">
+<div class="card"><h2>💬 Comentarios</h2>
+<p class="mut" style="margin-top:4px">Elige un comentario agregado y el libro y capítulo que quieres consultar. El comentario elegido también se muestra bajo el capítulo en la Biblia.</p>
+<label>Comentario</label><select id="commSel" onchange="bibSelectCommentary(this.value)"><option value="">Sin comentario</option></select>
+<div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="document.getElementById('addCommFile').click()">＋ Agregar comentario</button><button type="button" class="btn ghost" id="delCommBtn" style="display:none" onclick="bibDeleteCommentary()">Quitar este comentario</button></div>
+<input type="file" id="addCommFile" accept=".mybible,.cmt.mybible,.sqlite,.sqlite3,.db" style="display:none" onchange="bibImportAux(this,'commentary')">
+<p class="mut" id="commStatus" style="margin-top:6px;font-size:12.5px">Puedes agregar un módulo MySword de comentario (.cmt.mybible). Queda guardado solo en este aparato.</p>
+<div class="row" style="margin-top:4px"><div><label>Libro</label><select id="commBookSel" onchange="bibCommMainBook(this.value)"></select></div><div style="flex:0 0 112px"><label>Capítulo</label><select id="commChapSel" onchange="bibCommMainChap(this.value)"></select></div></div>
+<div id="commMainBox" style="margin-top:12px"></div>
+</div>
+</section>
+
+<!-- DICCIONARIO: sección principal, módulos MySword locales y diccionario bíblico -->
+<section class="sec" id="diccionario">
+<div class="card"><h2>📕 Diccionario</h2>
+<p class="mut" style="margin-top:4px">Nombres, lugares y conceptos importantes, explicados de forma sencilla.</p>
+<label>Diccionario agregado</label><select id="localDictSel" onchange="bibSelectDictionary(this.value)"><option value="">Sin diccionario agregado</option></select>
+<div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="document.getElementById('addDictFile2').click()">＋ Agregar diccionario</button><button type="button" class="btn ghost" id="delDictBtn" style="display:none" onclick="bibDeleteDictionary()">Quitar este diccionario</button></div>
+<input type="file" id="addDictFile2" accept=".mybible,.dct.mybible,.sqlite,.sqlite3,.db" style="display:none" onchange="bibImportAux(this,'dictionary')">
+<div class="row" style="margin-top:10px"><input id="localDictSearch" placeholder="🔍 Palabra o número Strong, ej. pacto, H7225…" aria-label="Buscar en el diccionario agregado"><button type="button" class="btn teal" onclick="bibSearchDictionary()">Buscar</button></div>
+<p class="mut" id="localDictMsg" style="margin-top:8px"></p>
+<p class="mut" id="dictStatus" style="margin-top:6px;font-size:12.5px">Puedes agregar un módulo MySword de diccionario (.dct.mybible). Queda guardado solo en este aparato.</p>
+<div id="localDictResults" class="list" style="margin-top:10px"></div>
+<hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+<input id="dictSearch" placeholder="🔍 Buscar: Belén, Moisés, pacto, Jordán…" aria-label="Buscar en el diccionario bíblico" style="margin-top:10px">
+<p class="mut" id="dictCount" style="margin-top:8px"></p>
+<div id="dictList" class="list" style="margin-top:10px"></div>
 </div>
 </section>
 
@@ -1018,7 +1026,7 @@ body.biblia-mode #barTitle{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 var REFKEYS=["Juan 3:16","Romanos 8:1","Romanos 5:8","Isaías 53:5","Efesios 2:8","Juan 1:12","Mateo 14:29"];
-var MODULES=[["inicio","🏠","Inicio","Portada y resumen del día"],["biblia","📖","Biblia","Versiones y avance diario"],["himnario","🎵","Himnario","Gracia y Devoción"],["manual","📘","Manual IDN","Manual 2023 completo"],["sermones","✍️","Sermones","Personales, por libro o tema"],["agenda","👥","Directorio de Ministros","Presbíteros, licenciados y laicos"],["calendario","📅","Calendario","Actividades del distrito"],["biblioteca","📚","Biblioteca","BiblioNaz"],["oracion","🙏","Oración","Peticiones y seguimiento"],["evangelizacion","🌱","Evangelización","CRM: 10 etapas"],["miembros","⛪","Miembros","Base de datos de la iglesia"]];
+var MODULES=[["inicio","🏠","Inicio","Portada y resumen del día"],["biblia","📖","Biblia","Versiones y avance diario"],["comentarios","💬","Comentarios","Módulos de comentario"],["diccionario","📕","Diccionario","Palabras y números Strong"],["himnario","🎵","Himnario","Gracia y Devoción"],["manual","📘","Manual IDN","Manual 2023 completo"],["sermones","✍️","Sermones","Personales, por libro o tema"],["agenda","👥","Directorio de Ministros","Presbíteros, licenciados y laicos"],["calendario","📅","Calendario","Actividades del distrito"],["biblioteca","📚","Biblioteca","BiblioNaz"],["oracion","🙏","Oración","Peticiones y seguimiento"],["evangelizacion","🌱","Evangelización","CRM: 10 etapas"],["miembros","⛪","Miembros","Base de datos de la iglesia"]];
 var TITLES={}; MODULES.forEach(function(m){TITLES[m[0]]=m[2]});
 /* Rejilla de módulos en Inicio */
 var grid=document.getElementById('modGrid'); MODULES.slice(1).forEach(function(m){var b=document.createElement('button');b.className='modbtn';b.innerHTML='<span class="mi">'+m[1]+'</span><b>'+m[2]+'</b><span>'+m[3]+'</span>';b.onclick=function(){go(m[0])};grid.appendChild(b)});
@@ -1032,7 +1040,7 @@ document.getElementById('drawerClose').onclick=closeDrawer;
 overlay.onclick=closeDrawer;
 document.getElementById('backBtn').onclick=function(){go('inicio')};
 /* Navegación: al entrar a un módulo se oculta todo Inicio y queda la flecha de volver */
-function go(id){document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('active')}); var el=document.getElementById(id); if(el) el.classList.add('active'); if(id==='himnario'){var lv=document.getElementById('hymnListView'),dt=document.getElementById('hymnDetail');if(lv&&dt){lv.style.display='block';dt.style.display='none'}} window.scrollTo({top:0,behavior:'smooth'}); document.getElementById('backBtn').style.display=(id==='inicio')?'none':'flex'; document.body.classList.toggle('biblia-mode',id==='biblia'); if(id!=='biblia'&&typeof bibCloseMore==='function')bibCloseMore(); document.getElementById('barTitle').textContent=(id==='inicio')?'Asistente Ministerial':TITLES[id]; document.querySelectorAll('#drawerNav .mitem').forEach(function(b){b.classList.toggle('active',b.dataset.id===id)})}
+function go(id){document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('active')}); var el=document.getElementById(id); if(el) el.classList.add('active'); if(id==='comentarios'&&typeof bibInitComentarios==='function')bibInitComentarios(); if(id==='diccionario'&&typeof renderDict==='function')renderDict(); if(id==='himnario'){var lv=document.getElementById('hymnListView'),dt=document.getElementById('hymnDetail');if(lv&&dt){lv.style.display='block';dt.style.display='none'}} window.scrollTo({top:0,behavior:'smooth'}); document.getElementById('backBtn').style.display=(id==='inicio')?'none':'flex'; document.body.classList.toggle('biblia-mode',id==='biblia'); if(id!=='biblia'&&typeof bibCloseMore==='function')bibCloseMore(); document.getElementById('barTitle').textContent=(id==='inicio')?'Asistente Ministerial':TITLES[id]; document.querySelectorAll('#drawerNav .mitem').forEach(function(b){b.classList.toggle('active',b.dataset.id===id)})}
 /* Calendario: cambia la vista Mes / Agenda del embed de Google Calendar sin salir de la página */
 function calView(mode){var f=document.getElementById('calFrame');if(!f)return;var base='https://calendar.google.com/calendar/embed?src=idn.distrito.surfronterizo%40gmail.com&ctz=America%2FMexico_City&mode=';f.src=base+mode;var mes=document.getElementById('calTabMes'),ag=document.getElementById('calTabAgenda');if(mes)mes.classList.toggle('active',mode==='MONTH');if(ag)ag.classList.toggle('active',mode==='AGENDA')}
 /* Biblia: Lectura, Plan, Concordancia y Estadísticas arriba; Diccionario y Favoritos en el menú ⋮ */
@@ -1040,7 +1048,7 @@ function bibCloseMore(){var m=document.getElementById('bibMoreMenu'),b=document.
 function bibToggleMore(e){if(e)e.stopPropagation();var m=document.getElementById('bibMoreMenu'),b=document.getElementById('bibMoreBtn');if(!m)return;var open=!m.classList.contains('open');m.classList.toggle('open',open);if(b)b.setAttribute('aria-expanded',open?'true':'false')}
 document.addEventListener('click',function(e){var m=document.getElementById('bibMoreMenu');if(m&&m.classList.contains('open')&&!e.target.closest('#bibMoreMenu')&&!e.target.closest('#bibMoreBtn'))bibCloseMore()});
 function bibToggleReaderTools(force){var t=document.getElementById('readerTools');if(!t)return;var open=(typeof force==='boolean')?force:!t.classList.contains('open');t.classList.toggle('open',open);if(open)t.scrollIntoView({block:'nearest',behavior:'smooth'})}
-function bibliaTab(t){var tabs={busqueda:['bib-busqueda','subBusqBtn'],plan:['bib-plan','subPlanBtn'],concordancia:['bib-concordancia','subConcBtn'],diccionario:['bib-diccionario','subDicBtn'],favoritos:['bib-favoritos','subFavBtn'],notas:['bib-notas','subNotasBtn'],estadisticas:['bib-estadisticas','subEstBtn']};Object.keys(tabs).forEach(function(k){var p=document.getElementById(tabs[k][0]),b=document.getElementById(tabs[k][1]);if(p)p.classList.toggle('active',k===t);if(b)b.classList.toggle('active',k===t)});var mb=document.getElementById('bibMoreBtn');if(mb)mb.classList.toggle('active',t==='diccionario'||t==='favoritos'||t==='notas');bibCloseMore();if(t==='plan'&&typeof renderPlan==='function')renderPlan();if(t==='diccionario'&&typeof renderDict==='function')renderDict();if(t==='favoritos'&&typeof renderBibFavs==='function')renderBibFavs();if(t==='concordancia'&&typeof renderConcChips==='function')renderConcChips();if(t==='notas'&&typeof renderBibNotesRepo==='function')renderBibNotesRepo()}
+function bibliaTab(t){var tabs={busqueda:['bib-busqueda','subBusqBtn'],plan:['bib-plan','subPlanBtn'],concordancia:['bib-concordancia','subConcBtn'],favoritos:['bib-favoritos','subFavBtn'],notas:['bib-notas','subNotasBtn'],estadisticas:['bib-estadisticas','subEstBtn']};Object.keys(tabs).forEach(function(k){var p=document.getElementById(tabs[k][0]),b=document.getElementById(tabs[k][1]);if(p)p.classList.toggle('active',k===t);if(b)b.classList.toggle('active',k===t)});var mb=document.getElementById('bibMoreBtn');if(mb)mb.classList.toggle('active',t==='favoritos'||t==='notas');bibCloseMore();if(t==='plan'&&typeof renderPlan==='function')renderPlan();if(t==='favoritos'&&typeof renderBibFavs==='function')renderBibFavs();if(t==='concordancia'&&typeof renderConcChips==='function')renderConcChips();if(t==='notas'&&typeof renderBibNotesRepo==='function')renderBibNotesRepo()}
 function openVerse(r){document.getElementById('mRef').textContent=r;document.getElementById('mVer').textContent=verObj().name;var mt=document.getElementById('mText');document.getElementById('modal').classList.add('open');var p=parseRef(r);if(!p){mt.textContent='Abre el módulo de Biblia para leer este pasaje.';return}mt.textContent='Cargando…';getChapter(p.book,p.chap).then(function(d){var v=null;d.verses.forEach(function(x){if(x.verse===p.verse)v=x});mt.textContent=v?v.text:'Versículo no encontrado en esta versión.'}).catch(function(){mt.textContent='Sin conexión: no se pudo cargar el texto. Revisa tu internet e inténtalo de nuevo.'})}
 function closeModal(){document.getElementById('modal').classList.remove('open')}
 document.addEventListener('click',function(e){if(e.target.classList.contains('ref')) openVerse(e.target.dataset.ref)});
@@ -1364,7 +1372,7 @@ function bibImportAux(input,kind){
         var msg=(kind==='commentary'?'Comentario agregado: ':'Diccionario agregado: ')+meta.name+' ('+meta.entries.toLocaleString('es')+' entradas). Quedó guardado solo en este aparato.';
         if(status)status.textContent=msg;
         var dm=document.getElementById('localDictMsg');if(kind==='dictionary'&&dm)dm.textContent=msg;
-        if(kind==='commentary')bibRenderCommentary();
+        if(kind==='commentary'){bibRenderCommentary();bibRenderCommentaryMain()}
       });
     });
   })}).catch(function(e){
@@ -1373,7 +1381,7 @@ function bibImportAux(input,kind){
     var dm=document.getElementById('localDictMsg');if(kind==='dictionary'&&dm)dm.textContent=msg;
   });
 }
-function bibSelectCommentary(id){curComm=id||'';lsSet('pn_commentary',curComm);bibFillAux();bibRenderCommentary()}
+function bibSelectCommentary(id){curComm=id||'';lsSet('pn_commentary',curComm);bibFillAux();bibRenderCommentary();bibRenderCommentaryMain()}
 function bibSelectDictionary(id){curDict=id||'';lsSet('pn_dictionary',curDict);bibFillAux();var r=document.getElementById('localDictResults');if(r)r.innerHTML='';var m=document.getElementById('localDictMsg');if(m)m.textContent=curDict?'Escribe una palabra y toca Buscar.':''}
 function bibDeleteAux(kind){
   var id=kind==='commentary'?curComm:curDict;if(!id)return;
@@ -1385,29 +1393,71 @@ function bibDeleteAux(kind){
     if(kind==='commentary'){curComm='';lsSet('pn_commentary','')}else{curDict='';lsSet('pn_dictionary','')}
     return bibLoadLocalVersions();
   }).then(function(){
-    if(kind==='commentary'){var st=document.getElementById('commStatus');if(st)st.textContent='Comentario quitado de este aparato.';bibRenderCommentary()}
+    if(kind==='commentary'){var st=document.getElementById('commStatus');if(st)st.textContent='Comentario quitado de este aparato.';bibRenderCommentary();bibRenderCommentaryMain()}
     else{var dm=document.getElementById('localDictMsg');if(dm)dm.textContent='Diccionario quitado de este aparato.';var r=document.getElementById('localDictResults');if(r)r.innerHTML=''}
   });
 }
 function bibDeleteCommentary(){bibDeleteAux('commentary')}
 function bibDeleteDictionary(){bibDeleteAux('dictionary')}
+function bibCommentaryEntriesHtml(rows,m,b,c){
+  var bk=bookById(b);
+  if(!rows.length)return '<div class="comm-box"><h3>💬 Comentario</h3><p class="mut">'+esc(m?m.name:'')+' no tiene comentario para '+esc(bk.name)+' '+c+'.</p></div>';
+  return '<div class="comm-box"><h3>💬 Comentario</h3><p class="mut">'+esc(m?m.name:'')+' · '+esc(bk.name)+' '+c+' · toca una entrada para leerla.</p>'+rows.map(function(r){
+    var range=(+r.fromverse===1&&+r.toverse<=1&&String(r.data||'').length>2000)?(bk.name+' '+c+' (capítulo completo)'):((+r.fromverse===+r.toverse||!+r.toverse)?(bk.name+' '+c+':'+r.fromverse):(bk.name+' '+c+':'+r.fromverse+'-'+r.toverse));
+    return '<details class="comm-entry"><summary>'+esc(range)+'</summary><div class="comm-text">'+esc(bibCleanModuleText(r.data))+'</div></details>';
+  }).join('')+'</div>';
+}
+function bibFetchCommentaryRows(id,b,c){
+  var m=LOCAL_COMMENTARIES.filter(function(x){return x.id===id})[0];
+  return bibLocalDb(id).then(function(db){
+    return {m:m,rows:bibRows(db,'SELECT fromverse,toverse,data FROM "'+String((m&&m.table)||'commentary').replace(/"/g,'')+'" WHERE book=? AND chapter=? ORDER BY fromverse,toverse',[b,c])};
+  });
+}
 function bibRenderCommentary(){
   var box=document.getElementById('commentaryBox');if(!box)return;
   if(!curComm){box.innerHTML='';return}
   var b=curBook,c=curChap,id=curComm;
-  var m=LOCAL_COMMENTARIES.filter(function(x){return x.id===id})[0];
   box.innerHTML='<div class="comm-box"><h3>💬 Comentario</h3><p class="mut">Cargando comentario de este capítulo…</p></div>';
-  bibLocalDb(id).then(function(db){
+  bibFetchCommentaryRows(id,b,c).then(function(res){
     if(curBook!==b||curChap!==c||curComm!==id)return;
-    var rows=bibRows(db,'SELECT fromverse,toverse,data FROM "'+String((m&&m.table)||'commentary').replace(/"/g,'')+'" WHERE book=? AND chapter=? ORDER BY fromverse,toverse',[b,c]);
-    var bk=bookById(b);
-    if(!rows.length){box.innerHTML='<div class="comm-box"><h3>💬 Comentario</h3><p class="mut">'+esc(m?m.name:'')+' no tiene comentario para '+esc(bk.name)+' '+c+'.</p></div>';return}
-    box.innerHTML='<div class="comm-box"><h3>💬 Comentario</h3><p class="mut">'+esc(m?m.name:'')+' · '+esc(bk.name)+' '+c+' · toca una entrada para leerla.</p>'+rows.map(function(r){
-      var range=(+r.fromverse===1&&+r.toverse<=1&&String(r.data||'').length>2000)?(bk.name+' '+c+' (capítulo completo)'):((+r.fromverse===+r.toverse||!+r.toverse)?(bk.name+' '+c+':'+r.fromverse):(bk.name+' '+c+':'+r.fromverse+'-'+r.toverse));
-      return '<details class="comm-entry"><summary>'+esc(range)+'</summary><div class="comm-text">'+esc(bibCleanModuleText(r.data))+'</div></details>';
-    }).join('')+'</div>';
+    box.innerHTML=bibCommentaryEntriesHtml(res.rows,res.m,b,c);
   }).catch(function(){
     if(curBook===b&&curChap===c&&curComm===id)box.innerHTML='<div class="comm-box"><h3>💬 Comentario</h3><p class="mut">No se pudo leer el comentario en este aparato. Quítalo y agrégalo otra vez.</p></div>';
+  });
+}
+/* Sección principal Comentarios: mismo módulo elegido, libro/capítulo propios */
+var commMainBook=0,commMainChap=0;
+function bibFillCommMainChaps(){
+  var sel=document.getElementById('commChapSel');if(!sel)return;
+  var bk=bookById(commMainBook);if(!bk)return;
+  if(commMainChap<1||commMainChap>bk.chapters)commMainChap=1;
+  sel.innerHTML='';for(var i=1;i<=bk.chapters;i++){var o=document.createElement('option');o.value=i;o.textContent=i;sel.appendChild(o)}
+  sel.value=commMainChap;
+}
+function bibInitComentarios(){
+  var sel=document.getElementById('commBookSel');if(!sel)return;
+  if(!commMainBook){commMainBook=curBook;commMainChap=curChap}
+  if(!sel.options.length){
+    var at=document.createElement('optgroup');at.label='Antiguo Testamento';
+    var nt=document.createElement('optgroup');nt.label='Nuevo Testamento';
+    BOOKS.forEach(function(b){var o=document.createElement('option');o.value=b.bookid;o.textContent=b.name;(b.bookid<=39?at:nt).appendChild(o)});
+    sel.appendChild(at);sel.appendChild(nt);
+  }
+  sel.value=commMainBook;bibFillCommMainChaps();bibFillAux();bibRenderCommentaryMain();
+}
+function bibCommMainBook(v){commMainBook=+v;commMainChap=1;bibFillCommMainChaps();bibRenderCommentaryMain()}
+function bibCommMainChap(v){commMainChap=+v;bibRenderCommentaryMain()}
+function bibRenderCommentaryMain(){
+  var box=document.getElementById('commMainBox');if(!box)return;
+  if(!commMainBook){commMainBook=curBook;commMainChap=curChap}
+  if(!curComm){box.innerHTML='<p class="mut">Agrega un módulo de comentario o elige uno de la lista para ver sus entradas.</p>';return}
+  var b=commMainBook,c=commMainChap,id=curComm;
+  box.innerHTML='<p class="mut">Cargando comentario…</p>';
+  bibFetchCommentaryRows(id,b,c).then(function(res){
+    if(commMainBook!==b||commMainChap!==c||curComm!==id)return;
+    box.innerHTML=bibCommentaryEntriesHtml(res.rows,res.m,b,c);
+  }).catch(function(){
+    if(commMainBook===b&&commMainChap===c&&curComm===id)box.innerHTML='<p class="mut">No se pudo leer el comentario en este aparato. Quítalo y agrégalo otra vez.</p>';
   });
 }
 function bibSearchDictionary(){
