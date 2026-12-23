@@ -1209,7 +1209,7 @@ function addTopic(){
 function renameTopic(i){
   var nv=document.getElementById('topic-'+i).value.trim(); if(!nv)return;
   var old=S_TOPICS[i]; S_TOPICS[i]=nv;
-  S_SERMONS.forEach(function(x){if(x.mode==='tema'&&x.folder===old)x.folder=nv});
+  S_SERMONS.forEach(function(x){if(x.mode==='tema'&&x.folder===old){x.folder=nv;x.updatedAt=Date.now()}});
   lsSet('pn_sermon_topics',S_TOPICS); lsSet('pn_sermons',S_SERMONS);
   fillTopics(nv); renderTopicMgr(); renderSermons();
 }
@@ -1257,7 +1257,7 @@ function saveSermon(){
   var folder=curFolder();
   if(folderMode==='libro'&&!folder){sermonMsg('No reconocí el libro de la base bíblica. Revísala (ej. Juan 3:16) o guarda por tema.');return}
   if(folderMode==='tema'&&!folder){sermonMsg('Elige un tema o agrega uno nuevo en «Editar lista de temas».');return}
-  var data={title:title,base:document.getElementById('sBase').value.trim(),intro:sermonGet('sIntro'),dev:sermonGet('sDev'),concl:sermonGet('sConcl'),mode:folderMode,folder:folder};
+  var data={title:title,base:document.getElementById('sBase').value.trim(),intro:sermonGet('sIntro'),dev:sermonGet('sDev'),concl:sermonGet('sConcl'),mode:folderMode,folder:folder,updatedAt:Date.now()};
   if(editingSermonId){
     for(var i=0;i<S_SERMONS.length;i++)if(S_SERMONS[i].id===editingSermonId){for(var k in data)S_SERMONS[i][k]=data[k]}
     sermonMsg('Sermón actualizado: «'+title+'» quedó guardado en '+folder+'.');
@@ -1267,6 +1267,7 @@ function saveSermon(){
   }
   lsSet('pn_sermons',S_SERMONS);
   renderSermons(); fillPresSel(editingSermonId); fillRegSel(editingSermonId);
+  if(window.pnSyncSave)window.pnSyncSave();
 }
 function newSermon(){
   editingSermonId=null;
@@ -3764,7 +3765,7 @@ PN_FS_CONFIG = {
   measurementId: "G-E6L78BXYDS"
 }
 var SYNC_KEYS=['pn_aux_marks','pn_bib_fav_topics','pn_bib_favs','pn_bib_hls','pn_bib_selnotes','pn_ev','pn_hymn_favs','pn_hymn_font','pn_man_notes','pn_man_selnotes','pn_manual_font','pn_members','pn_notes','pn_plan_done','pn_plan_start','pn_prayers','pn_predicas','pn_read','pn_readlog','pn_sermon_topics','pn_sermons','pn_show_strong'];
-var user=null, db=null, applying=false, timer=null, lastHash='';
+var user=null, db=null, applying=false, timer=null, lastHash='', syncing=false, syncPending=false, lastPull=0;
 function $(id){return document.getElementById(id)}
 function estado(t){var e=$('syncEstado'); if(e)e.textContent=t}
 function localData(){var d={}; SYNC_KEYS.forEach(function(k){var v=localStorage.getItem(k); if(v!==null)d[k]=v}); return d}
@@ -3778,9 +3779,15 @@ function mergeVal(a,b){
   if(pa===null||pb===null||typeof pa!=='object'||typeof pb!=='object')return a;
   var out;
   if(Array.isArray(pa)&&Array.isArray(pb)){
-    out=pa.slice(); var seen={};
-    out.forEach(function(x){seen[(x&&x.id!==undefined)?'id:'+x.id:JSON.stringify(x)]=1});
-    pb.forEach(function(x){var k=(x&&x.id!==undefined)?'id:'+x.id:JSON.stringify(x); if(!seen[k]){out.push(x);seen[k]=1}});
+    out=[]; var pos={};
+    function mete(x){
+      var k=(x&&x.id!==undefined)?'id:'+x.id:JSON.stringify(x);
+      if(!(k in pos)){pos[k]=out.length;out.push(x);return}
+      var prev=out[pos[k]];
+      var tPrev=(prev&&+prev.updatedAt)||0, tNew=(x&&+x.updatedAt)||0;
+      if(tNew>tPrev)out[pos[k]]=x;
+    }
+    pa.forEach(mete); pb.forEach(mete);
     return JSON.stringify(out);
   }
   if(!Array.isArray(pa)&&!Array.isArray(pb)){
@@ -3801,6 +3808,15 @@ function applyData(d){
   applying=true;
   SYNC_KEYS.forEach(function(k){ if(d[k]!==undefined&&d[k]!==null) localStorage.setItem(k,d[k]); });
   applying=false; lastHash=hash(localData());
+  try{
+    var ser=parse(localStorage.getItem('pn_sermons')||'[]');
+    if(Array.isArray(ser)){ window.S_SERMONS=ser;
+      if(typeof renderSermons==='function')renderSermons();
+      if(typeof fillPresSel==='function')fillPresSel(window.editingSermonId||undefined);
+      if(typeof fillRegSel==='function')fillRegSel(window.editingSermonId||undefined);
+      if(typeof renderPresentation==='function')renderPresentation();
+    }
+  }catch(e){}
 }
 function docRef(){return db.collection('asistente_usuarios').doc(user.uid)}
 function conTimeout(prom,ms){
@@ -3820,24 +3836,36 @@ function push(force){
     .catch(syncErr);
 }
 function pullMergePush(){
-  if(!user||!db)return;
+  if(!user||!db)return Promise.resolve();
+  if(syncing){syncPending=true;return Promise.resolve()}
+  syncing=true; lastPull=Date.now();
   estado('Sincronizando…');
-  conTimeout(docRef().get()).then(function(snap){
+  return conTimeout(docRef().get()).then(function(snap){
     var remote=(snap.exists&&snap.data().datos)||{};
     var merged=mergeData(localData(),remote);
     var changed=hash(merged)!==hash(localData());
     applyData(merged);
     return push(true).then(function(){
-      if(changed&&$('syncEstado')&&$('syncEstado').textContent.indexOf('Sincronizado')===0) estado('Sincronizado ✓ Se unieron tus datos. Cierra y abre la app para verlos en todas las secciones.');
+      if(changed&&$('syncEstado')&&$('syncEstado').textContent.indexOf('Sincronizado')===0) estado('Sincronizado ✓ '+user.email);
     });
-  }).catch(syncErr);
+  }).catch(syncErr).then(function(){
+    syncing=false;
+    if(syncPending){syncPending=false;return pullMergePush()}
+  });
 }
-function schedule(){ if(!user||applying)return; clearTimeout(timer); timer=setTimeout(push,2500); }
+function schedule(){ if(!user||applying)return; clearTimeout(timer); timer=setTimeout(pullMergePush,2500); }
+window.pnSyncSave=function(){ if(!user||applying)return; clearTimeout(timer); pullMergePush(); };
 /* Detectar cambios locales sin tocar el resto de la app */
 var origSet=localStorage.setItem.bind(localStorage);
 localStorage.setItem=function(k,v){ origSet(k,v); if(SYNC_KEYS.indexOf(k)>=0) schedule(); };
 setInterval(function(){ if(user&&hash(localData())!==lastHash) schedule(); },15000);
-document.addEventListener('visibilitychange',function(){ if(document.hidden) push(); });
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){ if(user&&hash(localData())!==lastHash)pullMergePush(); }
+  else if(user&&Date.now()-lastPull>5000) pullMergePush();
+});
+window.addEventListener('focus',function(){ if(user&&Date.now()-lastPull>5000)pullMergePush(); });
+window.addEventListener('online',function(){ if(user)pullMergePush(); });
+window.addEventListener('pageshow',function(){ if(user&&Date.now()-lastPull>5000)pullMergePush(); });
 function ui(){
   var dentro=!!user;
   if($('syncForm'))$('syncForm').style.display=dentro?'none':'block';
