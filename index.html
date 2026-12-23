@@ -3727,26 +3727,34 @@ function applyData(d){
   applying=false; lastHash=hash(localData());
 }
 function docRef(){return db.collection('asistente_usuarios').doc(user.uid)}
-function push(){
+function conTimeout(prom,ms){
+  return Promise.race([prom,new Promise(function(_,rej){setTimeout(function(){rej(new Error('tardó demasiado; revisa tu conexión y toca Sincronizar ahora'))},ms||20000)})]);
+}
+function syncErr(e){
+  var m={'permission-denied':'permiso denegado en Firebase (reglas)','unavailable':'sin conexión con Firebase','unauthenticated':'sesión vencida; sal y entra otra vez','resource-exhausted':'datos demasiado grandes o cuota alcanzada'}[e&&e.code];
+  estado('No se pudo sincronizar: '+(m||(e&&e.message)||'error desconocido')+'. Tus datos siguen guardados en este aparato.');
+}
+function push(force){
   if(!user||!db)return Promise.resolve();
-  var d=localData(); if(hash(d)===lastHash)return Promise.resolve();
+  var d=localData();
+  if(!force&&hash(d)===lastHash){estado('Sincronizado ✓ '+user.email);return Promise.resolve()}
   estado('Sincronizando…');
-  return docRef().set({datos:d,actualizado:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
+  return conTimeout(docRef().set({datos:d,actualizado:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}))
     .then(function(){lastHash=hash(d); estado('Sincronizado ✓ '+user.email)})
-    .catch(function(e){estado('No se pudo sincronizar: '+e.message)});
+    .catch(syncErr);
 }
 function pullMergePush(){
   if(!user||!db)return;
   estado('Sincronizando…');
-  docRef().get().then(function(snap){
+  conTimeout(docRef().get()).then(function(snap){
     var remote=(snap.exists&&snap.data().datos)||{};
     var merged=mergeData(localData(),remote);
     var changed=hash(merged)!==hash(localData());
     applyData(merged);
-    return push().then(function(){
-      if(changed) estado('Sincronizado ✓ Se unieron tus datos. Cierra y abre la app para verlos en todas las secciones.');
+    return push(true).then(function(){
+      if(changed&&$('syncEstado')&&$('syncEstado').textContent.indexOf('Sincronizado')===0) estado('Sincronizado ✓ Se unieron tus datos. Cierra y abre la app para verlos en todas las secciones.');
     });
-  }).catch(function(e){estado('No se pudo sincronizar: '+e.message)});
+  }).catch(syncErr);
 }
 function schedule(){ if(!user||applying)return; clearTimeout(timer); timer=setTimeout(push,2500); }
 /* Detectar cambios locales sin tocar el resto de la app */
@@ -3774,8 +3782,8 @@ function err(e){
 }
 document.addEventListener('DOMContentLoaded',function(){
   init(); ui();
-  $('syncEntrar').onclick=function(){var c=creds(); estado('Entrando…'); firebase.auth().signInWithEmailAndPassword(c.email,c.pass).catch(err)};
-  $('syncCrear').onclick=function(){var c=creds(); estado('Creando cuenta…'); firebase.auth().createUserWithEmailAndPassword(c.email,c.pass).catch(err)};
+  $('syncEntrar').onclick=function(){var c=creds(); estado('Entrando…'); conTimeout(firebase.auth().signInWithEmailAndPassword(c.email,c.pass)).catch(err)};
+  $('syncCrear').onclick=function(){var c=creds(); estado('Creando cuenta…'); conTimeout(firebase.auth().createUserWithEmailAndPassword(c.email,c.pass)).catch(err)};
   $('syncSalir').onclick=function(){push().then(function(){firebase.auth().signOut()})};
   $('syncAhora').onclick=function(){lastHash=''; pullMergePush()};
 });
