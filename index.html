@@ -509,6 +509,12 @@ body.biblia-mode #barTitle{display:none}
 .selhl{display:flex;align-items:center;gap:7px;color:#dbe4f2;font-size:12.5px;font-weight:800;padding:0 2px}
 .selhl span{margin-right:auto}
 #bibSelBar .swatch{width:31px;height:31px;min-height:31px}
+#auxSelBar.below{transform:translate(-50%,12px)}
+#auxSelBar .selact{background:rgba(255,255,255,.13);color:#fff;border:0;border-radius:11px;padding:8px 14px;min-height:42px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;width:100%}
+#auxSelBar .selact:hover{background:var(--teal);color:#04201e}
+#auxSelBar .swatch{width:31px;height:31px;min-height:31px}
+#auxHlColors{display:flex;gap:10px;margin:6px 0 2px;flex-wrap:wrap}
+#auxHlColors .swatch{border-color:rgba(0,0,0,.15);width:40px;height:40px;min-height:40px}
 @media(max-width:430px){.bibtopbtn{font-size:11px;letter-spacing:-.02em}}
 @media(max-width:360px){body.biblia-mode .appbar .iconbtn{width:32px;min-width:32px}.bibmorebtn{flex-basis:30px}.bibtopbtn{font-size:10.5px}.reader-title h3{font-size:27px}.selacts{grid-template-columns:1fr 1.25fr 1fr}#bibSelBar .selact{font-size:11.5px}}
 /* Biblia: plan anual, audio, referencias, concordancia, diccionario y favoritos */
@@ -664,6 +670,7 @@ body.biblia-mode #barTitle{display:none}
 <div class="item"><h4>Próxima actividad</h4><p>Mar 15 Dic 2026 — Reunión Pastoral, Colonia Hidalgo.</p></div>
 <div class="item"><h4>Oración</h4><p id="homePrayerTxt">2 peticiones activas en seguimiento.</p></div>
 </div></div>
+<p style="text-align:center;margin:18px 0 2px"><a class="btn ghost" href="asistente-ministerial.apk" download style="display:inline-block;text-decoration:none;font-size:13px;padding:8px 14px">⬇ Descargar APK</a></p>
 </section>
 
 <!-- BIBLIA: lectura simple, plan anual, concordancia, diccionario, favoritos y estadísticas -->
@@ -674,9 +681,9 @@ body.biblia-mode #barTitle{display:none}
 <div class="reader-tools" id="readerTools" aria-label="Opciones de lectura">
 <label style="margin-top:0">Versión</label><select id="verSel"></select>
 <div class="row" style="margin-top:8px"><button type="button" class="btn ghost" id="addVerBtn" onclick="document.getElementById('addVerFile').click()">＋ Agregar versión</button><button type="button" class="btn ghost" id="delVerBtn" style="display:none" onclick="bibDeleteLocalVersion()">Quitar esta versión</button></div>
-<input type="file" id="addVerFile" accept=".mybible,.bbl.mybible,.sqlite,.sqlite3,.db" style="display:none" onchange="bibImportModule(this)">
+<input type="file" id="addVerFile" accept=".mybible,.bbl.mybible,.cmt.mybible,.dct.mybible,.sqlite,.sqlite3,.db" multiple style="display:none" onchange="bibImportBatch(this)">
 <label id="strongToggleWrap" style="display:none;margin-top:10px;align-items:center;gap:8px;font-weight:700"><input type="checkbox" id="strongToggle" onchange="bibToggleStrong(this)" style="width:auto"> Mostrar Strong</label>
-<p class="mut" id="addVerStatus" style="margin-top:6px;font-size:12.5px">Puedes agregar un módulo MySword (.bbl.mybible) que ya tengas en tu celular. Queda guardado solo en este aparato.</p>
+<p class="mut" id="addVerStatus" style="margin-top:6px;font-size:12.5px">Puedes agregar uno o varios módulos MySword a la vez (Biblia .bbl, comentario .cmt o diccionario .dct): cada archivo se reconoce por su tipo y queda en su lista, guardado solo en este aparato.</p>
 <div class="row" style="margin-top:4px"><div><label>Libro</label><select id="bookSel"></select></div><div style="flex:0 0 112px"><label>Capítulo</label><select id="chapSel"></select></div></div>
 <div class="audiobar" aria-label="Escuchar el capítulo">
 <span style="font-weight:800;font-size:13.5px">🎧 Audio</span>
@@ -751,11 +758,11 @@ body.biblia-mode #barTitle{display:none}
 <!-- COMENTARIOS: sección principal, módulos MySword locales -->
 <section class="sec" id="comentarios">
 <div class="card"><h2>💬 Comentarios</h2>
-<p class="mut" style="margin-top:4px">Elige un comentario agregado y el libro y capítulo que quieres consultar. El comentario elegido también se muestra bajo el capítulo en la Biblia.</p>
+<p class="mut" style="margin-top:4px">Elige un comentario agregado y el libro y capítulo que quieres consultar. El comentario elegido también se muestra bajo el capítulo en la Biblia. Selecciona texto de una entrada (o clic derecho) para ponerle nota o resaltarlo con colores, como en la Biblia.</p>
 <label>Comentario</label><select id="commSel" onchange="bibSelectCommentary(this.value)"><option value="">Sin comentario</option></select>
 <div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="document.getElementById('addCommFile').click()">＋ Agregar comentario</button><button type="button" class="btn ghost" id="delCommBtn" style="display:none" onclick="bibDeleteCommentary()">Quitar este comentario</button></div>
-<input type="file" id="addCommFile" accept=".mybible,.cmt.mybible,.sqlite,.sqlite3,.db" style="display:none" onchange="bibImportAux(this,'commentary')">
-<p class="mut" id="commStatus" style="margin-top:6px;font-size:12.5px">Puedes agregar un módulo MySword de comentario (.cmt.mybible). Queda guardado solo en este aparato.</p>
+<input type="file" id="addCommFile" accept=".mybible,.bbl.mybible,.cmt.mybible,.dct.mybible,.sqlite,.sqlite3,.db" multiple style="display:none" onchange="bibImportBatch(this)">
+<p class="mut" id="commStatus" style="margin-top:6px;font-size:12.5px">Puedes agregar uno o varios módulos MySword a la vez (comentario .cmt, Biblia .bbl o diccionario .dct): cada archivo se reconoce por su tipo y queda en su lista, guardado solo en este aparato.</p>
 <div class="row" style="margin-top:4px"><div><label>Libro</label><select id="commBookSel" onchange="bibCommMainBook(this.value)"></select></div><div style="flex:0 0 112px"><label>Capítulo</label><select id="commChapSel" onchange="bibCommMainChap(this.value)"></select></div></div>
 <div id="commMainBox" style="margin-top:12px"></div>
 </div>
@@ -764,13 +771,13 @@ body.biblia-mode #barTitle{display:none}
 <!-- DICCIONARIO: sección principal, módulos MySword locales y diccionario bíblico -->
 <section class="sec" id="diccionario">
 <div class="card"><h2>📕 Diccionario</h2>
-<p class="mut" style="margin-top:4px">Nombres, lugares y conceptos importantes, explicados de forma sencilla.</p>
+<p class="mut" style="margin-top:4px">Nombres, lugares y conceptos importantes, explicados de forma sencilla. En las definiciones del diccionario agregado puedes seleccionar texto (o clic derecho) para ponerle nota o resaltarlo con colores.</p>
 <label>Diccionario agregado</label><select id="localDictSel" onchange="bibSelectDictionary(this.value)"><option value="">Sin diccionario agregado</option></select>
 <div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="document.getElementById('addDictFile2').click()">＋ Agregar diccionario</button><button type="button" class="btn ghost" id="delDictBtn" style="display:none" onclick="bibDeleteDictionary()">Quitar este diccionario</button></div>
-<input type="file" id="addDictFile2" accept=".mybible,.dct.mybible,.sqlite,.sqlite3,.db" style="display:none" onchange="bibImportAux(this,'dictionary')">
+<input type="file" id="addDictFile2" accept=".mybible,.bbl.mybible,.cmt.mybible,.dct.mybible,.sqlite,.sqlite3,.db" multiple style="display:none" onchange="bibImportBatch(this)">
 <div class="row" style="margin-top:10px"><input id="localDictSearch" placeholder="🔍 Palabra o número Strong, ej. pacto, H7225…" aria-label="Buscar en el diccionario agregado"><button type="button" class="btn teal" onclick="bibSearchDictionary()">Buscar</button></div>
 <p class="mut" id="localDictMsg" style="margin-top:8px"></p>
-<p class="mut" id="dictStatus" style="margin-top:6px;font-size:12.5px">Puedes agregar un módulo MySword de diccionario (.dct.mybible). Queda guardado solo en este aparato.</p>
+<p class="mut" id="dictStatus" style="margin-top:6px;font-size:12.5px">Puedes agregar uno o varios módulos MySword a la vez (diccionario .dct, Biblia .bbl o comentario .cmt): cada archivo se reconoce por su tipo y queda en su lista, guardado solo en este aparato.</p>
 <div id="localDictResults" class="list" style="margin-top:10px"></div>
 <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
 <input id="dictSearch" placeholder="🔍 Buscar: Belén, Moisés, pacto, Jordán…" aria-label="Buscar en el diccionario bíblico" style="margin-top:10px">
@@ -1014,6 +1021,12 @@ body.biblia-mode #barTitle{display:none}
 <div class="selacts"><button type="button" class="selact" onclick="bibSelCreate()">✎ Nota</button><button type="button" class="selact" onclick="bibSelCrossRefs()">🔗 Referencias</button><button type="button" class="selact" onclick="bibSelFavorite()">☆ Favorito</button></div>
 <div class="selhl"><span>Resaltar</span><button type="button" class="swatch c-y" onclick="bibApplyHl('y')" aria-label="Resaltar en amarillo" title="Amarillo"></button><button type="button" class="swatch c-g" onclick="bibApplyHl('g')" aria-label="Resaltar en verde" title="Verde"></button><button type="button" class="swatch c-p" onclick="bibApplyHl('p')" aria-label="Resaltar en rosa" title="Rosa"></button><button type="button" class="swatch c-b" onclick="bibApplyHl('b')" aria-label="Resaltar en azul" title="Azul"></button><button type="button" class="swatch c-o" onclick="bibApplyHl('o')" aria-label="Resaltar en naranja" title="Naranja"></button></div>
 </div>
+<div class="selbar" id="auxSelBar" role="menu" aria-label="Opciones del texto seleccionado en comentario o diccionario">
+<div><button type="button" class="selact" onclick="auxSelCreate()">✎ Nota</button></div>
+<div class="selhl"><span>Resaltar</span><button type="button" class="swatch c-y" onclick="auxApplyHl('y')" aria-label="Resaltar en amarillo" title="Amarillo"></button><button type="button" class="swatch c-g" onclick="auxApplyHl('g')" aria-label="Resaltar en verde" title="Verde"></button><button type="button" class="swatch c-p" onclick="auxApplyHl('p')" aria-label="Resaltar en rosa" title="Rosa"></button><button type="button" class="swatch c-b" onclick="auxApplyHl('b')" aria-label="Resaltar en azul" title="Azul"></button><button type="button" class="swatch c-o" onclick="auxApplyHl('o')" aria-label="Resaltar en naranja" title="Naranja"></button></div>
+</div>
+<div class="modal" id="auxNoteModal"><div class="sheet"><h3 id="auxNRef" style="color:var(--ink)"></h3><div class="mnote-quote" id="auxNQuote" style="background:rgba(15,181,168,.10);border-left-color:#0fb5a8"></div><label>Mi nota</label><textarea id="auxNText" placeholder="Escribe aquí tu nota sobre este texto…"></textarea><p class="mut">La nota se guarda solo en este dispositivo, ligada a este módulo y al texto que seleccionaste.</p><div class="row" style="margin-top:10px"><button class="btn teal" onclick="auxNoteSave()">Guardar nota</button><button class="btn ghost" id="auxNDelete" onclick="auxNoteDelete()">Borrar</button><button class="btn ghost" onclick="auxNoteClose()">Cerrar</button></div></div></div>
+<div class="modal" id="auxHlModal"><div class="sheet"><h3 style="color:var(--ink)">🖍️ Resaltado</h3><p class="mut" id="auxHlRef" style="margin-top:2px"></p><div class="mnote-quote" id="auxHlQuote" style="background:rgba(15,181,168,.10);border-left-color:#0fb5a8"></div><label>Color del marcatexto</label><div id="auxHlColors"><button type="button" class="swatch c-y" data-color="y" onclick="auxHlSetColor('y')" aria-label="Amarillo"></button><button type="button" class="swatch c-g" data-color="g" onclick="auxHlSetColor('g')" aria-label="Verde"></button><button type="button" class="swatch c-p" data-color="p" onclick="auxHlSetColor('p')" aria-label="Rosa"></button><button type="button" class="swatch c-b" data-color="b" onclick="auxHlSetColor('b')" aria-label="Azul"></button><button type="button" class="swatch c-o" data-color="o" onclick="auxHlSetColor('o')" aria-label="Naranja"></button></div><div class="row" style="margin-top:12px"><button class="btn teal" onclick="auxHlToNote()">✎ Nota en este texto</button><button class="btn ghost" onclick="auxHlRemove()">Quitar resaltado</button><button class="btn ghost" onclick="auxHlClose()">Cerrar</button></div></div></div>
 <div class="modal" id="hlModal"><div class="sheet"><h3 style="color:var(--ink)">🖍️ Resaltado</h3><p class="mut" id="hlRef" style="margin-top:2px"></p><div class="mnote-quote" id="hlQuote" style="background:rgba(15,181,168,.10);border-left-color:#0fb5a8"></div><label>Color del marcatexto</label><div id="hlColors"><button type="button" class="swatch c-y" data-color="y" onclick="bibHlSetColor('y')" aria-label="Amarillo"></button><button type="button" class="swatch c-g" data-color="g" onclick="bibHlSetColor('g')" aria-label="Verde"></button><button type="button" class="swatch c-p" data-color="p" onclick="bibHlSetColor('p')" aria-label="Rosa"></button><button type="button" class="swatch c-b" data-color="b" onclick="bibHlSetColor('b')" aria-label="Azul"></button><button type="button" class="swatch c-o" data-color="o" onclick="bibHlSetColor('o')" aria-label="Naranja"></button></div><div class="row" style="margin-top:12px"><button class="btn teal" onclick="bibHlToNote()">✎ Nota en este texto</button><button class="btn ghost" onclick="bibHlRemove()">Quitar resaltado</button><button class="btn ghost" onclick="bibHlClose()">Cerrar</button></div></div></div>
 <div class="modal" id="xrefModal"><div class="sheet"><h3 id="xrefTitle" style="color:var(--ink)">🔗 Referencias cruzadas</h3><p class="mut" id="xrefVerse" style="margin-top:4px;line-height:1.6"></p><div id="xrefList"></div><button class="btn ghost" style="width:100%;margin-top:14px" onclick="document.getElementById('xrefModal').classList.remove('open')">Cerrar</button></div></div>
 <div class="modal" id="favModal"><div class="sheet"><h3 style="color:var(--ink)">⭐ Guardar en Favoritos</h3><p class="mut" id="favRef" style="margin-top:2px"></p><div class="mnote-quote" id="favQuote" style="background:rgba(15,181,168,.10);border-left-color:#0fb5a8"></div><label>Tema</label><select id="favTopicSel"></select><div class="row" style="margin-top:12px"><button class="btn teal" onclick="bibFavSave()">Guardar favorito</button><button class="btn ghost" id="favRemoveBtn" onclick="bibFavRemove()" style="display:none">Quitar de favoritos</button><button class="btn ghost" onclick="document.getElementById('favModal').classList.remove('open')">Cerrar</button></div></div></div>
@@ -1281,7 +1294,7 @@ function fetchVerInfo(){if(isLocalVer(curVer)){verCopyright='Módulo agregado po
 /* ===== Versiones agregadas por el usuario (módulos MySword .bbl.mybible):
    el archivo se lee en el aparato y se guarda solo en IndexedDB de este
    dispositivo. No se sube a ningún servidor. ===== */
-var LOCAL_VERSIONS=[];var LOCAL_COMMENTARIES=[];var LOCAL_DICTIONARIES=[];var curComm=lsGet('pn_commentary','');var curDict=lsGet('pn_dictionary','');var bibSqlPromise=null;var bibLocalDbCache={};var bibHasStrong={};var bibShowStrong=!!lsGet('pn_show_strong',false);
+var LOCAL_VERSIONS=[];var LOCAL_COMMENTARIES=[];var LOCAL_DICTIONARIES=[];var curComm=lsGet('pn_commentary','');var curDict=lsGet('pn_dictionary','');var bibSqlPromise=null;var bibLocalDbCache={};var bibHasStrong={};var bibShowStrong=!!lsGet('pn_show_strong',false);var AUX_MARKS=lsGet('pn_aux_marks',[]);var auxLastDict=null;
 function isLocalVer(id){return String(id||'').indexOf('local:')===0}
 function allVersions(){return VERSIONS.concat(LOCAL_VERSIONS)}
 function bibIdb(){return new Promise(function(res,rej){var rq=indexedDB.open('asistente-ministerial-biblias',1);rq.onupgradeneeded=function(){rq.result.createObjectStore('modules',{keyPath:'id'})};rq.onsuccess=function(){res(rq.result)};rq.onerror=function(){rej(rq.error)}})}
@@ -1292,9 +1305,9 @@ function bibUpdateStrongToggle(){var w=document.getElementById('strongToggleWrap
 function bibToggleStrong(cb){bibShowStrong=!!cb.checked;lsSet('pn_show_strong',bibShowStrong);Object.keys(chapCache).forEach(function(k){if(k.indexOf(curVer+'|')===0)delete chapCache[k]});loadChapter(curBook,curChap,hlVerse)}
 function bibCleanVerse(t){return String(t||'').replace(/<[^>]*>/g,' ').replace(/\s*•\s*/g,' ').replace(/\s+/g,' ').replace(/\s+([,.;:!?])/g,'$1').trim()}
 function bibRows(db,sql,params){var st=db.prepare(sql);try{if(params)st.bind(params);var out=[];while(st.step())out.push(st.getAsObject());return out}finally{st.free()}}
-function bibModuleMeta(db,fileName){var tables=bibRows(db,"SELECT name FROM sqlite_master WHERE type='table'").map(function(r){return String(r.name).toLowerCase()});if(tables.indexOf('bible')<0)throw new Error('sin tabla Bible');var cols=bibRows(db,"PRAGMA table_info(Bible)").map(function(r){return String(r.name).toLowerCase()});['book','chapter','verse','scripture'].forEach(function(c){if(cols.indexOf(c)<0)throw new Error('columna '+c)});var name='',abbr='';if(tables.indexOf('details')>=0){var d=bibRows(db,"SELECT Description,Abbreviation FROM Details LIMIT 1");if(d.length){name=d[0].Description||'';abbr=d[0].Abbreviation||''}}var cnt=bibRows(db,"SELECT COUNT(*) AS n, COUNT(DISTINCT Book) AS libros FROM Bible")[0];var hs=bibRows(db,"SELECT COUNT(*) AS n FROM (SELECT 1 FROM Bible WHERE Scripture LIKE '%<WH%' OR Scripture LIKE '%<WG%' LIMIT 1)")[0];if(!cnt||!cnt.n)throw new Error('módulo vacío');return{hasStrong:!!(hs&&hs.n),name:name||abbr||fileName.replace(/\.bbl\.mybible$/i,'').replace(/\.mybible$/i,''),short:abbr||name||fileName,verses:cnt.n,books:cnt.libros}}
+function bibModuleMeta(db,fileName){var tables=bibRows(db,"SELECT name FROM sqlite_master WHERE type='table'").map(function(r){return String(r.name).toLowerCase()});if(tables.indexOf('bible')<0)throw new Error('sin tabla Bible');var cols=bibRows(db,"PRAGMA table_info(Bible)").map(function(r){return String(r.name).toLowerCase()});['book','chapter','verse','scripture'].forEach(function(c){if(cols.indexOf(c)<0)throw new Error('columna '+c)});var nm=bibDetailsName(db,tables,fileName);var name=nm.name,abbr=nm.short;var cnt=bibRows(db,"SELECT COUNT(*) AS n, COUNT(DISTINCT Book) AS libros FROM Bible")[0];var hs=bibRows(db,"SELECT COUNT(*) AS n FROM (SELECT 1 FROM Bible WHERE Scripture LIKE '%<WH%' OR Scripture LIKE '%<WG%' LIMIT 1)")[0];if(!cnt||!cnt.n)throw new Error('módulo vacío');return{hasStrong:!!(hs&&hs.n),name:name||abbr||fileName.replace(/\.bbl\.mybible$/i,'').replace(/\.mybible$/i,''),short:abbr||name||fileName,verses:cnt.n,books:cnt.libros}}
 function bibLoadLocalVersions(){if(!window.indexedDB)return Promise.resolve();return bibIdbTx('readonly',function(st){return st.getAll()}).then(function(all){all=all||[];LOCAL_VERSIONS=all.filter(function(m){return !m.kind||m.kind==='bible'}).map(function(m){if(m.hasStrong)bibHasStrong[m.id]=true;return{id:m.id,name:m.name,short:m.short||m.name,local:true,hasStrong:!!m.hasStrong}});LOCAL_COMMENTARIES=all.filter(function(m){return m.kind==='commentary'}).map(function(m){return{id:m.id,name:m.name,short:m.short||m.name,entries:m.entries||0,table:m.table||'commentary'}});LOCAL_DICTIONARIES=all.filter(function(m){return m.kind==='dictionary'}).map(function(m){return{id:m.id,name:m.name,short:m.short||m.name,entries:m.entries||0,table:m.table,wordCol:m.wordCol,defCol:m.defCol}});if(curComm&&!LOCAL_COMMENTARIES.some(function(m){return m.id===curComm})){curComm='';lsSet('pn_commentary','')}if(curDict&&!LOCAL_DICTIONARIES.some(function(m){return m.id===curDict})){curDict='';lsSet('pn_dictionary','')}bibUpdateStrongToggle();bibFillAux();if(isLocalVer(curVer)&&!LOCAL_VERSIONS.some(function(v){return v.id===curVer})){curVer=VERSIONS[0].id;lsSet('pn_version',curVer)}}).catch(function(){})}
-function bibImportModule(input){var f=input.files&&input.files[0];input.value='';if(!f)return;var status=document.getElementById('addVerStatus');status.textContent='Leyendo '+f.name+'…';f.arrayBuffer().then(function(buf){return bibLoadSql().then(function(SQL){var db=new SQL.Database(new Uint8Array(buf));var meta;try{meta=bibModuleMeta(db,f.name)}finally{db.close()}var id='local:'+meta.name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-');var rec={id:id,kind:'bible',name:meta.name,short:meta.short,hasStrong:meta.hasStrong,data:buf,added:Date.now()};if(meta.hasStrong)bibHasStrong[id]=true;return bibIdbTx('readwrite',function(st){return st.put(rec)}).then(function(){bibLocalDbCache[id]=null;delete bibLocalDbCache[id];Object.keys(chapCache).forEach(function(k){if(k.indexOf(id+'|')===0)delete chapCache[k]});return bibLoadLocalVersions().then(function(){curVer=id;lsSet('pn_version',curVer);verCopyright='';fillVers();fetchVerInfo();status.textContent='Versión agregada: '+meta.name+' ('+meta.books+' libros). Quedó guardada solo en este aparato.';loadChapter(curBook,curChap,hlVerse)})})})}).catch(function(e){status.textContent='No se pudo agregar: elige un módulo MySword .bbl.mybible válido. ('+(e&&e.message?e.message:e)+')'})}
+function bibImportModule(input){bibImportBatch(input)}
 function bibLocalDb(id){if(bibLocalDbCache[id])return Promise.resolve(bibLocalDbCache[id]);return bibIdbTx('readonly',function(st){return st.get(id)}).then(function(rec){if(!rec)throw new Error('módulo no encontrado en este aparato');return bibLoadSql().then(function(SQL){var db=new SQL.Database(new Uint8Array(rec.data));bibLocalDbCache[id]=db;return db})})}
 function bibLocalChapter(id,b,c){return bibLocalDb(id).then(function(db){var rows=bibRows(db,"SELECT Verse,Scripture FROM Bible WHERE Book=? AND Chapter=? ORDER BY Verse",[b,c]);if(!rows.length)throw new Error('capítulo no encontrado');if(rows.some(function(r){return /<W[HG]\d+>/.test(r.Scripture||'')})){bibHasStrong[id]=true;bibUpdateStrongToggle()}return{head:'',copyright:'Módulo agregado por ti; guardado solo en este aparato.',verses:rows.map(function(r){var v={verse:+r.Verse,text:bibCleanVerse(r.Scripture)};if(bibShowStrong)v.html=bibStrongHtml(r.Scripture);return v})}})}
 function bibLocalSearch(id,q){return bibLocalDb(id).then(function(db){var rows=bibRows(db,"SELECT Book,Chapter,Verse,Scripture FROM Bible WHERE Scripture LIKE ? LIMIT 20",['%'+q+'%']);return{verses:rows.map(function(r){var bk=bookById(+r.Book);return{reference:(bk?bk.name:'Libro '+r.Book)+' '+r.Chapter+':'+r.Verse,text:bibCleanVerse(r.Scripture)}})}})}
@@ -1355,32 +1368,122 @@ function bibFillAux(){
   if(ds){ds.innerHTML='<option value="">Sin diccionario agregado</option>'+LOCAL_DICTIONARIES.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.name)+' (en este aparato)</option>'}).join('');ds.value=curDict}
   var dd=document.getElementById('delDictBtn');if(dd)dd.style.display=curDict?'':'none';
 }
-function bibImportAux(input,kind){
-  var f=input.files&&input.files[0];input.value='';if(!f)return;
-  var status=document.getElementById(kind==='commentary'?'commStatus':'dictStatus');
-  if(status)status.textContent='Leyendo '+f.name+'…';
-  f.arrayBuffer().then(function(buf){return bibLoadSql().then(function(SQL){
-    var db=new SQL.Database(new Uint8Array(buf));var meta;
-    try{meta=kind==='commentary'?bibCommentaryMeta(db,f.name):bibDictionaryMeta(db,f.name)}finally{db.close()}
-    var id=(kind==='commentary'?'comm:':'dict:')+bibSlug(meta.name);
-    var rec={id:id,kind:kind,name:meta.name,short:meta.short,entries:meta.entries,data:buf,added:Date.now()};
-    rec.table=meta.table;if(kind==='dictionary'){rec.wordCol=meta.wordCol;rec.defCol=meta.defCol}
+/* ===== Subida por lote de módulos MySword =====
+   Los tres botones (Agregar versión / comentario / diccionario) aceptan
+   varios archivos a la vez. Cada archivo se procesa uno por uno y su tipo
+   se detecta por el esquema SQLite, no por el botón usado:
+     Biblia      -> tabla Bible(Book,Chapter,Verse,Scripture)
+     Comentario  -> tabla commentary(book,chapter,fromverse,toverse,data)
+     Diccionario -> variantes ya soportadas (tabla con palabra y definición)
+   Cada módulo queda en su propia lista con su nombre de Details/details,
+   guardado en la misma IndexedDB de siempre.
+   Duplicados: si ya existe un módulo del mismo tipo y nombre (mismo id),
+   se REEMPLAZA por el archivo nuevo y el resumen lo marca como reemplazo;
+   nunca quedan dos copias con el mismo nombre y tipo.
+   Al terminar se elige el primer módulo agregado de cada tipo. */
+var bibImporting=false;
+function bibKindLabel(kind){return kind==='bible'?'Biblia':(kind==='commentary'?'Comentario':'Diccionario')}
+function bibDetectModule(db,fileName){
+  var tables=bibRows(db,"SELECT name FROM sqlite_master WHERE type='table'").map(function(r){return String(r.name).toLowerCase()});
+  var missing=function(table,cols){var have=bibTableCols(db,table).map(function(c){return c.toLowerCase()});return cols.filter(function(c){return have.indexOf(c)<0})};
+  if(tables.indexOf('bible')>=0){
+    var miss=missing('bible',['book','chapter','verse','scripture']);
+    if(miss.length)throw new Error('tabla Bible incompleta (falta '+miss.join(', ')+')');
+    return {kind:'bible',meta:bibModuleMeta(db,fileName)};
+  }
+  var ct=null;['commentary','commentaries','comments'].forEach(function(t){if(!ct&&tables.indexOf(t)>=0)ct=t});
+  if(ct){
+    var miss2=missing(ct,['book','chapter','fromverse','toverse','data']);
+    if(miss2.length)throw new Error('tabla '+ct+' incompleta (falta '+miss2.join(', ')+')');
+    return {kind:'commentary',meta:bibCommentaryMeta(db,fileName)};
+  }
+  return {kind:'dictionary',meta:bibDictionaryMeta(db,fileName)};
+}
+function bibImportErrorText(e){
+  var msg=String((e&&e.message)||e||'error desconocido');
+  if(msg==='sqljs')return 'no se pudo cargar el lector de módulos (revisa tu conexión y vuelve a intentarlo)';
+  if(/not a database|file is encrypted|database disk image is malformed/i.test(msg))return 'no es una base SQLite/MySword válida ('+msg+')';
+  if(/quota/i.test(msg))return 'no cupo en el almacenamiento de este aparato ('+msg+')';
+  return msg;
+}
+function bibImportSetStatus(text){
+  ['addVerStatus','commStatus','dictStatus'].forEach(function(id){var el=document.getElementById(id);if(el){el.style.whiteSpace='pre-line';el.textContent=text}});
+}
+function bibImportSummary(total,added,failed){
+  var lines=['Lote terminado: '+added.length+' de '+total+' archivo(s) agregado(s)'+(failed.length?', '+failed.length+' con error':'')+'. Quedan guardados solo en este aparato.'];
+  added.forEach(function(r){lines.push('✓ '+r.name+' — '+bibKindLabel(r.kind)+(r.replaced?' (reemplazó al que ya estaba con ese nombre)':''))});
+  failed.forEach(function(r){lines.push('✕ '+r.file+' — '+r.reason)});
+  return lines.join('\n');
+}
+function bibImportOneFile(SQL,f,seen){
+  if(!f.size)return Promise.reject(new Error('archivo vacío'));
+  return f.arrayBuffer().then(function(buf){
+    var db=null,det;
+    try{db=new SQL.Database(new Uint8Array(buf));det=bibDetectModule(db,f.name)}finally{if(db)db.close()}
+    var meta=det.meta,kind=det.kind;
+    var id=(kind==='bible'?'local:':kind==='commentary'?'comm:':'dict:')+bibSlug(meta.name);
+    var replaced=!!seen[id];
+    var rec={id:id,kind:kind,name:meta.name,short:meta.short,data:buf,added:Date.now()};
+    if(kind==='bible')rec.hasStrong=!!meta.hasStrong;
+    else{rec.entries=meta.entries;rec.table=meta.table;if(kind==='dictionary'){rec.wordCol=meta.wordCol;rec.defCol=meta.defCol}}
     return bibIdbTx('readwrite',function(st){return st.put(rec)}).then(function(){
+      seen[id]=true;
       if(bibLocalDbCache[id]){try{bibLocalDbCache[id].close()}catch(e){}delete bibLocalDbCache[id]}
-      if(kind==='commentary'){curComm=id;lsSet('pn_commentary',id)}else{curDict=id;lsSet('pn_dictionary',id)}
-      return bibLoadLocalVersions().then(function(){
-        var msg=(kind==='commentary'?'Comentario agregado: ':'Diccionario agregado: ')+meta.name+' ('+meta.entries.toLocaleString('es')+' entradas). Quedó guardado solo en este aparato.';
-        if(status)status.textContent=msg;
-        var dm=document.getElementById('localDictMsg');if(kind==='dictionary'&&dm)dm.textContent=msg;
-        if(kind==='commentary'){bibRenderCommentary();bibRenderCommentaryMain()}
-      });
+      if(kind==='bible'){
+        if(meta.hasStrong)bibHasStrong[id]=true;else delete bibHasStrong[id];
+        Object.keys(chapCache).forEach(function(k){if(k.indexOf(id+'|')===0)delete chapCache[k]});
+      }
+      return {id:id,kind:kind,name:meta.name,replaced:replaced};
     });
-  })}).catch(function(e){
-    var msg='No se pudo agregar: elige un módulo MySword válido de '+(kind==='commentary'?'comentario (.cmt.mybible)':'diccionario (.dct.mybible)')+'. ('+(e&&e.message?e.message:e)+')';
-    if(status)status.textContent=msg;
-    var dm=document.getElementById('localDictMsg');if(kind==='dictionary'&&dm)dm.textContent=msg;
   });
 }
+function bibImportBatch(input){
+  var files=(input&&input.files)?Array.prototype.slice.call(input.files):[];
+  if(input)input.value='';
+  if(!files.length)return;
+  if(bibImporting){bibImportSetStatus('Ya se está agregando un lote de módulos; espera a que termine.');return}
+  if(!window.indexedDB){bibImportSetStatus('Este navegador no permite guardar módulos en el aparato (sin IndexedDB).');return}
+  bibImporting=true;
+  var added=[],failed=[],firstOfKind={},seen={};
+  bibImportSetStatus('Preparando '+files.length+' archivo(s)…');
+  /* ids ya guardados (solo llaves, sin cargar los módulos) para marcar reemplazos */
+  bibIdbTx('readonly',function(st){return st.getAllKeys?st.getAllKeys():st.getAll()}).then(function(keys){
+    (keys||[]).forEach(function(k){seen[typeof k==='string'?k:k.id]=true});
+  }).catch(function(){
+    LOCAL_VERSIONS.concat(LOCAL_COMMENTARIES,LOCAL_DICTIONARIES).forEach(function(mod){seen[mod.id]=true});
+  }).then(function(){return bibLoadSql()}).then(function(SQL){
+    var chain=Promise.resolve();
+    files.forEach(function(f,i){
+      chain=chain.then(function(){
+        bibImportSetStatus('Agregando módulos: '+(i+1)+' de '+files.length+' — '+f.name+'…');
+        return bibImportOneFile(SQL,f,seen).then(function(r){
+          added.push(r);
+          if(!firstOfKind[r.kind])firstOfKind[r.kind]=r.id;
+        }).catch(function(e){
+          failed.push({file:f.name,reason:bibImportErrorText(e)});
+        });
+      });
+    });
+    return chain;
+  }).then(function(){
+    return bibLoadLocalVersions();
+  }).then(function(){
+    if(firstOfKind.bible){curVer=firstOfKind.bible;lsSet('pn_version',curVer);verCopyright=''}
+    if(firstOfKind.commentary){curComm=firstOfKind.commentary;lsSet('pn_commentary',curComm)}
+    if(firstOfKind.dictionary){
+      curDict=firstOfKind.dictionary;lsSet('pn_dictionary',curDict);
+      var res=document.getElementById('localDictResults');if(res)res.innerHTML='';
+      var dm=document.getElementById('localDictMsg');if(dm)dm.textContent='Escribe una palabra y toca Buscar.';
+    }
+    fillVers();bibFillAux();fetchVerInfo();
+    if(firstOfKind.bible)loadChapter(curBook,curChap,hlVerse);
+    if(firstOfKind.commentary){bibRenderCommentary();bibRenderCommentaryMain()}
+    bibImportSetStatus(bibImportSummary(files.length,added,failed));
+  }).catch(function(e){
+    bibImportSetStatus('No se pudo completar la subida por lote: '+bibImportErrorText(e)+((added.length||failed.length)?'\n'+bibImportSummary(files.length,added,failed):''));
+  }).then(function(){bibImporting=false});
+}
+function bibImportAux(input,kind){bibImportBatch(input)}
 function bibSelectCommentary(id){curComm=id||'';lsSet('pn_commentary',curComm);bibFillAux();bibRenderCommentary();bibRenderCommentaryMain()}
 function bibSelectDictionary(id){curDict=id||'';lsSet('pn_dictionary',curDict);bibFillAux();var r=document.getElementById('localDictResults');if(r)r.innerHTML='';var m=document.getElementById('localDictMsg');if(m)m.textContent=curDict?'Escribe una palabra y toca Buscar.':''}
 function bibDeleteAux(kind){
@@ -1402,9 +1505,11 @@ function bibDeleteDictionary(){bibDeleteAux('dictionary')}
 function bibCommentaryEntriesHtml(rows,m,b,c){
   var bk=bookById(b);
   if(!rows.length)return '<div class="comm-box"><h3>💬 Comentario</h3><p class="mut">'+esc(m?m.name:'')+' no tiene comentario para '+esc(bk.name)+' '+c+'.</p></div>';
-  return '<div class="comm-box"><h3>💬 Comentario</h3><p class="mut">'+esc(m?m.name:'')+' · '+esc(bk.name)+' '+c+' · toca una entrada para leerla.</p>'+rows.map(function(r){
+  return '<div class="comm-box"><h3>💬 Comentario</h3><p class="mut">'+esc(m?m.name:'')+' · '+esc(bk.name)+' '+c+' · toca una entrada para leerla. Selecciona texto para nota o resaltado.</p>'+rows.map(function(r,ix){
     var range=(+r.fromverse===1&&+r.toverse<=1&&String(r.data||'').length>2000)?(bk.name+' '+c+' (capítulo completo)'):((+r.fromverse===+r.toverse||!+r.toverse)?(bk.name+' '+c+':'+r.fromverse):(bk.name+' '+c+':'+r.fromverse+'-'+r.toverse));
-    return '<details class="comm-entry"><summary>'+esc(range)+'</summary><div class="comm-text">'+esc(bibCleanModuleText(r.data))+'</div></details>';
+    var entry=r.fromverse+'-'+r.toverse+'-'+ix;
+    var txt=bibCleanModuleText(r.data);
+    return '<details class="comm-entry" data-entry="'+esc(entry)+'"><summary>'+esc(range)+'</summary><div class="comm-text" data-aux-kind="comm" data-aux-module="'+auxAttr(m?m.id:'')+'" data-aux-module-name="'+auxAttr(m?m.name:'')+'" data-aux-book="'+b+'" data-aux-chap="'+c+'" data-aux-entry="'+auxAttr(entry)+'" data-aux-ref="'+auxAttr((m?m.name+' · ':'')+range)+'">'+auxTextWithMarks(txt,function(x){return x.kind==='comm'&&x.module===(m?m.id:'')&&x.book===b&&x.chap===c&&x.entry===entry})+'</div></details>';
   }).join('')+'</div>';
 }
 function bibFetchCommentaryRows(id,b,c){
@@ -1413,14 +1518,14 @@ function bibFetchCommentaryRows(id,b,c){
     return {m:m,rows:bibRows(db,'SELECT fromverse,toverse,data FROM "'+String((m&&m.table)||'commentary').replace(/"/g,'')+'" WHERE book=? AND chapter=? ORDER BY fromverse,toverse',[b,c])};
   });
 }
-function bibRenderCommentary(){
+function bibRenderCommentary(keepOpen){
   var box=document.getElementById('commentaryBox');if(!box)return;
   if(!curComm){box.innerHTML='';return}
   var b=curBook,c=curChap,id=curComm;
   box.innerHTML='<div class="comm-box"><h3>💬 Comentario</h3><p class="mut">Cargando comentario de este capítulo…</p></div>';
   bibFetchCommentaryRows(id,b,c).then(function(res){
     if(curBook!==b||curChap!==c||curComm!==id)return;
-    box.innerHTML=bibCommentaryEntriesHtml(res.rows,res.m,b,c);
+    box.innerHTML=bibCommentaryEntriesHtml(res.rows,res.m,b,c);auxReopen(box,keepOpen);
   }).catch(function(){
     if(curBook===b&&curChap===c&&curComm===id)box.innerHTML='<div class="comm-box"><h3>💬 Comentario</h3><p class="mut">No se pudo leer el comentario en este aparato. Quítalo y agrégalo otra vez.</p></div>';
   });
@@ -1447,7 +1552,7 @@ function bibInitComentarios(){
 }
 function bibCommMainBook(v){commMainBook=+v;commMainChap=1;bibFillCommMainChaps();bibRenderCommentaryMain()}
 function bibCommMainChap(v){commMainChap=+v;bibRenderCommentaryMain()}
-function bibRenderCommentaryMain(){
+function bibRenderCommentaryMain(keepOpen){
   var box=document.getElementById('commMainBox');if(!box)return;
   if(!commMainBook){commMainBook=curBook;commMainChap=curChap}
   if(!curComm){box.innerHTML='<p class="mut">Agrega un módulo de comentario o elige uno de la lista para ver sus entradas.</p>';return}
@@ -1455,7 +1560,7 @@ function bibRenderCommentaryMain(){
   box.innerHTML='<p class="mut">Cargando comentario…</p>';
   bibFetchCommentaryRows(id,b,c).then(function(res){
     if(commMainBook!==b||commMainChap!==c||curComm!==id)return;
-    box.innerHTML=bibCommentaryEntriesHtml(res.rows,res.m,b,c);
+    box.innerHTML=bibCommentaryEntriesHtml(res.rows,res.m,b,c);auxReopen(box,keepOpen);
   }).catch(function(){
     if(commMainBook===b&&commMainChap===c&&curComm===id)box.innerHTML='<p class="mut">No se pudo leer el comentario en este aparato. Quítalo y agrégalo otra vez.</p>';
   });
@@ -1474,7 +1579,7 @@ function bibSearchDictionary(){
     var rows=bibRows(db,'SELECT '+ident(m.wordCol)+' AS w,'+ident(m.defCol)+' AS d FROM '+ident(m.table)+' WHERE '+ident(m.wordCol)+' LIKE ? ESCAPE \'\\\' ORDER BY CASE WHEN lower('+ident(m.wordCol)+')=lower(?) THEN 0 WHEN '+ident(m.wordCol)+' LIKE ? ESCAPE \'\\\' THEN 1 ELSE 2 END, length('+ident(m.wordCol)+') LIMIT 20',['%'+like+'%',q,like+'%']);
     if(!rows.length){if(msg)msg.textContent='Sin resultados para «'+q+'» en '+m.name+'.';return}
     if(msg)msg.textContent=rows.length+' resultado(s) en '+m.name+':';
-    if(box)box.innerHTML=rows.map(function(r){return '<div class="item"><h4>'+esc(bibCleanModuleText(r.w))+'</h4><p class="dict-def" style="color:var(--ink)">'+esc(bibCleanModuleText(r.d))+'</p></div>'}).join('');
+    auxLastDict={rows:rows,m:m};bibPaintDictResults();
   }).catch(function(e){if(msg)msg.textContent='No se pudo buscar en el diccionario. ('+(e&&e.message?e.message:e)+')'});
 }
 
@@ -1630,7 +1735,9 @@ document.getElementById('readerBody').addEventListener('contextmenu',function(e)
 document.addEventListener('click',function(e){
   var t=e.target;
   if(!t.closest)return;
-  if(t.closest('#bibSelBar'))return;
+  if(t.closest('#bibSelBar')||t.closest('#auxSelBar'))return;
+  var ax=t.closest('[data-aux-id]');
+  if(ax){e.preventDefault();var am=auxMarkById(ax.getAttribute('data-aux-id'));if(am){if(am.type==='note')auxOpenNoteEditor(am.id);else auxOpenHlEditor(am.id)}return}
   var nh=t.closest('.bnote-hl');
   if(nh){e.preventDefault();bibOpenNoteEditor(nh.getAttribute('data-bnote-id'));return}
   var hh=t.closest('.bhl');
@@ -1672,6 +1779,194 @@ function bibHlToNote(){
   bibHlClose();
   bibPendingSel={quote:h.quote,book:h.book,chap:h.chap,verse:h.verse,ref:h.ref};
   bibSelCreate();
+}
+
+/* ===== Notas y resaltados en Comentarios y Diccionario (módulos locales):
+   mismo gesto que en Biblia (seleccionar texto o clic derecho), guardado
+   solo en este dispositivo por módulo+libro+capítulo+entrada (comentario)
+   o módulo+palabra (diccionario) + texto seleccionado. ===== */
+function auxAttr(x){return esc(x).replace(/"/g,'&quot;')}
+function auxSaveMarks(){lsSet('pn_aux_marks',AUX_MARKS)}
+function auxMarkById(id){var r=null;AUX_MARKS.forEach(function(x){if(x.id===id)r=x});return r}
+function auxTextWithMarks(text,match){
+  var spans=[];
+  AUX_MARKS.forEach(function(x){if(!match(x))return;var f=bibFindQuote(text,x.quote);if(f)spans.push({s:f[0],e:f[1],id:x.id,type:x.type,color:x.color})});
+  if(!spans.length)return esc(text);
+  spans.sort(function(a,b){return a.s-b.s||(a.type==='note'?-1:1)});
+  var out='',pos=0;
+  spans.forEach(function(sp){
+    if(sp.s<pos)return;
+    out+=esc(text.slice(pos,sp.s));
+    if(sp.type==='note')out+='<span class="bnote-hl" data-aux-id="'+sp.id+'" title="Tu nota — tócala para verla o editarla">'+esc(text.slice(sp.s,sp.e))+'</span>';
+    else out+='<span class="bhl bhl-'+sp.color+'" data-aux-id="'+sp.id+'" title="Resaltado — tócalo para cambiar el color o quitarlo">'+esc(text.slice(sp.s,sp.e))+'</span>';
+    pos=sp.e;
+  });
+  out+=esc(text.slice(pos));
+  return out;
+}
+function bibPaintDictResults(){
+  var box=document.getElementById('localDictResults');if(!box||!auxLastDict)return;
+  var m=auxLastDict.m;
+  box.innerHTML=auxLastDict.rows.map(function(r){
+    var w=bibCleanModuleText(r.w),txt=bibCleanModuleText(r.d);
+    return '<div class="item"><h4>'+esc(w)+'</h4><p class="dict-def" style="color:var(--ink)" data-aux-kind="dict" data-aux-module="'+auxAttr(m.id)+'" data-aux-module-name="'+auxAttr(m.name)+'" data-aux-word="'+auxAttr(w)+'" data-aux-ref="'+auxAttr(m.name+' · '+w)+'">'+auxTextWithMarks(txt,function(x){return x.kind==='dict'&&x.module===m.id&&x.word===w})+'</p></div>';
+  }).join('');
+}
+function auxReopen(box,keepOpen){
+  if(!box||!keepOpen||!keepOpen.length)return;
+  box.querySelectorAll('details.comm-entry').forEach(function(d){if(keepOpen.indexOf(d.getAttribute('data-entry'))>=0)d.open=true});
+}
+function auxOpenEntries(boxId){
+  var box=document.getElementById(boxId),out=[];
+  if(box)box.querySelectorAll('details.comm-entry[open]').forEach(function(d){out.push(d.getAttribute('data-entry'))});
+  return out;
+}
+function auxRerender(){
+  bibRenderCommentary(auxOpenEntries('commentaryBox'));
+  bibRenderCommentaryMain(auxOpenEntries('commMainBox'));
+  bibPaintDictResults();
+}
+var auxPendingSel=null,auxEditingNoteId=null,auxEditingHlId=null;
+function auxCaptureSel(){
+  var sel=window.getSelection();
+  if(!sel||sel.isCollapsed||!sel.rangeCount)return null;
+  var range=sel.getRangeAt(0);
+  var startEl=range.startContainer.nodeType===3?range.startContainer.parentElement:range.startContainer;
+  var box=startEl&&startEl.closest?startEl.closest('.comm-text[data-aux-kind],.dict-def[data-aux-kind]'):null;
+  if(!box||!box.contains(range.endContainer))return null;
+  var quote=sel.toString().replace(/\s+/g,' ').trim();
+  if(quote.length<3)return null;
+  if(!bibFindQuote(box.textContent.replace(/\s+/g,' '),quote))return null;
+  return {kind:box.getAttribute('data-aux-kind'),module:box.getAttribute('data-aux-module'),moduleName:box.getAttribute('data-aux-module-name')||'',
+    book:+(box.getAttribute('data-aux-book')||0),chap:+(box.getAttribute('data-aux-chap')||0),entry:box.getAttribute('data-aux-entry')||'',
+    word:box.getAttribute('data-aux-word')||'',quote:quote,ref:box.getAttribute('data-aux-ref')||'',rect:range.getBoundingClientRect()};
+}
+function auxShowSelBar(rect,x,y){
+  var bar=document.getElementById('auxSelBar');if(!bar)return;
+  var left=(typeof x==='number')?x:(rect.left+rect.width/2);
+  var half=Math.min(175,(window.innerWidth-20)/2);
+  left=Math.min(Math.max(left,half+10),window.innerWidth-half-10);
+  var below=rect.top<205;
+  bar.classList.toggle('below',below);
+  bar.style.left=left+'px';
+  bar.style.top=(below?rect.bottom:Math.max(rect.top-12,66))+'px';
+  bar.classList.add('open');
+}
+function auxHideSelBar(){var bar=document.getElementById('auxSelBar');if(bar)bar.classList.remove('open')}
+function auxRefreshSelBar(){
+  var nm=document.getElementById('auxNoteModal'),hm=document.getElementById('auxHlModal');
+  if((nm&&nm.classList.contains('open'))||(hm&&hm.classList.contains('open')))return;
+  var info=auxCaptureSel();
+  if(!info){auxPendingSel=null;auxHideSelBar();return}
+  auxPendingSel=info;auxShowSelBar(info.rect);
+}
+var auxSelTimer=null;
+document.addEventListener('selectionchange',function(){clearTimeout(auxSelTimer);auxSelTimer=setTimeout(auxRefreshSelBar,200)});
+document.addEventListener('mouseup',function(){setTimeout(auxRefreshSelBar,10)});
+document.addEventListener('touchend',function(){setTimeout(auxRefreshSelBar,80)},{passive:true});
+function auxSelectAtPoint(e,box){
+  var range=null;
+  if(document.caretRangeFromPoint)range=document.caretRangeFromPoint(e.clientX,e.clientY);
+  else if(document.caretPositionFromPoint){var cp=document.caretPositionFromPoint(e.clientX,e.clientY);if(cp){range=document.createRange();range.setStart(cp.offsetNode,cp.offset);range.collapse(true)}}
+  if(!range||range.startContainer.nodeType!==3||!box.contains(range.startContainer))return false;
+  var node=range.startContainer,text=node.textContent,at=Math.min(range.startOffset,text.length);
+  var s=at;while(s>0&&'.:;!?\n'.indexOf(text[s-1])<0)s--;
+  var en=at;while(en<text.length&&'.:;!?\n'.indexOf(text[en])<0)en++;
+  if(en<text.length)en++;
+  while(s<en&&/\s/.test(text[s]))s++;
+  while(en>s&&/\s/.test(text[en-1]))en--;
+  if(en-s<3)return false;
+  var r=document.createRange();r.setStart(node,s);r.setEnd(node,en);
+  var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);
+  return true;
+}
+document.addEventListener('contextmenu',function(e){
+  var box=e.target&&e.target.closest?e.target.closest('.comm-text[data-aux-kind],.dict-def[data-aux-kind]'):null;
+  if(!box)return;
+  var info=auxCaptureSel();
+  if(!info&&auxSelectAtPoint(e,box))info=auxCaptureSel();
+  if(info){e.preventDefault();auxPendingSel=info;auxShowSelBar(info.rect,e.clientX,e.clientY)}
+});
+function auxSameMark(x,p,type){
+  return x.type===type&&x.kind===p.kind&&x.module===p.module&&x.quote===p.quote&&
+    (p.kind==='comm'?(x.book===p.book&&x.chap===p.chap&&x.entry===p.entry):x.word===p.word);
+}
+function auxApplyHl(color){
+  if(!auxPendingSel)return;
+  var p=auxPendingSel,ex=null;
+  AUX_MARKS.forEach(function(x){if(auxSameMark(x,p,'hl'))ex=x});
+  if(ex)ex.color=color;
+  else AUX_MARKS.unshift({id:'a'+Date.now(),type:'hl',kind:p.kind,module:p.module,moduleName:p.moduleName,book:p.book,chap:p.chap,entry:p.entry,word:p.word,quote:p.quote,color:color,ref:p.ref,created:Date.now()});
+  auxSaveMarks();auxHideSelBar();auxPendingSel=null;
+  try{window.getSelection().removeAllRanges()}catch(e){}
+  auxRerender();
+}
+function auxOpenHlEditor(id){
+  var h=auxMarkById(id);if(!h)return;
+  auxEditingHlId=id;auxPendingSel=null;auxHideSelBar();
+  document.getElementById('auxHlRef').textContent=h.ref;
+  document.getElementById('auxHlQuote').textContent='“'+h.quote+'”';
+  auxHlMarkColor(h.color);
+  document.getElementById('auxHlModal').classList.add('open');
+}
+function auxHlMarkColor(c){document.querySelectorAll('#auxHlColors .swatch').forEach(function(b){b.classList.toggle('sel',b.getAttribute('data-color')===c)})}
+function auxHlSetColor(c){var h=auxMarkById(auxEditingHlId);if(!h)return;h.color=c;auxSaveMarks();auxHlMarkColor(c);auxRerender()}
+function auxHlRemove(){if(!auxEditingHlId)return;AUX_MARKS=AUX_MARKS.filter(function(x){return x.id!==auxEditingHlId});auxSaveMarks();auxHlClose();auxRerender()}
+function auxHlClose(){document.getElementById('auxHlModal').classList.remove('open');auxEditingHlId=null}
+function auxHlToNote(){
+  var h=auxMarkById(auxEditingHlId);if(!h)return;
+  auxHlClose();
+  auxPendingSel={kind:h.kind,module:h.module,moduleName:h.moduleName,book:h.book,chap:h.chap,entry:h.entry,word:h.word,quote:h.quote,ref:h.ref};
+  auxSelCreate();
+}
+function auxSelCreate(){
+  if(!auxPendingSel){auxHideSelBar();return}
+  auxEditingNoteId=null;
+  document.getElementById('auxNRef').textContent=auxPendingSel.ref;
+  document.getElementById('auxNQuote').textContent='“'+auxPendingSel.quote+'”';
+  document.getElementById('auxNText').value='';
+  document.getElementById('auxNDelete').style.display='none';
+  auxHideSelBar();
+  document.getElementById('auxNoteModal').classList.add('open');
+  setTimeout(function(){document.getElementById('auxNText').focus()},60);
+}
+function auxOpenNoteEditor(id){
+  var n=auxMarkById(id);if(!n)return;
+  auxEditingNoteId=id;auxPendingSel=null;auxHideSelBar();
+  document.getElementById('auxNRef').textContent=n.ref;
+  document.getElementById('auxNQuote').textContent='“'+n.quote+'”';
+  document.getElementById('auxNText').value=n.note||'';
+  document.getElementById('auxNDelete').style.display='';
+  document.getElementById('auxNoteModal').classList.add('open');
+}
+function auxNoteClose(){document.getElementById('auxNoteModal').classList.remove('open');auxEditingNoteId=null}
+function auxNoteSave(){
+  var txt=document.getElementById('auxNText').value.trim();
+  if(auxEditingNoteId){
+    if(txt)AUX_MARKS.forEach(function(x){if(x.id===auxEditingNoteId){x.note=txt;x.updated=Date.now()}});
+    else{
+      var en=auxMarkById(auxEditingNoteId);
+      if(!confirm('La nota quedó vacía. ¿Quieres borrarla'+(en?' de '+en.ref:'')+'?'))return;
+      AUX_MARKS=AUX_MARKS.filter(function(x){return x.id!==auxEditingNoteId});
+    }
+  }else{
+    if(!auxPendingSel)return;
+    if(!txt){auxNoteClose();return}
+    var p=auxPendingSel,ex=null;
+    AUX_MARKS.forEach(function(x){if(auxSameMark(x,p,'note'))ex=x});
+    if(ex){ex.note=txt;ex.updated=Date.now()}
+    else AUX_MARKS.unshift({id:'a'+Date.now(),type:'note',kind:p.kind,module:p.module,moduleName:p.moduleName,book:p.book,chap:p.chap,entry:p.entry,word:p.word,quote:p.quote,note:txt,ref:p.ref,created:Date.now()});
+  }
+  auxSaveMarks();auxNoteClose();
+  try{window.getSelection().removeAllRanges()}catch(e){}
+  auxPendingSel=null;auxRerender();
+}
+function auxNoteDelete(){
+  if(!auxEditingNoteId)return;
+  var n=auxMarkById(auxEditingNoteId);
+  if(!confirm('¿Borrar tu nota'+(n?' de '+n.ref:'')+'? Esta acción no se puede deshacer.'))return;
+  AUX_MARKS=AUX_MARKS.filter(function(x){return x.id!==auxEditingNoteId});
+  auxSaveMarks();auxNoteClose();auxRerender();
 }
 /* --- Editor de nota (crear desde la selección / editar una existente) --- */
 function bibSelCreate(){
