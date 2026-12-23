@@ -4002,6 +4002,7 @@ window.helpReturn=function(){
 window.helpToggle=function(open){
   var p=$('helpPanel');if(!p)return;
   var show=open===undefined?!p.classList.contains('open'):!!open;
+  if(!show&&helpNative&&window.Android&&Android.cancelVoice){try{Android.cancelVoice()}catch(e){}helpNative=false;helpMicUI(false)}
   if(!show&&helpListening&&helpRec){try{helpRec.stop()}catch(e){}}
   p.classList.toggle('open',show);
   document.body.classList.toggle('help-open',show);
@@ -4018,7 +4019,7 @@ window.helpSend=function(e){
   inp.value='';helpAsk(q);return false;
 };
 
-var helpRec=null,helpListening=false;
+var helpRec=null,helpListening=false,helpNative=false;
 function helpMicUI(on){
   helpListening=!!on;
   var b=$('helpMic');if(b){b.classList.toggle('escuchando',!!on);b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',on?'Detener búsqueda por voz':'Buscar por voz');b.title=on?'Escuchando… toca para detener':'Buscar por voz'}
@@ -4026,6 +4027,14 @@ function helpMicUI(on){
   if(inp)inp.placeholder=on?'Escuchando… habla ahora':HELP_SCOPES[helpScopeActual];
 }
 window.helpVoice=function(){
+  /* App instalada (APK): voz nativa de Android, escucha continua con pausas
+     largas. Tocar el micrófono otra vez detiene y busca lo dictado. */
+  if(helpNative&&window.Android&&Android.stopVoice){try{Android.stopVoice()}catch(e){helpNative=false;helpMicUI(false)}return}
+  if(window.Android&&Android.startVoice){
+    helpNative=true;helpMicUI(true);
+    try{Android.startVoice()}catch(e){helpNative=false;helpMicUI(false);addMsg('No pude iniciar la búsqueda por voz. Inténtalo otra vez o escribe tu búsqueda.','bot',null,true)}
+    return;
+  }
   if(helpListening&&helpRec){try{helpRec.stop()}catch(e){}return}
   var Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!Rec||!window.isSecureContext){
@@ -4070,6 +4079,21 @@ window.helpVoice=function(){
   };
   rec.onend=function(){helpMicUI(false);if(helpRec===rec)helpRec=null};
   try{rec.start()}catch(e){helpMicUI(false);addMsg('No pude iniciar la búsqueda por voz. Inténtalo otra vez o escribe tu búsqueda.','bot',null,true)}
+};
+/* La app instalada manda aquí lo que va escuchando (parcial) y el texto
+   final al detener con el micrófono o tras un silencio largo. */
+window.helpVoiceNativePartial=function(t){
+  var inp=$('helpInput');if(inp&&t)inp.value=t;
+};
+window.helpVoiceNativeFinal=function(t){
+  helpNative=false;helpMicUI(false);
+  var q=String(t||'').trim(),inp=$('helpInput');
+  if(inp)inp.value=q;
+  if(q)setTimeout(function(){var i2=$('helpInput');if(i2&&i2.value.trim()===q)i2.value='';helpAsk(q)},350);
+};
+window.helpVoiceNativeError=function(msg){
+  helpNative=false;helpMicUI(false);
+  addMsg(msg||'No pude escuchar tu búsqueda. Inténtalo otra vez o escríbela.','bot',null,true);
 };
 window.helpAsk=function(q){
   helpToggle(true);addMsg(q,'me',null,true);
@@ -4571,7 +4595,7 @@ function todayAnswer(kind){
 function helpAnswer(q){
   var n=norm(q);
   if(/voz|audio|microfono|dictar|hablar/.test(n))
-    return 'Para buscar por voz:\n1. Toca el botón de la sección donde quieres buscar; se pinta de azul.\n2. Toca el micrófono junto a Enviar y habla.\n3. Lo que digas se escribe en la barra y se busca solo en esa sección.\nSi tu navegador o la app instalada no lo permite, ábrela en Chrome o escribe tu búsqueda.';
+    return 'Para buscar por voz:\n1. Toca el botón de la sección donde quieres buscar; se pinta de azul.\n2. Toca el micrófono junto a Enviar y habla.\n3. Lo que digas se escribe en la barra y se busca solo en esa sección.\nEn la app instalada el micrófono escucha con pausas: toca otra vez para terminar y buscar. Si tu navegador no lo permite, ábrela en Chrome o escribe tu búsqueda.';
   if(/modulo|mysword|strong|comentario|diccionario|rv1960|reina valera/.test(n))
     return 'Para agregar módulos:\n1. Entra a Biblia, Comentarios o Diccionario.\n2. Toca Agregar versión, Agregar comentario o Agregar diccionario.\n3. Puedes elegir varios archivos .mybible a la vez; la app los reparte sola y cada uno conserva su nombre.\nQuedan guardados solo en ese aparato. Si la lista no aparece, toca Restaurar lista abajo en Inicio.';
   if(/sincron|correo|cuenta|clave|contrasena/.test(n))
