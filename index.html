@@ -641,23 +641,39 @@ body.biblia-mode #barTitle{display:none}
 .sermon-editor:focus{outline:2px solid var(--teal);outline-offset:1px}
 .sermon-editor:empty:before{content:attr(data-placeholder);color:var(--mut)}
 #sDev{min-height:150px}
-#helpFab{position:fixed;right:14px;bottom:16px;z-index:60;width:54px;height:54px;border-radius:50%;border:2px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:0;overflow:hidden;cursor:pointer;background:#123}
+#helpFab{position:fixed;right:14px;bottom:16px;z-index:60;width:58px;height:58px;border-radius:50%;border:2px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:0;overflow:hidden;cursor:pointer;background:#123}
 #helpFab img{width:100%;height:100%;object-fit:cover;display:block}
-#helpPanel{position:fixed;right:12px;bottom:80px;z-index:61;width:min(360px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 100px));display:none;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 44px rgba(0,0,0,.32);overflow:hidden}
+#helpReturn{position:fixed;left:14px;bottom:16px;z-index:60;display:none;border:0;border-radius:999px;padding:13px 18px;background:#0f2040;color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}
+#helpReturn.show{display:block}
+#helpPanel{position:fixed;right:12px;bottom:84px;z-index:61;width:min(480px,calc(100vw - 24px));height:min(760px,calc(100dvh - 100px));display:none;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:24px;box-shadow:0 18px 44px rgba(0,0,0,.32);overflow:hidden}
 #helpPanel.open{display:flex}
-.help-head{display:flex;gap:10px;align-items:center;padding:12px 14px;background:#0f2040;color:#fff}
-.help-head img{width:42px;height:42px;border-radius:50%;object-fit:cover}
-.help-head b{display:block}.help-head span{font-size:12px;opacity:.85}
-.help-head button{margin-left:auto;background:transparent;border:0;color:#fff;font-size:22px;cursor:pointer}
-#helpMsgs{padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:14.5px;line-height:1.5}
-.help-msg{max-width:88%;padding:9px 12px;border-radius:16px;white-space:pre-wrap}
-.help-msg.bot{background:var(--bg);align-self:flex-start;border-bottom-left-radius:4px}
-.help-msg.me{background:var(--teal);color:#04201e;align-self:flex-end;border-bottom-right-radius:4px}
-.help-quick{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
-.help-quick button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 10px;cursor:pointer;font-weight:700}
-.help-form{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
-.help-form input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)}
-.help-form button{border:0;border-radius:12px;padding:10px 14px;background:var(--teal);font-weight:800;cursor:pointer}
+.help-head{display:flex;gap:12px;align-items:center;padding:14px 16px;background:#0f2040;color:#fff;flex:0 0 auto}
+.help-head img{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.help-head b{display:block;font-size:19px;line-height:1.15}.help-head span{display:block;font-size:13px;opacity:.88;margin-top:2px}
+.help-head button{margin-left:auto;background:transparent;border:0;color:#fff;font-size:30px;line-height:1;cursor:pointer;padding:6px}
+#helpMsgs{flex:1;min-height:0;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;font-size:17px;line-height:1.55;background:var(--bg)}
+.help-msg{max-width:92%;padding:13px 15px;border-radius:20px}
+.help-msg.bot{background:var(--card);align-self:flex-start;border:1px solid var(--line);border-bottom-left-radius:6px;width:92%}
+.help-msg.me{background:var(--teal);color:#04201e;align-self:flex-end;border-bottom-right-radius:6px}
+.help-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.help-results{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.help-result{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:13px 14px}
+.help-result b{display:block;font-size:17px;line-height:1.3}
+.help-result p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.help-action{display:inline-block;margin-top:11px;border:0;border-radius:999px;padding:11px 16px;background:#0f2040;color:#fff;font-weight:800;font-size:15px;text-decoration:none;cursor:pointer}
+.help-quick{display:flex;gap:8px;padding:10px 12px;overflow-x:auto;background:var(--card);flex:0 0 auto;scrollbar-width:none}
+.help-quick::-webkit-scrollbar{display:none}
+.help-quick button{flex:0 0 auto;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:10px 14px;cursor:pointer;font-weight:700;font-size:15px}
+.help-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--card);flex:0 0 auto}
+.help-form input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:16px;padding:14px;background:var(--bg);color:var(--ink);font-size:17px}
+.help-form button{border:0;border-radius:16px;padding:12px 18px;background:var(--teal);font-weight:800;font-size:16px;cursor:pointer}
+@media(max-width:640px){
+#helpPanel{inset:0;width:100vw;height:100dvh;max-height:none;border:0;border-radius:0}
+#helpMsgs{padding:14px;font-size:17.5px}
+.help-msg{max-width:96%}.help-msg.bot{width:96%}
+.help-form{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+body.help-open{overflow:hidden}
+}
 </style>
 </head>
 <body>
@@ -3894,37 +3910,584 @@ document.addEventListener('DOMContentLoaded',function(){
 })();
 </script>
 
-<button id="helpFab" type="button" title="Ayuda: Secretario Virtual" aria-label="Abrir ayuda" onclick="helpToggle()"><img alt="Secretario Virtual" src="data:image/webp;base64,UklGRrQEAABXRUJQVlA4IKgEAADwFwCdASpgAGAAPpVCnUqlo6KhqPTaKLASiWcA1oyCOmFvE50/cUswmDgp2tOBGzDxWdx5xrsgfozaBFQlV8YJ0/f9OWIDcZhL+Sv1Ue1bqMCDAfcXR6bzIsvBbTNox3Pm+zwlMJkZimFT3wknBICuMr3wMBzT0nSmcmU9r8mNe7rtvCJmyo4w1uRHVJqRAS0bN+I7HFcaLJq/uoMmhbwJzOEb2zGGEtFdlBOq4vvzuI+B0bV40MXc/KnCUpuRcPel+t79LWzmgAD+/IaMSh9MudezSosCGMUentFG91F0Pu39uLTxEy/nioLsqUUoQ9EKZwfzjxbHpRvS6Qpo7MA7gO33NS2we3UiQ95uOk3PR5Hc3K941VVPpKMJOz3yMrlMtth7tfJLJ0PMZv7/gKYvPBN97SZRK2d+00p2yyaE7kziQMbkOx9m8YrS+EEJk0bxd1+oVh/kd2ul/PJclwuHv2ECH68miOQVEoRRTev7z8jKiF+ufqw1QWL9FdzO7rH7jgWqetHIOKr1ztnmcl+NywIQwWbX/n1fn95WPLZfjVJMA9wnJ2CP8j0z26qtSlyMrlHDH9RJcDqeM+hI+DoN2GIzJhpLfpIf1exM5lylj3yEqCcXybIHaObzF7MCueWlOL+DsPfXZn3l5GoWIEuRsCzYa1F9PSuHyh/YFuWBoEaD9p6NM92ULeXrhjQCKKvw0d/pCnqWtpLhToMnLWULbizBfdzzw4NTOefr/80+kfmPKhxRRx71i+SHzldUfOwQ89d/mG5fbppUjKisRqU5UwF6nVKGi0qyXL7gnpOizKMNU25qiviJZF8AFvOsLLMxFK6pvLUBIFLUFssXOLa0RoJcQZCJUM4BxPOKytQXJWaX26pklIQ2Zv04KyoiZr/W4fBMY7pN81i8qWGxCBX6xboGc2aQJ4luFQ7bYFd/z7PbYmINTTEoT915B1l6Ke5QAgVrt2FYkuI80t7XmTRVESXxG2y0kkpwCMa5z9kV84iV/F/eG1x9+Rd4kCxoac4jML+CBIB6tmn99R5u/ee8qnX7Dq2QO7cMbgfkZYXSmXD0YUs/poQkvd2uun9GR2qeER0ENI1uhQhXlDfxptNXJx0cBHPYw4j7KgTu7zPz9bJ1K8mdmp1jviyHwPG/hj1IsHvcOsDsYzfUhSKrpkKmG20KM4LkkX8lqOqr+85v3xpkPHsl4W5qjcVsplEinilI+p8XIpUEcyEIzvDGctehWE7UGuHde+ezK+O0TgR4upbDbLa2NlMKyo7hN30q3L8IxaGqxPYPnY5yuYgeyLfhX2Isvtlh5Uz2fv1Q5WpydDhXO+DbTo8DJkic896ccBKky8bylF8KlTHaKsK5SIB4IXchi7r6+FVV6DDGC5JF/fErt9pOb2DNvaieq+qYS7pRbzgNj88cfcn4VMK7PGUlCR9v9a/N22X89wrnoDVWtQLRdRHds8ARZsiPrcAzIAacVv9CLVPlVlSL1n3+tvkKum9Hc72SZCu4RN4yqAGx/CP2MPkXLudC7uEzyMDkllPlsFVj6QXUdjnLWseG99MyOxrrxMj+Jjuen3Gi/r08zHhZgHMAAAAA"></button>
-<div id="helpPanel" role="dialog" aria-label="Ayuda de la app">
-<div class="help-head"><img alt="" src="data:image/webp;base64,UklGRrQEAABXRUJQVlA4IKgEAADwFwCdASpgAGAAPpVCnUqlo6KhqPTaKLASiWcA1oyCOmFvE50/cUswmDgp2tOBGzDxWdx5xrsgfozaBFQlV8YJ0/f9OWIDcZhL+Sv1Ue1bqMCDAfcXR6bzIsvBbTNox3Pm+zwlMJkZimFT3wknBICuMr3wMBzT0nSmcmU9r8mNe7rtvCJmyo4w1uRHVJqRAS0bN+I7HFcaLJq/uoMmhbwJzOEb2zGGEtFdlBOq4vvzuI+B0bV40MXc/KnCUpuRcPel+t79LWzmgAD+/IaMSh9MudezSosCGMUentFG91F0Pu39uLTxEy/nioLsqUUoQ9EKZwfzjxbHpRvS6Qpo7MA7gO33NS2we3UiQ95uOk3PR5Hc3K941VVPpKMJOz3yMrlMtth7tfJLJ0PMZv7/gKYvPBN97SZRK2d+00p2yyaE7kziQMbkOx9m8YrS+EEJk0bxd1+oVh/kd2ul/PJclwuHv2ECH68miOQVEoRRTev7z8jKiF+ufqw1QWL9FdzO7rH7jgWqetHIOKr1ztnmcl+NywIQwWbX/n1fn95WPLZfjVJMA9wnJ2CP8j0z26qtSlyMrlHDH9RJcDqeM+hI+DoN2GIzJhpLfpIf1exM5lylj3yEqCcXybIHaObzF7MCueWlOL+DsPfXZn3l5GoWIEuRsCzYa1F9PSuHyh/YFuWBoEaD9p6NM92ULeXrhjQCKKvw0d/pCnqWtpLhToMnLWULbizBfdzzw4NTOefr/80+kfmPKhxRRx71i+SHzldUfOwQ89d/mG5fbppUjKisRqU5UwF6nVKGi0qyXL7gnpOizKMNU25qiviJZF8AFvOsLLMxFK6pvLUBIFLUFssXOLa0RoJcQZCJUM4BxPOKytQXJWaX26pklIQ2Zv04KyoiZr/W4fBMY7pN81i8qWGxCBX6xboGc2aQJ4luFQ7bYFd/z7PbYmINTTEoT915B1l6Ke5QAgVrt2FYkuI80t7XmTRVESXxG2y0kkpwCMa5z9kV84iV/F/eG1x9+Rd4kCxoac4jML+CBIB6tmn99R5u/ee8qnX7Dq2QO7cMbgfkZYXSmXD0YUs/poQkvd2uun9GR2qeER0ENI1uhQhXlDfxptNXJx0cBHPYw4j7KgTu7zPz9bJ1K8mdmp1jviyHwPG/hj1IsHvcOsDsYzfUhSKrpkKmG20KM4LkkX8lqOqr+85v3xpkPHsl4W5qjcVsplEinilI+p8XIpUEcyEIzvDGctehWE7UGuHde+ezK+O0TgR4upbDbLa2NlMKyo7hN30q3L8IxaGqxPYPnY5yuYgeyLfhX2Isvtlh5Uz2fv1Q5WpydDhXO+DbTo8DJkic896ccBKky8bylF8KlTHaKsK5SIB4IXchi7r6+FVV6DDGC5JF/fErt9pOb2DNvaieq+qYS7pRbzgNj88cfcn4VMK7PGUlCR9v9a/N22X89wrnoDVWtQLRdRHds8ARZsiPrcAzIAacVv9CLVPlVlSL1n3+tvkKum9Hc72SZCu4RN4yqAGx/CP2MPkXLudC7uEzyMDkllPlsFVj6QXUdjnLWseG99MyOxrrxMj+Jjuen3Gi/r08zHhZgHMAAAAA"><div><b>Secretario Virtual</b><span>Te ayudo a usar la app</span></div><button type="button" aria-label="Cerrar ayuda" onclick="helpToggle(false)">×</button></div>
+<button id="helpFab" type="button" title="Asistente Ministerial" aria-label="Abrir Asistente Ministerial" onclick="helpToggle()"><img alt="Asistente Ministerial" src="data:image/webp;base64,UklGRrQEAABXRUJQVlA4IKgEAADwFwCdASpgAGAAPpVCnUqlo6KhqPTaKLASiWcA1oyCOmFvE50/cUswmDgp2tOBGzDxWdx5xrsgfozaBFQlV8YJ0/f9OWIDcZhL+Sv1Ue1bqMCDAfcXR6bzIsvBbTNox3Pm+zwlMJkZimFT3wknBICuMr3wMBzT0nSmcmU9r8mNe7rtvCJmyo4w1uRHVJqRAS0bN+I7HFcaLJq/uoMmhbwJzOEb2zGGEtFdlBOq4vvzuI+B0bV40MXc/KnCUpuRcPel+t79LWzmgAD+/IaMSh9MudezSosCGMUentFG91F0Pu39uLTxEy/nioLsqUUoQ9EKZwfzjxbHpRvS6Qpo7MA7gO33NS2we3UiQ95uOk3PR5Hc3K941VVPpKMJOz3yMrlMtth7tfJLJ0PMZv7/gKYvPBN97SZRK2d+00p2yyaE7kziQMbkOx9m8YrS+EEJk0bxd1+oVh/kd2ul/PJclwuHv2ECH68miOQVEoRRTev7z8jKiF+ufqw1QWL9FdzO7rH7jgWqetHIOKr1ztnmcl+NywIQwWbX/n1fn95WPLZfjVJMA9wnJ2CP8j0z26qtSlyMrlHDH9RJcDqeM+hI+DoN2GIzJhpLfpIf1exM5lylj3yEqCcXybIHaObzF7MCueWlOL+DsPfXZn3l5GoWIEuRsCzYa1F9PSuHyh/YFuWBoEaD9p6NM92ULeXrhjQCKKvw0d/pCnqWtpLhToMnLWULbizBfdzzw4NTOefr/80+kfmPKhxRRx71i+SHzldUfOwQ89d/mG5fbppUjKisRqU5UwF6nVKGi0qyXL7gnpOizKMNU25qiviJZF8AFvOsLLMxFK6pvLUBIFLUFssXOLa0RoJcQZCJUM4BxPOKytQXJWaX26pklIQ2Zv04KyoiZr/W4fBMY7pN81i8qWGxCBX6xboGc2aQJ4luFQ7bYFd/z7PbYmINTTEoT915B1l6Ke5QAgVrt2FYkuI80t7XmTRVESXxG2y0kkpwCMa5z9kV84iV/F/eG1x9+Rd4kCxoac4jML+CBIB6tmn99R5u/ee8qnX7Dq2QO7cMbgfkZYXSmXD0YUs/poQkvd2uun9GR2qeER0ENI1uhQhXlDfxptNXJx0cBHPYw4j7KgTu7zPz9bJ1K8mdmp1jviyHwPG/hj1IsHvcOsDsYzfUhSKrpkKmG20KM4LkkX8lqOqr+85v3xpkPHsl4W5qjcVsplEinilI+p8XIpUEcyEIzvDGctehWE7UGuHde+ezK+O0TgR4upbDbLa2NlMKyo7hN30q3L8IxaGqxPYPnY5yuYgeyLfhX2Isvtlh5Uz2fv1Q5WpydDhXO+DbTo8DJkic896ccBKky8bylF8KlTHaKsK5SIB4IXchi7r6+FVV6DDGC5JF/fErt9pOb2DNvaieq+qYS7pRbzgNj88cfcn4VMK7PGUlCR9v9a/N22X89wrnoDVWtQLRdRHds8ARZsiPrcAzIAacVv9CLVPlVlSL1n3+tvkKum9Hc72SZCu4RN4yqAGx/CP2MPkXLudC7uEzyMDkllPlsFVj6QXUdjnLWseG99MyOxrrxMj+Jjuen3Gi/r08zHhZgHMAAAAA"></button>
+<button id="helpReturn" type="button" onclick="helpReturn()">← Volver a resultados</button>
+<div id="helpPanel" role="dialog" aria-label="Asistente Ministerial">
+<div class="help-head"><img alt="" src="data:image/webp;base64,UklGRrQEAABXRUJQVlA4IKgEAADwFwCdASpgAGAAPpVCnUqlo6KhqPTaKLASiWcA1oyCOmFvE50/cUswmDgp2tOBGzDxWdx5xrsgfozaBFQlV8YJ0/f9OWIDcZhL+Sv1Ue1bqMCDAfcXR6bzIsvBbTNox3Pm+zwlMJkZimFT3wknBICuMr3wMBzT0nSmcmU9r8mNe7rtvCJmyo4w1uRHVJqRAS0bN+I7HFcaLJq/uoMmhbwJzOEb2zGGEtFdlBOq4vvzuI+B0bV40MXc/KnCUpuRcPel+t79LWzmgAD+/IaMSh9MudezSosCGMUentFG91F0Pu39uLTxEy/nioLsqUUoQ9EKZwfzjxbHpRvS6Qpo7MA7gO33NS2we3UiQ95uOk3PR5Hc3K941VVPpKMJOz3yMrlMtth7tfJLJ0PMZv7/gKYvPBN97SZRK2d+00p2yyaE7kziQMbkOx9m8YrS+EEJk0bxd1+oVh/kd2ul/PJclwuHv2ECH68miOQVEoRRTev7z8jKiF+ufqw1QWL9FdzO7rH7jgWqetHIOKr1ztnmcl+NywIQwWbX/n1fn95WPLZfjVJMA9wnJ2CP8j0z26qtSlyMrlHDH9RJcDqeM+hI+DoN2GIzJhpLfpIf1exM5lylj3yEqCcXybIHaObzF7MCueWlOL+DsPfXZn3l5GoWIEuRsCzYa1F9PSuHyh/YFuWBoEaD9p6NM92ULeXrhjQCKKvw0d/pCnqWtpLhToMnLWULbizBfdzzw4NTOefr/80+kfmPKhxRRx71i+SHzldUfOwQ89d/mG5fbppUjKisRqU5UwF6nVKGi0qyXL7gnpOizKMNU25qiviJZF8AFvOsLLMxFK6pvLUBIFLUFssXOLa0RoJcQZCJUM4BxPOKytQXJWaX26pklIQ2Zv04KyoiZr/W4fBMY7pN81i8qWGxCBX6xboGc2aQJ4luFQ7bYFd/z7PbYmINTTEoT915B1l6Ke5QAgVrt2FYkuI80t7XmTRVESXxG2y0kkpwCMa5z9kV84iV/F/eG1x9+Rd4kCxoac4jML+CBIB6tmn99R5u/ee8qnX7Dq2QO7cMbgfkZYXSmXD0YUs/poQkvd2uun9GR2qeER0ENI1uhQhXlDfxptNXJx0cBHPYw4j7KgTu7zPz9bJ1K8mdmp1jviyHwPG/hj1IsHvcOsDsYzfUhSKrpkKmG20KM4LkkX8lqOqr+85v3xpkPHsl4W5qjcVsplEinilI+p8XIpUEcyEIzvDGctehWE7UGuHde+ezK+O0TgR4upbDbLa2NlMKyo7hN30q3L8IxaGqxPYPnY5yuYgeyLfhX2Isvtlh5Uz2fv1Q5WpydDhXO+DbTo8DJkic896ccBKky8bylF8KlTHaKsK5SIB4IXchi7r6+FVV6DDGC5JF/fErt9pOb2DNvaieq+qYS7pRbzgNj88cfcn4VMK7PGUlCR9v9a/N22X89wrnoDVWtQLRdRHds8ARZsiPrcAzIAacVv9CLVPlVlSL1n3+tvkKum9Hc72SZCu4RN4yqAGx/CP2MPkXLudC7uEzyMDkllPlsFVj6QXUdjnLWseG99MyOxrrxMj+Jjuen3Gi/r08zHhZgHMAAAAA"><div><b>Asistente Ministerial</b><span>Creado por Pbro. Marco A. Herrera Constantino</span></div><button type="button" aria-label="Cerrar asistente" onclick="helpToggle(false)">×</button></div>
 <div id="helpMsgs"></div>
 <div class="help-quick">
-<button type="button" onclick="helpAsk('¿Cómo agrego módulos?')">Módulos</button>
+<button type="button" onclick="helpAsk('¿Qué dice Juan 3:16?')">Biblia</button>
+<button type="button" onclick="helpAsk('Dame los 16 artículos de fe')">Manual</button>
+<button type="button" onclick="helpAsk('Actividades de este mes')">Calendario</button>
+<button type="button" onclick="helpAsk('Muéstrame mi último sermón')">Mi sermón</button>
 <button type="button" onclick="helpAsk('¿Cómo sincronizo?')">Sincronizar</button>
-<button type="button" onclick="helpAsk('¿Cómo pongo notas?')">Notas</button>
-<button type="button" onclick="helpAsk('¿Cómo edito un sermón?')">Sermón</button>
-<button type="button" onclick="helpAsk('¿Cómo descargo la app?')">Descargar app</button>
+<button type="button" onclick="helpAsk('¿Cómo agrego módulos?')">Módulos</button>
 </div>
-<form class="help-form" onsubmit="return helpSend(event)"><input id="helpInput" placeholder="Pregúntame cómo usar la app…" autocomplete="off"><button type="submit">Enviar</button></form>
+<form class="help-form" onsubmit="return helpSend(event)"><input id="helpInput" placeholder="Pregúntame…" autocomplete="off"><button type="submit">Enviar</button></form>
 </div>
 <script>
 (function(){
-var ANSWERS=[
-[/m[oó]dulo|mysword|rv1960|reina|comentario|diccionario|strong/i,'Para agregar módulos:\n1. Entra a Biblia, Comentarios o Diccionario.\n2. Toca Agregar versión, Agregar comentario o Agregar diccionario.\n3. Puedes elegir varios archivos .mybible a la vez; la app los reparte sola.\nQuedan guardados solo en ese aparato. Si la lista no aparece, toca Restaurar lista abajo en Inicio.'],
-[/sincron|correo|cuenta|contrase|clave|celular y pc|pc y celular/i,'Para sincronizar:\n1. Toca el icono 🔄 arriba.\n2. Crea tu cuenta con tu correo y una clave nueva solo para la app (no la de tu correo).\n3. Entra con el mismo correo y clave en celular, tablet y PC.\nNotas, resaltados, sermones, oración y miembros se unen. Los módulos quedan en cada aparato. Sin entrar, la app funciona igual pero no sincroniza.'],
-[/nota|resalt|color.*vers|subray/i,'Notas y resaltado:\nEn Biblia, Comentarios o Diccionario selecciona un texto (o clic derecho) y toca Nota o un color en la barrita. Queda guardado y, si entras con tu correo, se sincroniza.'],
-[/serm[oó]n|predic|negrita|letra|formato|word/i,'Sermones:\nEntra a Sermones → Edición. Selecciona el texto y usa la barra de formato: negrita, cursiva, subrayado, tamaño, color, resaltado y Título, como Word. Toca Guardar sermón y míralo en Presentación.'],
-[/descarg|apk|instalar|iphone|android/i,'Descargar la app:\nAbajo en Inicio toca Descargar APK (Android). En iPhone abre la página en Safari y agrégala a la pantalla de inicio. La app instalada se actualiza sola; no hay que reinstalar por cada cambio.'],
-[/biblia|versi[oó]n|leer|cap[ií]tulo/i,'Biblia:\nElige versión, libro y capítulo. Con Agregar versión cargas tu módulo MySword y con Mostrar Strong ves los números Strong. Arriba tienes Lectura, Plan 1 año, Concordancia y Estadísticas; desliza esa barra si no caben.'],
-[/himn|cantar/i,'Himnario:\nBusca por número o título y toca el himno para ver la letra. Puedes marcar favoritos.'],
-[/manual|nazareno/i,'Manual:\nBusca por palabra o número de párrafo y toca el resultado para leerlo. También puedes poner notas y resaltados.'],
-[/oraci|miembro|evangel|calendario|agenda|directorio/i,'En Oración, Miembros y Evangelización agregas y editas tus registros; con tu correo se sincronizan. Calendario muestra el del distrito y Agenda el directorio de ministros.'],
-[/hola|buenas|gracias/i,'¡Hola! Pregúntame cómo usar la app: módulos, sincronizar, notas, sermones o descargar la app.']
-];
-function add(txt,who){var box=document.getElementById('helpMsgs');var d=document.createElement('div');d.className='help-msg '+who;d.textContent=txt;box.appendChild(d);box.scrollTop=box.scrollHeight}
-window.helpToggle=function(open){var p=document.getElementById('helpPanel');var show=open===undefined?!p.classList.contains('open'):open;p.classList.toggle('open',show);if(show&&!document.getElementById('helpMsgs').children.length)add('Hola, soy tu Secretario Virtual. Pregúntame cómo usar la app.','bot');if(show)setTimeout(function(){document.getElementById('helpInput').focus()},50)};
-window.helpAsk=function(q){helpToggle(true);add(q,'me');var a='Eso no lo tengo en mi ayuda todavía. Prueba preguntar por módulos, sincronizar, notas, sermón o descargar la app.';for(var i=0;i<ANSWERS.length;i++)if(ANSWERS[i][0].test(q)){a=ANSWERS[i][1];break}setTimeout(function(){add(a,'bot')},200)};
-window.helpSend=function(e){e.preventDefault();var inp=document.getElementById('helpInput');var q=inp.value.trim();if(!q)return false;inp.value='';helpAsk(q);return false};
+'use strict';
+var actions=[],lastResultsEl=null,calPromise=null;
+function $(id){return document.getElementById(id)}
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
+function plain(s){var d=document.createElement('div');d.innerHTML=String(s||'');return (d.textContent||'').replace(/\s+/g,' ').trim()}
+function ls(key,def){try{var v=localStorage.getItem(key);return v?JSON.parse(v):def}catch(e){return def}}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function scrollChat(){var box=$('helpMsgs');if(box)box.scrollTop=box.scrollHeight}
+function addMsg(text,who,results){
+  var box=$('helpMsgs');if(!box)return null;
+  var d=document.createElement('div');d.className='help-msg '+(who||'bot');
+  var p=document.createElement('div');p.className='help-text';p.textContent=text;d.appendChild(p);
+  if(results&&results.length){
+    var list=document.createElement('div');list.className='help-results';
+    results.forEach(function(r){
+      var card=document.createElement('div');card.className='help-result';
+      var h=document.createElement('b');h.textContent=r.title||'';card.appendChild(h);
+      if(r.body){var b=document.createElement('p');b.textContent=r.body;card.appendChild(b)}
+      if(r.href){var a=document.createElement('a');a.className='help-action';a.href=r.href;a.textContent=r.action||'Abrir';if(r.href.indexOf('http')===0){a.target='_blank';a.rel='noopener'}card.appendChild(a)}
+      else if(r.fn){var btn=document.createElement('button');btn.type='button';btn.className='help-action';btn.textContent=r.action||'Ir →';btn.onclick=function(){navigate(r.fn)};card.appendChild(btn)}
+      list.appendChild(card);
+    });
+    d.appendChild(list);lastResultsEl=d;
+  }
+  box.appendChild(d);scrollChat();return d;
+}
+function navigate(fn){
+  helpToggle(false);
+  var ret=$('helpReturn');if(ret)ret.classList.add('show');
+  setTimeout(function(){try{fn()}catch(e){}},60);
+}
+window.helpReturn=function(){
+  var ret=$('helpReturn');if(ret)ret.classList.remove('show');
+  helpToggle(true);
+  setTimeout(function(){if(lastResultsEl)lastResultsEl.scrollIntoView({block:'start'});else scrollChat()},80);
+};
+window.helpToggle=function(open){
+  var p=$('helpPanel');if(!p)return;
+  var show=open===undefined?!p.classList.contains('open'):!!open;
+  p.classList.toggle('open',show);
+  document.body.classList.toggle('help-open',show);
+  if(show){
+    var ret=$('helpReturn');if(ret)ret.classList.remove('show');
+    if(!$('helpMsgs').children.length){
+      addMsg('Hola, soy Asistente Ministerial. Puedo buscar en la Biblia, el Manual, el directorio, el calendario y el himnario; también tus sermones, notas, oración y miembros guardados en esta app.','bot');
+    }
+    setTimeout(function(){var i=$('helpInput');if(i)i.focus()},80);
+  }
+};
+window.helpSend=function(e){
+  e.preventDefault();var inp=$('helpInput'),q=inp.value.trim();if(!q)return false;
+  inp.value='';helpAsk(q);return false;
+};
+window.helpAsk=function(q){
+  helpToggle(true);addMsg(q,'me');
+  var busy=addMsg('Buscando…','bot');
+  answer(q).then(function(r){
+    if(busy)busy.remove();
+    if(typeof r==='string')addMsg(r,'bot');
+    else addMsg(r.text||'', 'bot', r.results||[]);
+  }).catch(function(){
+    if(busy)busy.remove();
+    addMsg('No pude completar esa búsqueda. Revisa tu conexión e inténtalo otra vez.','bot');
+  });
+};
+function clean(q){
+  return String(q||'').trim().replace(/[¿?¡!]+/g,' ').replace(/\s+/g,' ')
+    .replace(/^(por favor\s+)?(dime|muestrame|muéstrame|busca|buscar|encuentra|quiero saber|quisiera saber)\s+/i,'').trim();
+}
+function stripLead(q,patterns){
+  var out=clean(q);
+  patterns.forEach(function(re){out=out.replace(re,'').trim()});
+  return out.replace(/^[:,-]\s*/,'').trim();
+}
+var STOP={de:1,la:1,el:1,los:1,las:1,un:1,una:1,unos:1,unas:1,que:1,en:1,y:1,o:1,a:1,al:1,del:1,por:1,para:1,con:1,sin:1,su:1,sus:1,es:1,se:1,lo:1,le:1,me:1,te:1,mi:1,tu:1};
+function toks(s,keepStop){
+  return norm(s).replace(/[^a-z0-9ñ ]/g,' ').split(/\s+/).filter(function(w){return w.length>1&&(keepStop||!STOP[w])});
+}
+function scoreText(text,query){
+  var nt=norm(text),nq=norm(query),score=0;
+  if(nq&&nt.indexOf(nq)>=0)score+=100;
+  toks(query).forEach(function(w){if(nt.indexOf(w)>=0)score+=10});
+  return score;
+}
+function fmtDate(d){
+  try{return d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){return d.toDateString()}
+}
+function fmtTime(d){
+  try{return d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})}catch(e){return ''}
+}
+function goSection(id){return function(){if(typeof go==='function')go(id)}}
+
+/* ---------- Biblia ---------- */
+function bibleVersionName(){try{return verObj().name}catch(e){return 'la versión elegida'}}
+function bibleNote(){return 'Búsqueda según la Biblia que tienes configurada: '+bibleVersionName()+'.'}
+function bibleResult(ref,text,p){
+  return {title:ref,body:String(text||'').trim(),action:'Leer en contexto →',fn:function(){
+    go('biblia');if(typeof bibliaTab==='function')bibliaTab('busqueda');loadChapter(p.book,p.chap,p.verse||0);
+  }};
+}
+function findCitation(q){
+  var nq=' '+norm(q)+' ',best=null;
+  if(typeof BOOKS==='undefined')return null;
+  BOOKS.forEach(function(b){
+    var name=norm(b.name),idx=nq.indexOf(' '+name+' ');
+    if(idx<0)return;
+    var rest=nq.slice(idx+name.length+1);
+    var m=rest.match(/^\s*(\d{1,3})(?:\s*[:.]\s*(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?)?/);
+    if(!m)return;
+    var chap=Math.min(Math.max(1,+m[1]),b.chapters);
+    if(!best||name.length>best.nameLen)best={book:b.bookid,bookName:b.name,chap:chap,verse:m[2]?+m[2]:0,end:m[3]?+m[3]:0,nameLen:name.length};
+  });
+  return best;
+}
+function bibleCitation(c){
+  return getChapter(c.book,c.chap).then(function(d){
+    var verses=d.verses||[],sel;
+    if(c.verse){
+      var end=c.end&&c.end>c.verse?c.end:c.verse;
+      sel=verses.filter(function(v){return v.verse>=c.verse&&v.verse<=end});
+    }else sel=verses.slice(0,3);
+    if(!sel.length)throw new Error('sin versículo');
+    var ref=c.bookName+' '+c.chap+(c.verse?':'+c.verse+(c.end&&c.end>c.verse?'–'+c.end:''):'');
+    var text=sel.map(function(v){return (c.verse&&sel.length===1?'':v.verse+' ')+v.text}).join(' ');
+    return {text:ref+'\n'+bibleNote(),results:[bibleResult(ref,text,{book:c.book,chap:c.chap,verse:c.verse||1})]};
+  });
+}
+function bibleSearchOnce(query){
+  if(typeof isLocalVer==='function'&&isLocalVer(curVer)){
+    return bibLocalSearch(curVer,query).then(function(d){return (d&&d.verses)||[]});
+  }
+  return apiGet('/bibles/'+curVer+'/search?query='+encodeURIComponent(query)+'&limit=20')
+    .then(function(d){return (d&&d.verses)||[]});
+}
+function bibleCandidates(phrase){
+  var words=phrase.split(/\s+/).filter(Boolean),out=[],seen={};
+  function push(s){s=s.trim();if(s.split(/\s+/).length>=2&&!seen[norm(s)]){seen[norm(s)]=1;out.push(s)}}
+  push(phrase);
+  for(var i=1;i<words.length-2;i++)push(words.slice(i).join(' '));
+  for(var j=words.length-1;j>=3;j--)push(words.slice(0,j).join(' '));
+  push(toks(phrase).join(' '));
+  return out.slice(0,8);
+}
+function bibleWords(q){
+  var phrase=stripLead(q,[
+    /^donde dice( que)?\s+/i,/^dónde dice( que)?\s+/i,/^que dice( la biblia)?( de| sobre)?\s+/i,
+    /^busca(r)?( en la biblia)?\s+/i,/^pasaje( biblico| bíblico)?( que dice)?\s+/i,
+    /^versiculo( que dice)?\s+/i,/^texto biblico( que dice)?\s+/i,/^en la biblia\s+/i
+  ]).replace(/^["“]|["”]$/g,'');
+  var cands=bibleCandidates(phrase),found=[],seen={};
+  function next(i){
+    if(found.length>=8||i>=cands.length)return Promise.resolve(found);
+    return bibleSearchOnce(cands[i]).then(function(vs){
+      vs.forEach(function(v){
+        var ref=v.reference||'';if(!ref||seen[ref])return;seen[ref]=1;
+        found.push({ref:ref,text:(v.text||'').trim(),score:scoreText(v.text||'',phrase)});
+      });
+      return next(i+1);
+    }).catch(function(){return next(i+1)});
+  }
+  return next(0).then(function(list){
+    list.sort(function(a,b){return b.score-a.score});
+    list=list.slice(0,8);
+    if(!list.length){
+      return {text:'No encontré «'+phrase+'» en '+bibleVersionName()+'. Prueba con menos palabras o revisa si la versión elegida es la que quieres usar.',results:[
+        {title:'Abrir la Biblia',body:'Ahí puedes cambiar la versión configurada.',action:'Ir a Biblia →',fn:goSection('biblia')}
+      ]};
+    }
+    return {text:(list.length===1?'Encontré este pasaje:':'Encontré estos pasajes:')+'\n'+bibleNote(),
+      results:list.map(function(v){
+        var p=parseRef(v.ref)||{book:43,chap:3,verse:16};
+        return bibleResult(v.ref,v.text,p);
+      })};
+  });
+}
+
+/* ---------- Manual ---------- */
+function manualBlocks(){
+  var out=[];
+  if(typeof MANUAL_DATA==='undefined')return out;
+  MANUAL_DATA.parts.forEach(function(part){
+    var ctx=part.title;
+    part.blocks.forEach(function(b,i){
+      if(b[0]==='h'||b[0]==='s')ctx=b[2];
+      out.push({part:part,idx:i,type:b[0],pid:b[1],text:b[2],ctx:ctx,
+        anch:b[1]?'mp-'+b[1]:'mh-'+part.id+'-'+i});
+    });
+  });
+  return out;
+}
+function manualOpen(r){
+  return function(){
+    go('manual');
+    setTimeout(function(){
+      if(r.pid&&typeof manJumpPara==='function')manJumpPara(String(r.pid));
+      else if(typeof manJumpAnchor==='function')manJumpAnchor(r.anch);
+    },80);
+  };
+}
+function manualResult(r,body){
+  return {title:(r.pid?'¶ '+r.pid+' · ':'')+r.ctx,body:body||r.text,action:'Leer en el Manual →',fn:manualOpen(r)};
+}
+function manualArticles(){
+  var blocks=manualBlocks(),start=-1,end=blocks.length;
+  blocks.forEach(function(r,i){if(start<0&&norm(r.text)==='articulos de fe')start=i});
+  if(start<0)return 'No encontré los Artículos de Fe en el Manual de la app.';
+  for(var i=start+1;i<blocks.length;i++){
+    if(blocks[i].pid==='17'){end=i-1;break}
+  }
+  var cards=[],cur=null;
+  blocks.slice(start+1,end).forEach(function(r){
+    if(r.type==='s'){cur={title:r.text,body:'',pid:r.pid,anch:r.anch,ctx:r.text};cards.push(cur)}
+    else if(cur&&r.type!=='r'){cur.body+=(cur.body?' ':'')+r.text;if(!cur.pid&&r.pid){cur.pid=r.pid;cur.anch=r.anch}}
+  });
+  return {text:'Los 16 Artículos de Fe del Manual:',results:cards.map(function(c){
+    return {title:c.title,body:c.body,action:'Leer en el Manual →',fn:manualOpen(c)};
+  })};
+}
+function manualParagraph(pid){
+  var blocks=manualBlocks(),idx=-1;
+  blocks.forEach(function(r,i){if(idx<0&&String(r.pid)===String(pid))idx=i});
+  if(idx<0)return 'No encontré el párrafo '+pid+' en el Manual de la app.';
+  var first=blocks[idx],parts=[first.text];
+  for(var i=idx+1;i<blocks.length&&parts.length<14;i++){
+    var r=blocks[i];
+    if(r.type==='h'||r.type==='s')break;
+    if(r.pid&&String(r.pid).indexOf(String(pid)+'.')!==0)break;
+    if(r.type!=='r')parts.push((r.pid?'¶ '+r.pid+' ':'')+r.text);
+  }
+  return {text:'Manual, párrafo '+pid+':',results:[manualResult(first,parts.join('\n\n'))]};
+}
+function manualSearch(q){
+  var phrase=stripLead(q,[
+    /^en el manual\s*[:,-]?\s*/i,/^manual\s*[:,-]?\s*/i,/^donde dice( en el manual)?( que)?\s+/i,
+    /^busca(r)?( en el manual)?\s+/i,/^dame\s+/i,/^que dice el manual( de| sobre)?\s+/i
+  ]);
+  var scored=manualBlocks().map(function(r){
+    var s=scoreText(r.text+' '+r.ctx+' '+r.part.title,phrase);
+    if(norm(r.ctx)===norm(phrase))s+=80;
+    return {r:r,score:s};
+  }).filter(function(x){return x.score>0}).sort(function(a,b){return b.score-a.score}).slice(0,8);
+  if(!scored.length)return 'No encontré «'+phrase+'» en el Manual. Prueba con otras palabras del tema.';
+  return {text:'Resultados en el Manual para «'+phrase+'»:',results:scored.map(function(x){
+    var r=x.r,n=norm(r.text),k=n.indexOf(norm(phrase));
+    var body=r.text;
+    if(k>=0&&body.length>420)body=(k>80?'…':'')+body.slice(Math.max(0,k-80),k+340)+'…';
+    else if(body.length>420)body=body.slice(0,420)+'…';
+    return manualResult(r,body);
+  })};
+}
+
+/* ---------- Directorio ---------- */
+function waitDirectory(){
+  return new Promise(function(resolve){
+    var tries=0;
+    (function check(){
+      if(typeof AG_DATA!=='undefined'&&AG_DATA&&AG_DATA.length)return resolve(AG_DATA);
+      if(tries===0&&typeof agLoad==='function'){try{agLoad()}catch(e){}}
+      if(++tries>40)return resolve([]);
+      setTimeout(check,200);
+    })();
+  });
+}
+function directorySearch(q){
+  var phrase=stripLead(q,[
+    /^telefono( de| del)?\s+/i,/^teléfono( de| del)?\s+/i,/^directorio( de ministros)?\s*[:,-]?\s*/i,
+    /^busca(r)?( en el directorio)?\s+/i,/^ministro\s+/i,/^pastor(a)?\s+/i,/^iglesia\s+/i
+  ]);
+  return waitDirectory().then(function(data){
+    if(!data.length)return {text:'No pude cargar el directorio en este momento. Revisa tu conexión.',results:[
+      {title:'Directorio de Ministros',body:'Ábrelo para reintentar la carga.',action:'Ir al directorio →',fn:goSection('agenda')}]};
+    var words=toks(phrase);
+    var list=data.map(function(p){
+      var hay=norm((p.pastor||'')+' '+(p.iglesia||'')+' '+(p.cat||''));
+      var ok=words.length&&words.every(function(w){return hay.indexOf(w)>=0});
+      return {p:p,score:ok?scoreText(hay,phrase):0};
+    }).filter(function(x){return x.score>0}).sort(function(a,b){return b.score-a.score}).slice(0,12);
+    if(!list.length)return 'No encontré «'+phrase+'» en el directorio de ministros.';
+    return {text:'Resultados del directorio:',results:list.map(function(x){
+      var p=x.p,tel=(typeof agTel10==='function')?agTel10(p.tel):String(p.tel||'').replace(/\D/g,'');
+      var telFmt=tel&&typeof agFmtTel==='function'?agFmtTel(tel):(p.tel||'Sin teléfono registrado');
+      return {title:p.pastor||'Sin nombre',
+        body:'Iglesia: '+(p.iglesia||'—')+'\nTeléfono: '+telFmt+(p.cat?'\n'+p.cat:''),
+        action:tel?'Llamar':'Ir al directorio →',
+        href:tel?'tel:+52'+tel:null,
+        fn:tel?null:function(){go('agenda');var i=$('agSearch');if(i){i.value=phrase;AG_Q=phrase;if(typeof agRender==='function')agRender()}}};
+    })};
+  });
+}
+
+/* ---------- Calendario ---------- */
+var MONTHS={enero:0,febrero:1,marzo:2,abril:3,mayo:4,junio:5,julio:6,agosto:7,septiembre:8,setiembre:8,octubre:9,noviembre:10,diciembre:11};
+function icsDate(v){
+  v=String(v||'').trim();
+  var m=v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/);
+  if(!m)return null;
+  if(m[7])return new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4]||0,+m[5]||0,+m[6]||0));
+  return new Date(+m[1],+m[2]-1,+m[3],+m[4]||0,+m[5]||0,+m[6]||0);
+}
+function parseIcs(text){
+  var lines=String(text||'').replace(/\r\n[ \t]/g,'').replace(/\n[ \t]/g,'').split(/\r?\n/);
+  var events=[],cur=null;
+  lines.forEach(function(line){
+    if(line==='BEGIN:VEVENT')cur={};
+    else if(line==='END:VEVENT'){if(cur&&cur.start)events.push(cur);cur=null}
+    else if(cur){
+      var i=line.indexOf(':');if(i<0)return;
+      var key=line.slice(0,i).split(';')[0],val=line.slice(i+1)
+        .replace(/\\n/g,'\n').replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\\\/g,'\\');
+      if(key==='DTSTART'){cur.start=icsDate(val);cur.allDay=/^\d{8}$/.test(val.trim())}
+      else if(key==='DTEND')cur.end=icsDate(val);
+      else if(key==='SUMMARY')cur.title=val;
+      else if(key==='LOCATION')cur.place=val;
+      else if(key==='DESCRIPTION')cur.desc=val;
+      else if(key==='RRULE')cur.rrule=val;
+      else if(key==='EXDATE'){(cur.ex=cur.ex||[]).push(val)}
+    }
+  });
+  return events;
+}
+function loadCalendar(){
+  if(calPromise)return calPromise;
+  var url='https://calendar.google.com/calendar/ical/idn.distrito.surfronterizo%40gmail.com/public/basic.ics';
+  calPromise=fetch(url).then(function(r){if(!r.ok)throw new Error('cal');return r.text()})
+    .then(parseIcs).catch(function(e){calPromise=null;throw e});
+  return calPromise;
+}
+function expandEvent(ev,from,to){
+  var out=[],dur=ev.end?ev.end-ev.start:3600000;
+  function add(start){
+    if(start>=from&&start<to)out.push({title:ev.title||'Actividad',place:ev.place||'',desc:ev.desc||'',start:new Date(start),end:new Date(start+dur),allDay:ev.allDay});
+  }
+  if(!ev.rrule){add(ev.start);return out}
+  var rule={};ev.rrule.split(';').forEach(function(p){var x=p.split('=');rule[x[0]]=x[1]});
+  var freq=rule.FREQ,interval=Math.max(1,+rule.INTERVAL||1),count=+rule.COUNT||0;
+  var until=rule.UNTIL?icsDate(rule.UNTIL):null;
+  var cur=new Date(ev.start),made=0,guard=0;
+  while(cur<to&&guard++<800){
+    if(until&&cur>until)break;
+    if(count&&made>=count)break;
+    add(cur);made++;
+    if(freq==='DAILY')cur.setDate(cur.getDate()+interval);
+    else if(freq==='WEEKLY')cur.setDate(cur.getDate()+7*interval);
+    else if(freq==='MONTHLY')cur.setMonth(cur.getMonth()+interval);
+    else if(freq==='YEARLY')cur.setFullYear(cur.getFullYear()+interval);
+    else break;
+  }
+  return out;
+}
+function calendarResults(events,text){
+  events.sort(function(a,b){return a.start-b.start});
+  if(!events.length)return {text:text+'\nNo hay actividades registradas en ese periodo.',results:[
+    {title:'Calendario del distrito',body:'Revísalo completo en la app.',action:'Abrir calendario →',fn:goSection('calendario')}]};
+  return {text:text,results:events.slice(0,20).map(function(ev){
+    return {title:ev.title,body:fmtDate(ev.start)+(ev.allDay?'':' · '+fmtTime(ev.start))+(ev.place?'\n'+ev.place:'')+(ev.desc?'\n'+ev.desc:''),
+      action:'Abrir calendario →',fn:goSection('calendario')};
+  })};
+}
+function calendarAnswer(q){
+  var n=norm(q),now=new Date(),from,to,label,wordQuery=null;
+  var exact=n.match(/(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+(\d{4}))?/);
+  var slash=n.match(/(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{2,4}))?/);
+  var monthName=null;
+  Object.keys(MONTHS).forEach(function(m){if(new RegExp('\\b'+m+'\\b').test(n))monthName=m});
+  if(/\bhoy\b/.test(n)){from=new Date(now.getFullYear(),now.getMonth(),now.getDate());to=new Date(from);to.setDate(to.getDate()+1);label='Actividades de hoy:'}
+  else if(/\bmanana\b/.test(n)){from=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);to=new Date(from);to.setDate(to.getDate()+1);label='Actividades de mañana:'}
+  else if(exact){
+    var y=exact[3]?+exact[3]:(MONTHS[exact[2]]<now.getMonth()?now.getFullYear()+1:now.getFullYear());
+    from=new Date(y,MONTHS[exact[2]],+exact[1]);to=new Date(from);to.setDate(to.getDate()+1);
+    label='Actividades del '+fmtDate(from)+':';
+  }else if(slash){
+    var yy=slash[3]?(+slash[3]<100?2000+ +slash[3]:+slash[3]):now.getFullYear();
+    from=new Date(yy,+slash[2]-1,+slash[1]);to=new Date(from);to.setDate(to.getDate()+1);
+    label='Actividades del '+fmtDate(from)+':';
+  }else if(monthName){
+    var ym=n.match(/\b(20\d{2})\b/);
+    var year=ym?+ym[1]:(MONTHS[monthName]<now.getMonth()?now.getFullYear()+1:now.getFullYear());
+    from=new Date(year,MONTHS[monthName],1);to=new Date(year,MONTHS[monthName]+1,1);
+    label='Actividades de '+monthName+' de '+year+':';
+  }else{
+    wordQuery=stripLead(q,[/^calendario\s*[:,-]?\s*/i,/^actividades?( de| del)?\s+/i,/^evento\s+/i,/^cuando es\s+/i,/^cuándo es\s+/i]);
+    from=new Date(now.getFullYear()-1,0,1);to=new Date(now.getFullYear()+3,0,1);
+    label='Actividades que coinciden con «'+wordQuery+'»:';
+  }
+  return loadCalendar().then(function(events){
+    var expanded=[];
+    events.forEach(function(ev){expanded=expanded.concat(expandEvent(ev,from,to))});
+    if(wordQuery&&toks(wordQuery).length){
+      var words=toks(wordQuery);
+      expanded=expanded.filter(function(ev){
+        var hay=norm(ev.title+' '+ev.place+' '+ev.desc);
+        return words.every(function(w){return hay.indexOf(w)>=0});
+      });
+      var future=expanded.filter(function(ev){return ev.start>=now});
+      if(future.length)expanded=future;
+    }
+    return calendarResults(expanded,label);
+  }).catch(function(){
+    return {text:'No pude leer las actividades del calendario en este momento, pero puedes verlas completas en la sección Calendario.',results:[
+      {title:'Calendario del distrito',body:label.replace(/:$/,''),action:'Abrir calendario →',fn:goSection('calendario')}]};
+  });
+}
+
+/* ---------- Himnos y datos personales ---------- */
+function hymnAnswer(q){
+  var n=norm(q),num=n.match(/\b(\d{1,3})\b/);
+  var phrase=stripLead(q,[/^himno\s+/i,/^canto\s+/i,/^busca(r)?( el)? himno\s+/i]);
+  var list=[];
+  if(num&&(+num[1]>=1&&+num[1]<=424)&&/himno|canto|numero/.test(n))list=[[+num[1],hymnTitle(+num[1])]];
+  else{
+    var words=toks(phrase);
+    list=HYMN_INDEX.map(function(h){
+      var hay=norm(h[1]);return {h:h,score:words.filter(function(w){return hay.indexOf(w)>=0}).length};
+    }).filter(function(x){return x.score>0}).sort(function(a,b){return b.score-a.score}).slice(0,10).map(function(x){return x.h});
+  }
+  if(!list.length)return 'No encontré ese himno. Prueba con el número o parte del título.';
+  return {text:'Himnos encontrados:',results:list.map(function(h){
+    return {title:'Himno '+h[0],body:h[1],action:'Abrir himno →',fn:function(){go('himnario');openHymn(h[0])}};
+  })};
+}
+function sermonAnswer(q){
+  var list=ls('pn_sermons',[]);if(!Array.isArray(list))list=[];
+  window.S_SERMONS=list;
+  if(!list.length)return 'Todavía no tienes sermones guardados en esta app.';
+  var sorted=list.slice().sort(function(a,b){
+    var ta=+a.updatedAt||parseInt(String(a.id||'').replace(/\D/g,''),10)||0;
+    var tb=+b.updatedAt||parseInt(String(b.id||'').replace(/\D/g,''),10)||0;
+    return tb-ta;
+  });
+  var n=norm(q),sel;
+  var numWords={uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10};
+  var m=n.match(/ultimos?\s+(\d+|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)/);
+  if(m)sel=sorted.slice(0,Math.min(20,+m[1]||numWords[m[1]]||5));
+  else if(/ultimo|reciente/.test(n))sel=sorted.slice(0,1);
+  else{
+    var phrase=stripLead(q,[/^serm[oó]n(es)?\s+/i,/^busca(r)?( mi)? serm[oó]n\s+/i,/^mu[eé]strame( mi)? serm[oó]n\s+/i]);
+    var words=toks(phrase);
+    sel=sorted.filter(function(s){
+      var hay=norm((s.title||'')+' '+(s.base||'')+' '+(s.folder||''));
+      return words.length&&words.every(function(w){return hay.indexOf(w)>=0});
+    }).slice(0,10);
+    if(!sel.length&&words.length)return 'No encontré un sermón con «'+phrase+'» en el título, la base o la carpeta.';
+    if(!sel.length)sel=sorted.slice(0,5);
+  }
+  return {text:sel.length===1?'Tu sermón:':'Tus sermones:',results:sel.map(function(s){
+    return {title:s.title||'Sin título',body:(s.base?'Base: '+s.base+'\n':'')+(s.folder?'Carpeta: '+s.folder:''),
+      action:'Abrir sermón →',fn:function(){go('sermones');if(typeof renderSermons==='function')renderSermons();presentSermon(s.id)}};
+  })};
+}
+function notesAnswer(q){
+  var list=ls('pn_bib_selnotes',[]);if(!Array.isArray(list))list=[];
+  window.BIB_SEL_NOTES=list;
+  if(!list.length)return 'Todavía no tienes notas guardadas en esta app.';
+  var phrase=stripLead(q,[/^notas?\s+(de|sobre)?\s*/i,/^busca(r)?( mi| mis)? notas?\s+/i,/^muestrame( mis)? notas?\s*/i]);
+  var cit=findCitation(q),words=toks(phrase),sel;
+  if(cit)sel=list.filter(function(x){return x.book===cit.book&&x.chap===cit.chap&&(!cit.verse||x.verse===cit.verse)});
+  else if(words.length)sel=list.filter(function(x){
+    var hay=norm((x.ref||'')+' '+(x.quote||'')+' '+(x.note||''));
+    return words.every(function(w){return hay.indexOf(w)>=0});
+  });
+  else sel=list.slice().sort(function(a,b){return (+b.updated||+b.created||0)-(+a.updated||+a.created||0)}).slice(0,10);
+  if(!sel.length)return 'No encontré notas con «'+phrase+'».';
+  return {text:'Tus notas:',results:sel.slice(0,12).map(function(x){
+    return {title:x.ref||'Nota',body:(x.quote?'“'+x.quote+'”\n':'')+(x.note||''),
+      action:'Ir al pasaje →',fn:function(){goToNote(x.id)}};
+  })};
+}
+function prayerAnswer(q){
+  var list=ls('pn_prayers',[]);if(!Array.isArray(list))list=[];
+  window.PRAYERS=list;
+  if(!list.length)return 'Todavía no tienes peticiones de oración guardadas en esta app.';
+  var phrase=stripLead(q,[/^oraci[oó]n\s+(por|de)?\s*/i,/^petici[oó]n(es)?\s+(por|de)?\s*/i,/^busca(r)?( en)? oraci[oó]n\s+/i]);
+  var words=toks(phrase),sel=words.length?list.filter(function(p){
+    var hay=norm(p.text||'');return words.every(function(w){return hay.indexOf(w)>=0});
+  }):list.slice(0,12);
+  if(!sel.length)return 'No encontré una petición de oración con «'+phrase+'».';
+  return {text:'Tus peticiones de oración:',results:sel.slice(0,12).map(function(p){
+    return {title:p.text||'Petición',body:(p.fecha?fmtFecha(p.fecha)+' · ':'')+(p.status==='contestada'?'Contestada':'En seguimiento'),
+      action:'Ir a Oración →',fn:function(){go('oracion');if(typeof renderPrayers==='function')renderPrayers()}};
+  })};
+}
+function membersAnswer(q){
+  var list=ls('pn_members',[]);if(!Array.isArray(list))list=[];
+  window.MEMBERS=list;
+  if(!list.length)return 'Todavía no tienes miembros guardados en esta app.';
+  var phrase=stripLead(q,[/^miembros?\s+/i,/^membres[ií]a\s+/i,/^busca(r)?( al| a la)? miembro\s+/i]);
+  var words=toks(phrase),sel=words.length?list.filter(function(m){
+    var hay=norm((m.n||'')+' '+(m.tel||'')+' '+(m.min||'')+' '+(m.dir||'')+' '+(m.email||''));
+    return words.every(function(w){return hay.indexOf(w)>=0});
+  }):list.slice(0,12);
+  if(!sel.length)return 'No encontré un miembro con «'+phrase+'».';
+  return {text:'Miembros encontrados:',results:sel.slice(0,12).map(function(m){
+    return {title:m.n||'Sin nombre',body:(m.tel?'Teléfono: '+m.tel+'\n':'')+(m.min?'Ministerio: '+m.min+'\n':'')+(typeof memGrupoLabel==='function'?memGrupoLabel(m.grupo):''),
+      action:'Ver miembro →',fn:function(){go('miembros');if(typeof renderMembers==='function')renderMembers('');openMember(m.id)}};
+  })};
+}
+function todayAnswer(kind){
+  if(kind==='lectura'){
+    var day=planTodayIndex(),chaps=PLAN_DAYS[day-1]||[];
+    return {text:'Lectura de hoy, día '+day+' de 365:',results:chaps.map(function(ch){
+      return {title:ch.label,body:'Plan de lectura en un año',action:'Leer →',fn:function(){go('biblia');bibliaTab('plan');goPlanChap(ch.book,ch.chap)}};
+    })};
+  }
+  var chip=$('votdRef'),ref=chip?(chip.dataset.ref||chip.textContent):'Juan 3:16';
+  var c=findCitation(ref);
+  if(!c)return ref;
+  return bibleCitation(c).then(function(r){r.text='Versículo de hoy: '+r.text;return r});
+}
+function helpAnswer(q){
+  var n=norm(q);
+  if(/modulo|mysword|strong|comentario|diccionario|rv1960|reina valera/.test(n))
+    return 'Para agregar módulos:\n1. Entra a Biblia, Comentarios o Diccionario.\n2. Toca Agregar versión, Agregar comentario o Agregar diccionario.\n3. Puedes elegir varios archivos .mybible a la vez; la app los reparte sola y cada uno conserva su nombre.\nQuedan guardados solo en ese aparato. Si la lista no aparece, toca Restaurar lista abajo en Inicio.';
+  if(/sincron|correo|cuenta|clave|contrasena/.test(n))
+    return 'Para sincronizar:\n1. Toca el icono 🔄 arriba.\n2. Crea tu cuenta con tu correo y una clave nueva solo para la app, no la contraseña de tu correo.\n3. Entra con el mismo correo y clave en celular, tablet y PC.\nNotas, resaltados, sermones, oración y miembros se unen; los módulos quedan en cada aparato. Sin entrar, la app funciona igual pero no sincroniza.';
+  if(/descarg|apk|instalar|iphone|android/.test(n))
+    return 'Abajo en Inicio toca Descargar APK para Android. En iPhone abre la página en Safari y agrégala a la pantalla de inicio. La app instalada carga la versión en vivo, así que no reinstalas por cada cambio.';
+  if(/nota|resalt/.test(n))
+    return 'En Biblia, Comentarios o Diccionario selecciona un texto, o haz clic derecho, y toca Nota o un color en la barrita. También puedes pedirme tus notas por pasaje o por palabras.';
+  if(/sermon|formato|negrita|color de letra|tamano de letra/.test(n))
+    return 'Entra a Sermones → Edición. Selecciona el texto y usa la barra de formato: negrita, cursiva, subrayado, tamaño, color, resaltado y Título, como Word. Toca Guardar sermón para sincronizarlo.';
+  return 'Puedo ayudarte con:\n• Biblia por palabras o por cita\n• Manual por palabras, párrafo o tema\n• Directorio de ministros\n• Calendario por actividad, fecha o mes\n• Himnos por número o título\n• Tus sermones, notas, oración y miembros\n• Versículo y lectura de hoy\n• Módulos, sincronización y cómo usar la app';
+}
+function answer(q){
+  var n=norm(q);
+  if(/como te llamas|tu nombre|quien eres/.test(n))
+    return Promise.resolve('Me llamo Asistente Ministerial.');
+  if(/quien te creo|quien te hizo|tu creador|creador/.test(n))
+    return Promise.resolve('Mi creador es Pbro. Marco A. Herrera Constantino.');
+  if(/^(hola|buenas|buenos dias|buenas tardes|buenas noches)\b/.test(n))
+    return Promise.resolve('Hola. Soy Asistente Ministerial. Pregúntame por un pasaje, el Manual, un teléfono, una actividad, un himno o tus datos guardados.');
+  if(/versiculo de hoy|versiculo del dia/.test(n))return todayAnswer('versiculo');
+  if(/lectura de hoy|que leo hoy|plan de hoy/.test(n))return Promise.resolve(todayAnswer('lectura'));
+  if(/como (agrego|uso|sincronizo|pongo|edito|descargo|instalo)|ayuda|que puedes hacer/.test(n))
+    return Promise.resolve(helpAnswer(q));
+  if(/articulos de fe/.test(n))return Promise.resolve(manualArticles());
+  var para=n.match(/(?:parrafo|¶)\s*(\d+(?:\.\d+)*)/);
+  if(para)return Promise.resolve(manualParagraph(para[1]));
+  if(/\bmanual\b|donde la ley lo permita/.test(n))return Promise.resolve(manualSearch(q));
+  if(/\bsermon(es)?\b|\bpredica(s)?\b/.test(n))return Promise.resolve(sermonAnswer(q));
+  if(/\bnotas?\b/.test(n))return Promise.resolve(notesAnswer(q));
+  if(/\boracion\b|\bpeticion(es)?\b/.test(n))return Promise.resolve(prayerAnswer(q));
+  if(/\bmiembros?\b|\bmembresia\b/.test(n))return Promise.resolve(membersAnswer(q));
+  var monthHit=Object.keys(MONTHS).some(function(m){return new RegExp('\\b'+m+'\\b').test(n)});
+  if(/calendario|actividad|actividades|evento|cuando es/.test(n)||(monthHit&&/que hay|actividades|calendario/.test(n))||/\b(hoy|manana)\b.*actividad/.test(n))
+    return calendarAnswer(q);
+  if(/\bhimno\b|\bcanto\b/.test(n))return Promise.resolve(hymnAnswer(q));
+  if(/telefono|directorio|ministro|pastor|pastora/.test(n))return directorySearch(q);
+  var cit=findCitation(q);
+  if(cit&&(cit.verse||/biblia|que dice|lee|leer|pasaje|versiculo/.test(n)||norm(q).split(/\s+/).length<=5))
+    return bibleCitation(cit);
+  if(/donde dice|que dice|biblia|pasaje|versiculo|texto biblico/.test(n))return bibleWords(q);
+  /* Sin una sección clara: busca en lo general y ofrece lo encontrado. */
+  return directorySearch(q).then(function(dir){
+    if(dir&&dir.results&&dir.results.length)return dir;
+    var man=manualSearch(q);
+    if(man&&man.results&&man.results.length)return man;
+    var hym=hymnAnswer(q);
+    if(hym&&hym.results&&hym.results.length)return hym;
+    return 'No supe en qué parte buscar «'+clean(q)+'». Prueba así:\n• «¿Dónde dice que de tal manera amó Dios al mundo?»\n• «¿Qué dice Juan 3:16?»\n• «Manual, párrafo 502»\n• «Actividades de enero»\n• «Teléfono de…»\n• «Muéstrame mi último sermón»';
+  });
+}
 })();
 </script>
 </body>
