@@ -624,6 +624,40 @@ body.biblia-mode #barTitle{display:none}
 #evangelizacion .evperson{align-items:flex-start}
 }
 @media(max-width:380px){#sermones .subtab,#oracion .subtab{font-size:12px;padding:10px 2px}}
+
+/* 3 cambios 2026-12-23: barra celular, editor sermón, asistente */
+.bibtopnav{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.bibtopnav::-webkit-scrollbar{display:none}
+.bibtopbtn{flex:0 0 auto!important;white-space:nowrap!important;padding:6px 10px!important;font-size:12.5px}
+.bibmorebtn{flex:0 0 34px!important;padding:4px 0!important}
+.appbar .title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:560px){.appbar .inner{gap:2px;padding:0 4px}.appbar .iconbtn{width:36px;min-width:36px}}
+.sermon-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;padding:8px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);position:sticky;top:calc(var(--barh,56px) + 4px);z-index:5}
+.sermon-toolbar button{min-width:38px;min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-weight:800;cursor:pointer;padding:6px 9px}
+.sermon-toolbar select,.sermon-toolbar input[type=color]{min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:4px}
+.sermon-toolbar input[type=color]{width:42px;padding:2px}
+.sermon-toolbar label{margin:0!important;font-size:11px!important}
+.sermon-editor{width:100%;min-height:110px;border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;font-size:16px;line-height:1.65;background:var(--bg);color:var(--ink);overflow-wrap:break-word}
+.sermon-editor:focus{outline:2px solid var(--teal);outline-offset:1px}
+.sermon-editor:empty:before{content:attr(data-placeholder);color:var(--mut)}
+#sDev{min-height:150px}
+#helpFab{position:fixed;right:14px;bottom:16px;z-index:60;width:54px;height:54px;border-radius:50%;border:2px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:0;overflow:hidden;cursor:pointer;background:#123}
+#helpFab img{width:100%;height:100%;object-fit:cover;display:block}
+#helpPanel{position:fixed;right:12px;bottom:80px;z-index:61;width:min(360px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 100px));display:none;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 44px rgba(0,0,0,.32);overflow:hidden}
+#helpPanel.open{display:flex}
+.help-head{display:flex;gap:10px;align-items:center;padding:12px 14px;background:#0f2040;color:#fff}
+.help-head img{width:42px;height:42px;border-radius:50%;object-fit:cover}
+.help-head b{display:block}.help-head span{font-size:12px;opacity:.85}
+.help-head button{margin-left:auto;background:transparent;border:0;color:#fff;font-size:22px;cursor:pointer}
+#helpMsgs{padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:14.5px;line-height:1.5}
+.help-msg{max-width:88%;padding:9px 12px;border-radius:16px;white-space:pre-wrap}
+.help-msg.bot{background:var(--bg);align-self:flex-start;border-bottom-left-radius:4px}
+.help-msg.me{background:var(--teal);color:#04201e;align-self:flex-end;border-bottom-right-radius:4px}
+.help-quick{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+.help-quick button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 10px;cursor:pointer;font-weight:700}
+.help-form{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
+.help-form input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)}
+.help-form button{border:0;border-radius:12px;padding:10px 14px;background:var(--teal);font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -931,9 +965,21 @@ body.biblia-mode #barTitle{display:none}
 </div>
 <label>Título</label><input id="sTitle" placeholder="Título del sermón">
 <label>Base bíblica</label><input id="sBase" placeholder="Ej. Juan 3:16">
-<label>Introducción</label><textarea id="sIntro"></textarea>
-<label>Desarrollo (puntos de argumento)</label><textarea id="sDev" style="min-height:130px"></textarea>
-<label>Conclusión</label><textarea id="sConcl"></textarea>
+<div class="sermon-toolbar" aria-label="Formato del sermón">
+<button type="button" title="Negrita" onmousedown="event.preventDefault()" onclick="sermonFmt('bold')"><b>B</b></button>
+<button type="button" title="Cursiva" onmousedown="event.preventDefault()" onclick="sermonFmt('italic')"><i>I</i></button>
+<button type="button" title="Subrayado" onmousedown="event.preventDefault()" onclick="sermonFmt('underline')"><u>U</u></button>
+<label>Tamaño <select id="sermonFontSize" onchange="sermonFontSize(this.value)"><option value="">Normal</option><option value="2">Pequeña</option><option value="3">Mediana</option><option value="4">Grande</option><option value="5">Muy grande</option><option value="6">Título grande</option></select></label>
+<label>Color <input type="color" id="sermonColor" value="#0a7c74" onchange="sermonColor(this.value)"></label>
+<label>Resaltar <input type="color" id="sermonHilite" value="#fff59d" onchange="sermonHilite(this.value)"></label>
+<button type="button" onmousedown="event.preventDefault()" onclick="sermonBlock('h3')">Título</button>
+<button type="button" onmousedown="event.preventDefault()" onclick="sermonBlock('p')">Normal</button>
+<button type="button" onmousedown="event.preventDefault()" onclick="sermonFmt('insertUnorderedList')">• Lista</button>
+<button type="button" onmousedown="event.preventDefault()" onclick="sermonFmt('removeFormat')">Quitar formato</button>
+</div>
+<label>Introducción</label><div id="sIntro" class="sermon-editor" contenteditable="true" data-placeholder="Escribe la introducción…"></div>
+<label>Desarrollo (puntos de argumento)</label><div id="sDev" class="sermon-editor" contenteditable="true" data-placeholder="Escribe el desarrollo…"></div>
+<label>Conclusión</label><div id="sConcl" class="sermon-editor" contenteditable="true" data-placeholder="Escribe la conclusión…"></div>
 <div class="row" style="margin-top:14px"><button class="btn teal" onclick="saveSermon()">💾 Guardar sermón</button><button class="btn ghost" onclick="newSermon()">+ Nuevo sermón</button></div>
 <p class="mut" id="sermonMsg" style="margin-top:8px"></p>
 </div>
@@ -1176,13 +1222,42 @@ function curFolder(){
   if(folderMode==='libro'){var b=updDetected();return b?b.name:''}
   return document.getElementById('sTopic').value||'';
 }
+
+var sermonRange=null,sermonActive=null;
+function sermonSaveRange(){var sel=window.getSelection();if(sel&&sel.rangeCount){var r=sel.getRangeAt(0);var n=r.commonAncestorContainer;var el=n.nodeType===1?n:n.parentElement;var ed=el&&el.closest?el.closest('.sermon-editor'):null;if(ed){sermonRange=r.cloneRange();sermonActive=ed}}}
+document.addEventListener('selectionchange',sermonSaveRange);
+function sermonRestore(){var ed=sermonActive||document.getElementById('sDev');if(ed)ed.focus();if(sermonRange){var sel=window.getSelection();sel.removeAllRanges();sel.addRange(sermonRange)}}
+function sermonFmt(cmd){sermonRestore();document.execCommand(cmd,false,null);sermonSaveRange()}
+function sermonBlock(tag){sermonRestore();document.execCommand('formatBlock',false,tag);sermonSaveRange()}
+function sermonFontSize(v){if(!v)return;sermonRestore();document.execCommand('fontSize',false,v);sermonSaveRange()}
+function sermonColor(v){sermonRestore();document.execCommand('foreColor',false,v);sermonSaveRange()}
+function sermonHilite(v){sermonRestore();if(!document.execCommand('hiliteColor',false,v))document.execCommand('backColor',false,v);sermonSaveRange()}
+function sermonSanitize(html){
+ var tpl=document.createElement('template');tpl.innerHTML=String(html||'');
+ var ok={B:1,STRONG:1,I:1,EM:1,U:1,BR:1,P:1,DIV:1,H2:1,H3:1,SPAN:1,FONT:1,UL:1,OL:1,LI:1};
+ (function walk(node){Array.prototype.slice.call(node.childNodes).forEach(function(ch){
+   if(ch.nodeType===1){
+     if(!ok[ch.tagName]){var t=document.createTextNode(ch.textContent);node.replaceChild(t,ch);return}
+     Array.prototype.slice.call(ch.attributes).forEach(function(a){
+       var n=a.name.toLowerCase();
+       if(n==='style'){var keep=[];a.value.split(';').forEach(function(d){var kv=d.split(':');if(kv.length>1&&/^(color|background|background-color|font-size|font-weight|font-style|text-decoration)$/.test(kv[0].trim().toLowerCase())&&!/url|expression|javascript/i.test(d))keep.push(d.trim())});if(keep.length)ch.setAttribute('style',keep.join(';'));else ch.removeAttribute('style')}
+       else if(ch.tagName==='FONT'&&(n==='color'||n==='size')){}
+       else ch.removeAttribute(a.name);
+     });
+     walk(ch);
+   }})})(tpl.content);
+ return tpl.innerHTML;
+}
+function sermonGet(id){var el=document.getElementById(id);if(!el)return '';if(el.tagName==='TEXTAREA')return el.value;var h=sermonSanitize(el.innerHTML).trim();if(h==='<br>')return '';return h}
+function sermonSet(id,val){var el=document.getElementById(id);if(!el)return;val=val||'';if(el.tagName==='TEXTAREA'){el.value=val;return}if(/<[a-z][\s\S]*>/i.test(val))el.innerHTML=sermonSanitize(val);else el.innerHTML=esc(val).replace(/\n/g,'<br>')}
+function sermonPlain(v){var d=document.createElement('div');d.innerHTML=String(v||'');return d.textContent||''}
 function saveSermon(){
   var title=document.getElementById('sTitle').value.trim();
   if(!title){sermonMsg('Escribe primero el título del sermón.');return}
   var folder=curFolder();
   if(folderMode==='libro'&&!folder){sermonMsg('No reconocí el libro de la base bíblica. Revísala (ej. Juan 3:16) o guarda por tema.');return}
   if(folderMode==='tema'&&!folder){sermonMsg('Elige un tema o agrega uno nuevo en «Editar lista de temas».');return}
-  var data={title:title,base:document.getElementById('sBase').value.trim(),intro:document.getElementById('sIntro').value,dev:document.getElementById('sDev').value,concl:document.getElementById('sConcl').value,mode:folderMode,folder:folder};
+  var data={title:title,base:document.getElementById('sBase').value.trim(),intro:sermonGet('sIntro'),dev:sermonGet('sDev'),concl:sermonGet('sConcl'),mode:folderMode,folder:folder};
   if(editingSermonId){
     for(var i=0;i<S_SERMONS.length;i++)if(S_SERMONS[i].id===editingSermonId){for(var k in data)S_SERMONS[i][k]=data[k]}
     sermonMsg('Sermón actualizado: «'+title+'» quedó guardado en '+folder+'.');
@@ -1195,7 +1270,7 @@ function saveSermon(){
 }
 function newSermon(){
   editingSermonId=null;
-  ['sTitle','sBase','sIntro','sDev','sConcl'].forEach(function(id){document.getElementById(id).value=''});
+  ['sTitle','sBase'].forEach(function(id){document.getElementById(id).value=''});['sIntro','sDev','sConcl'].forEach(function(id){sermonSet(id,'')});
   setFolderMode('libro'); sermonMsg('Sermón nuevo: escribe los datos y toca «Guardar sermón».');
 }
 function findSermon(id){for(var i=0;i<S_SERMONS.length;i++)if(S_SERMONS[i].id===id)return S_SERMONS[i];return null}
@@ -1204,9 +1279,9 @@ function editSermon(id){
   editingSermonId=id;
   document.getElementById('sTitle').value=x.title;
   document.getElementById('sBase').value=x.base;
-  document.getElementById('sIntro').value=x.intro||'';
-  document.getElementById('sDev').value=x.dev||'';
-  document.getElementById('sConcl').value=x.concl||'';
+  sermonSet('sIntro',x.intro||'');
+  sermonSet('sDev',x.dev||'');
+  sermonSet('sConcl',x.concl||'');
   if(x.mode==='tema'){fillTopics(x.folder);setFolderMode('tema');document.getElementById('sTopic').value=x.folder}
   else setFolderMode('libro');
   sermonTab('edicion'); sermonMsg('Editando «'+x.title+'»: cambia lo que necesites y toca «Guardar sermón».');
@@ -1243,8 +1318,9 @@ function linkifySermon(t){
   return e;
 }
 function presSection(name,txt){
-  if(!txt||!txt.trim())return '';
-  return '<h3 class="pressec">'+name+'</h3><p>'+linkifySermon(txt)+'</p>';
+  if(!txt||!sermonPlain(txt).trim())return '';
+  var body=/<[a-z][\s\S]*>/i.test(txt)?sermonSanitize(txt):linkifySermon(txt);
+  return '<h3 class="pressec">'+name+'</h3><div>'+body+'</div>';
 }
 function presentSermon(id){fillPresSel(id);sermonTab('presentacion')}
 function renderPresentation(){
@@ -3787,6 +3863,40 @@ document.addEventListener('DOMContentLoaded',function(){
   $('syncSalir').onclick=function(){push().then(function(){firebase.auth().signOut()})};
   $('syncAhora').onclick=function(){lastHash=''; pullMergePush()};
 });
+})();
+</script>
+
+<button id="helpFab" type="button" title="Ayuda: Secretario Virtual" aria-label="Abrir ayuda" onclick="helpToggle()"><img alt="Secretario Virtual" src="data:image/webp;base64,UklGRrQEAABXRUJQVlA4IKgEAADwFwCdASpgAGAAPpVCnUqlo6KhqPTaKLASiWcA1oyCOmFvE50/cUswmDgp2tOBGzDxWdx5xrsgfozaBFQlV8YJ0/f9OWIDcZhL+Sv1Ue1bqMCDAfcXR6bzIsvBbTNox3Pm+zwlMJkZimFT3wknBICuMr3wMBzT0nSmcmU9r8mNe7rtvCJmyo4w1uRHVJqRAS0bN+I7HFcaLJq/uoMmhbwJzOEb2zGGEtFdlBOq4vvzuI+B0bV40MXc/KnCUpuRcPel+t79LWzmgAD+/IaMSh9MudezSosCGMUentFG91F0Pu39uLTxEy/nioLsqUUoQ9EKZwfzjxbHpRvS6Qpo7MA7gO33NS2we3UiQ95uOk3PR5Hc3K941VVPpKMJOz3yMrlMtth7tfJLJ0PMZv7/gKYvPBN97SZRK2d+00p2yyaE7kziQMbkOx9m8YrS+EEJk0bxd1+oVh/kd2ul/PJclwuHv2ECH68miOQVEoRRTev7z8jKiF+ufqw1QWL9FdzO7rH7jgWqetHIOKr1ztnmcl+NywIQwWbX/n1fn95WPLZfjVJMA9wnJ2CP8j0z26qtSlyMrlHDH9RJcDqeM+hI+DoN2GIzJhpLfpIf1exM5lylj3yEqCcXybIHaObzF7MCueWlOL+DsPfXZn3l5GoWIEuRsCzYa1F9PSuHyh/YFuWBoEaD9p6NM92ULeXrhjQCKKvw0d/pCnqWtpLhToMnLWULbizBfdzzw4NTOefr/80+kfmPKhxRRx71i+SHzldUfOwQ89d/mG5fbppUjKisRqU5UwF6nVKGi0qyXL7gnpOizKMNU25qiviJZF8AFvOsLLMxFK6pvLUBIFLUFssXOLa0RoJcQZCJUM4BxPOKytQXJWaX26pklIQ2Zv04KyoiZr/W4fBMY7pN81i8qWGxCBX6xboGc2aQJ4luFQ7bYFd/z7PbYmINTTEoT915B1l6Ke5QAgVrt2FYkuI80t7XmTRVESXxG2y0kkpwCMa5z9kV84iV/F/eG1x9+Rd4kCxoac4jML+CBIB6tmn99R5u/ee8qnX7Dq2QO7cMbgfkZYXSmXD0YUs/poQkvd2uun9GR2qeER0ENI1uhQhXlDfxptNXJx0cBHPYw4j7KgTu7zPz9bJ1K8mdmp1jviyHwPG/hj1IsHvcOsDsYzfUhSKrpkKmG20KM4LkkX8lqOqr+85v3xpkPHsl4W5qjcVsplEinilI+p8XIpUEcyEIzvDGctehWE7UGuHde+ezK+O0TgR4upbDbLa2NlMKyo7hN30q3L8IxaGqxPYPnY5yuYgeyLfhX2Isvtlh5Uz2fv1Q5WpydDhXO+DbTo8DJkic896ccBKky8bylF8KlTHaKsK5SIB4IXchi7r6+FVV6DDGC5JF/fErt9pOb2DNvaieq+qYS7pRbzgNj88cfcn4VMK7PGUlCR9v9a/N22X89wrnoDVWtQLRdRHds8ARZsiPrcAzIAacVv9CLVPlVlSL1n3+tvkKum9Hc72SZCu4RN4yqAGx/CP2MPkXLudC7uEzyMDkllPlsFVj6QXUdjnLWseG99MyOxrrxMj+Jjuen3Gi/r08zHhZgHMAAAAA"></button>
+<div id="helpPanel" role="dialog" aria-label="Ayuda de la app">
+<div class="help-head"><img alt="" src="data:image/webp;base64,UklGRrQEAABXRUJQVlA4IKgEAADwFwCdASpgAGAAPpVCnUqlo6KhqPTaKLASiWcA1oyCOmFvE50/cUswmDgp2tOBGzDxWdx5xrsgfozaBFQlV8YJ0/f9OWIDcZhL+Sv1Ue1bqMCDAfcXR6bzIsvBbTNox3Pm+zwlMJkZimFT3wknBICuMr3wMBzT0nSmcmU9r8mNe7rtvCJmyo4w1uRHVJqRAS0bN+I7HFcaLJq/uoMmhbwJzOEb2zGGEtFdlBOq4vvzuI+B0bV40MXc/KnCUpuRcPel+t79LWzmgAD+/IaMSh9MudezSosCGMUentFG91F0Pu39uLTxEy/nioLsqUUoQ9EKZwfzjxbHpRvS6Qpo7MA7gO33NS2we3UiQ95uOk3PR5Hc3K941VVPpKMJOz3yMrlMtth7tfJLJ0PMZv7/gKYvPBN97SZRK2d+00p2yyaE7kziQMbkOx9m8YrS+EEJk0bxd1+oVh/kd2ul/PJclwuHv2ECH68miOQVEoRRTev7z8jKiF+ufqw1QWL9FdzO7rH7jgWqetHIOKr1ztnmcl+NywIQwWbX/n1fn95WPLZfjVJMA9wnJ2CP8j0z26qtSlyMrlHDH9RJcDqeM+hI+DoN2GIzJhpLfpIf1exM5lylj3yEqCcXybIHaObzF7MCueWlOL+DsPfXZn3l5GoWIEuRsCzYa1F9PSuHyh/YFuWBoEaD9p6NM92ULeXrhjQCKKvw0d/pCnqWtpLhToMnLWULbizBfdzzw4NTOefr/80+kfmPKhxRRx71i+SHzldUfOwQ89d/mG5fbppUjKisRqU5UwF6nVKGi0qyXL7gnpOizKMNU25qiviJZF8AFvOsLLMxFK6pvLUBIFLUFssXOLa0RoJcQZCJUM4BxPOKytQXJWaX26pklIQ2Zv04KyoiZr/W4fBMY7pN81i8qWGxCBX6xboGc2aQJ4luFQ7bYFd/z7PbYmINTTEoT915B1l6Ke5QAgVrt2FYkuI80t7XmTRVESXxG2y0kkpwCMa5z9kV84iV/F/eG1x9+Rd4kCxoac4jML+CBIB6tmn99R5u/ee8qnX7Dq2QO7cMbgfkZYXSmXD0YUs/poQkvd2uun9GR2qeER0ENI1uhQhXlDfxptNXJx0cBHPYw4j7KgTu7zPz9bJ1K8mdmp1jviyHwPG/hj1IsHvcOsDsYzfUhSKrpkKmG20KM4LkkX8lqOqr+85v3xpkPHsl4W5qjcVsplEinilI+p8XIpUEcyEIzvDGctehWE7UGuHde+ezK+O0TgR4upbDbLa2NlMKyo7hN30q3L8IxaGqxPYPnY5yuYgeyLfhX2Isvtlh5Uz2fv1Q5WpydDhXO+DbTo8DJkic896ccBKky8bylF8KlTHaKsK5SIB4IXchi7r6+FVV6DDGC5JF/fErt9pOb2DNvaieq+qYS7pRbzgNj88cfcn4VMK7PGUlCR9v9a/N22X89wrnoDVWtQLRdRHds8ARZsiPrcAzIAacVv9CLVPlVlSL1n3+tvkKum9Hc72SZCu4RN4yqAGx/CP2MPkXLudC7uEzyMDkllPlsFVj6QXUdjnLWseG99MyOxrrxMj+Jjuen3Gi/r08zHhZgHMAAAAA"><div><b>Secretario Virtual</b><span>Te ayudo a usar la app</span></div><button type="button" aria-label="Cerrar ayuda" onclick="helpToggle(false)">×</button></div>
+<div id="helpMsgs"></div>
+<div class="help-quick">
+<button type="button" onclick="helpAsk('¿Cómo agrego módulos?')">Módulos</button>
+<button type="button" onclick="helpAsk('¿Cómo sincronizo?')">Sincronizar</button>
+<button type="button" onclick="helpAsk('¿Cómo pongo notas?')">Notas</button>
+<button type="button" onclick="helpAsk('¿Cómo edito un sermón?')">Sermón</button>
+<button type="button" onclick="helpAsk('¿Cómo descargo la app?')">Descargar app</button>
+</div>
+<form class="help-form" onsubmit="return helpSend(event)"><input id="helpInput" placeholder="Pregúntame cómo usar la app…" autocomplete="off"><button type="submit">Enviar</button></form>
+</div>
+<script>
+(function(){
+var ANSWERS=[
+[/m[oó]dulo|mysword|rv1960|reina|comentario|diccionario|strong/i,'Para agregar módulos:\n1. Entra a Biblia, Comentarios o Diccionario.\n2. Toca Agregar versión, Agregar comentario o Agregar diccionario.\n3. Puedes elegir varios archivos .mybible a la vez; la app los reparte sola.\nQuedan guardados solo en ese aparato. Si la lista no aparece, toca Restaurar lista abajo en Inicio.'],
+[/sincron|correo|cuenta|contrase|clave|celular y pc|pc y celular/i,'Para sincronizar:\n1. Toca el icono 🔄 arriba.\n2. Crea tu cuenta con tu correo y una clave nueva solo para la app (no la de tu correo).\n3. Entra con el mismo correo y clave en celular, tablet y PC.\nNotas, resaltados, sermones, oración y miembros se unen. Los módulos quedan en cada aparato. Sin entrar, la app funciona igual pero no sincroniza.'],
+[/nota|resalt|color.*vers|subray/i,'Notas y resaltado:\nEn Biblia, Comentarios o Diccionario selecciona un texto (o clic derecho) y toca Nota o un color en la barrita. Queda guardado y, si entras con tu correo, se sincroniza.'],
+[/serm[oó]n|predic|negrita|letra|formato|word/i,'Sermones:\nEntra a Sermones → Edición. Selecciona el texto y usa la barra de formato: negrita, cursiva, subrayado, tamaño, color, resaltado y Título, como Word. Toca Guardar sermón y míralo en Presentación.'],
+[/descarg|apk|instalar|iphone|android/i,'Descargar la app:\nAbajo en Inicio toca Descargar APK (Android). En iPhone abre la página en Safari y agrégala a la pantalla de inicio. La app instalada se actualiza sola; no hay que reinstalar por cada cambio.'],
+[/biblia|versi[oó]n|leer|cap[ií]tulo/i,'Biblia:\nElige versión, libro y capítulo. Con Agregar versión cargas tu módulo MySword y con Mostrar Strong ves los números Strong. Arriba tienes Lectura, Plan 1 año, Concordancia y Estadísticas; desliza esa barra si no caben.'],
+[/himn|cantar/i,'Himnario:\nBusca por número o título y toca el himno para ver la letra. Puedes marcar favoritos.'],
+[/manual|nazareno/i,'Manual:\nBusca por palabra o número de párrafo y toca el resultado para leerlo. También puedes poner notas y resaltados.'],
+[/oraci|miembro|evangel|calendario|agenda|directorio/i,'En Oración, Miembros y Evangelización agregas y editas tus registros; con tu correo se sincronizan. Calendario muestra el del distrito y Agenda el directorio de ministros.'],
+[/hola|buenas|gracias/i,'¡Hola! Pregúntame cómo usar la app: módulos, sincronizar, notas, sermones o descargar la app.']
+];
+function add(txt,who){var box=document.getElementById('helpMsgs');var d=document.createElement('div');d.className='help-msg '+who;d.textContent=txt;box.appendChild(d);box.scrollTop=box.scrollHeight}
+window.helpToggle=function(open){var p=document.getElementById('helpPanel');var show=open===undefined?!p.classList.contains('open'):open;p.classList.toggle('open',show);if(show&&!document.getElementById('helpMsgs').children.length)add('Hola, soy tu Secretario Virtual. Pregúntame cómo usar la app.','bot');if(show)setTimeout(function(){document.getElementById('helpInput').focus()},50)};
+window.helpAsk=function(q){helpToggle(true);add(q,'me');var a='Eso no lo tengo en mi ayuda todavía. Prueba preguntar por módulos, sincronizar, notas, sermón o descargar la app.';for(var i=0;i<ANSWERS.length;i++)if(ANSWERS[i][0].test(q)){a=ANSWERS[i][1];break}setTimeout(function(){add(a,'bot')},200)};
+window.helpSend=function(e){e.preventDefault();var inp=document.getElementById('helpInput');var q=inp.value.trim();if(!q)return false;inp.value='';helpAsk(q);return false};
 })();
 </script>
 </body>
