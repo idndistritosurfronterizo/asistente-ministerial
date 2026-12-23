@@ -4016,10 +4016,21 @@ window.helpToggle=function(open){
 };
 window.helpSend=function(e){
   e.preventDefault();var inp=$('helpInput'),q=inp.value.trim();if(!q)return false;
-  inp.value='';helpAsk(q);return false;
+  /* Si el micrófono sigue abierto, el texto se queda en la barra: al
+     cerrarlo no se pierde ni se vuelve a buscar lo mismo. */
+  if(!(helpNative||helpListening))inp.value='';else inp.value=q;
+  helpAsk(q);return false;
 };
 
-var helpRec=null,helpListening=false,helpNative=false;
+var helpRec=null,helpListening=false,helpNative=false,helpVoiceText='',helpLastAsked='',helpLastAskedAt=0;
+function helpVoiceAsk(q){
+  q=String(q||'').trim();if(!q)return;
+  var inp=$('helpInput');if(inp)inp.value=q;
+  /* Si ya entró esa búsqueda (tocó Enviar con el micrófono abierto),
+     cerrar el micrófono conserva texto y resultados: no re-busca. */
+  if(q===helpLastAsked&&Date.now()-helpLastAskedAt<30000)return;
+  helpAsk(q);
+}
 function helpMicUI(on){
   helpListening=!!on;
   var b=$('helpMic');if(b){b.classList.toggle('escuchando',!!on);b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',on?'Detener búsqueda por voz':'Buscar por voz');b.title=on?'Escuchando… toca para detener':'Buscar por voz'}
@@ -4031,7 +4042,7 @@ window.helpVoice=function(){
      largas. Tocar el micrófono otra vez detiene y busca lo dictado. */
   if(helpNative&&window.Android&&Android.stopVoice){try{Android.stopVoice()}catch(e){helpNative=false;helpMicUI(false)}return}
   if(window.Android&&Android.startVoice){
-    helpNative=true;helpMicUI(true);
+    helpNative=true;helpVoiceText='';helpMicUI(true);
     try{Android.startVoice()}catch(e){helpNative=false;helpMicUI(false);addMsg('No pude iniciar la búsqueda por voz. Inténtalo otra vez o escribe tu búsqueda.','bot',null,true)}
     return;
   }
@@ -4045,7 +4056,7 @@ window.helpVoice=function(){
   try{rec=new Rec()}catch(e){
     addMsg('No pude iniciar la búsqueda por voz en este aparato. Puedes escribir tu búsqueda.','bot',null,true);return;
   }
-  helpRec=rec;
+  helpRec=rec;helpVoiceText='';
   rec.lang='es-MX';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
   var finalText='',sent=false;
   rec.onstart=function(){helpMicUI(true)};
@@ -4056,14 +4067,12 @@ window.helpVoice=function(){
       if(ev.results[i].isFinal)finalText+=t;else interim+=t;
     }
     var inp=$('helpInput'),shown=(finalText+interim).trim();
+    if(shown)helpVoiceText=shown;
     if(inp&&shown)inp.value=shown;
     if(finalText.trim()&&!sent){
       sent=true;
       var q=finalText.trim();
-      setTimeout(function(){
-        var i2=$('helpInput');if(i2&&i2.value.trim()===q)i2.value='';
-        helpAsk(q);
-      },350);
+      setTimeout(function(){helpVoiceAsk(q)},350);
     }
   };
   rec.onerror=function(ev){
@@ -4083,19 +4092,27 @@ window.helpVoice=function(){
 /* La app instalada manda aquí lo que va escuchando (parcial) y el texto
    final al detener con el micrófono o tras un silencio largo. */
 window.helpVoiceNativePartial=function(t){
+  if(t)helpVoiceText=String(t);
   var inp=$('helpInput');if(inp&&t)inp.value=t;
 };
 window.helpVoiceNativeFinal=function(t){
   helpNative=false;helpMicUI(false);
-  var q=String(t||'').trim(),inp=$('helpInput');
-  if(inp)inp.value=q;
-  if(q)setTimeout(function(){var i2=$('helpInput');if(i2&&i2.value.trim()===q)i2.value='';helpAsk(q)},350);
+  /* Al cerrar el micrófono se conserva lo dictado en la barra y los
+     resultados en pantalla; si el final viene vacío se usa lo parcial,
+     nunca se limpia ni se busca vacío. */
+  var inp=$('helpInput');
+  var q=String(t||'').trim()||String(helpVoiceText||'').trim()||(inp?inp.value.trim():'');
+  if(inp&&q)inp.value=q;
+  if(q)setTimeout(function(){helpVoiceAsk(q)},350);
 };
 window.helpVoiceNativeError=function(msg){
   helpNative=false;helpMicUI(false);
+  var q=String(helpVoiceText||'').trim();
+  if(q){var inp=$('helpInput');if(inp)inp.value=q;helpVoiceAsk(q);return}
   addMsg(msg||'No pude escuchar tu búsqueda. Inténtalo otra vez o escríbela.','bot',null,true);
 };
 window.helpAsk=function(q){
+  helpLastAsked=String(q||'').trim();helpLastAskedAt=Date.now();
   helpToggle(true);addMsg(q,'me',null,true);
   var busy=addMsg('Buscando…','bot');
   answer(q).then(function(r){
