@@ -1014,6 +1014,32 @@ body.biblia-mode #barTitle{display:none}
 <p class="mut" style="margin-top:12px"><b id="memCount"></b></p>
 <div id="memGroups"></div>
 </div></section>
+
+<!-- CUENTA: sincronización por correo (opcional) -->
+<section class="sec" id="cuenta">
+<div class="card">
+<h2>👤 Cuenta</h2>
+<p class="mut" id="syncEstado">Sin cuenta: la app funciona en este aparato, sin sincronizar.</p>
+<div id="syncForm">
+<label>Correo</label>
+<input type="email" id="syncEmail" autocomplete="email" placeholder="tucorreo@ejemplo.com">
+<label>Clave</label>
+<input type="password" id="syncPass" autocomplete="current-password" placeholder="Tu clave">
+<div class="row" style="margin-top:12px">
+<button class="btn" id="syncEntrar" type="button">Entrar</button>
+<button class="btn ghost" id="syncCrear" type="button">Crear cuenta</button>
+</div>
+</div>
+<div id="syncDentro" style="display:none">
+<p>Cuenta: <b id="syncQuien"></b></p>
+<div class="row">
+<button class="btn ghost" id="syncAhora" type="button">Sincronizar ahora</button>
+<button class="btn ghost" id="syncSalir" type="button">Salir</button>
+</div>
+</div>
+<p class="mut" style="font-size:12.5px;margin-top:10px">Con tu cuenta, tus notas, resaltados, sermones, oración y miembros se sincronizan entre celular, tablet y PC. Los módulos de Biblia, comentarios y diccionarios quedan en cada aparato.</p>
+</div>
+</section>
 </main>
 
 <div class="modal" id="modal"><div class="sheet"><h3 id="mRef"></h3><p id="mText" style="line-height:1.8;font-size:17px"></p><p class="mut" id="mVer"></p><button class="btn" onclick="closeModal()">Cerrar</button></div></div>
@@ -1041,7 +1067,7 @@ body.biblia-mode #barTitle{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 var REFKEYS=["Juan 3:16","Romanos 8:1","Romanos 5:8","Isaías 53:5","Efesios 2:8","Juan 1:12","Mateo 14:29"];
-var MODULES=[["inicio","🏠","Inicio","Portada y resumen del día"],["biblia","📖","Biblia","Versiones y avance diario"],["comentarios","💬","Comentarios","Módulos de comentario"],["diccionario","📕","Diccionario","Palabras y números Strong"],["himnario","🎵","Himnario","Gracia y Devoción"],["manual","📘","Manual IDN","Manual 2023 completo"],["sermones","✍️","Sermones","Personales, por libro o tema"],["agenda","👥","Directorio de Ministros","Presbíteros, licenciados y laicos"],["calendario","📅","Calendario","Actividades del distrito"],["biblioteca","📚","Biblioteca","BiblioNaz"],["oracion","🙏","Oración","Peticiones y seguimiento"],["evangelizacion","🌱","Evangelización","CRM: 10 etapas"],["miembros","⛪","Miembros","Base de datos de la iglesia"]];
+var MODULES=[["inicio","🏠","Inicio","Portada y resumen del día"],["biblia","📖","Biblia","Versiones y avance diario"],["comentarios","💬","Comentarios","Módulos de comentario"],["diccionario","📕","Diccionario","Palabras y números Strong"],["himnario","🎵","Himnario","Gracia y Devoción"],["manual","📘","Manual IDN","Manual 2023 completo"],["sermones","✍️","Sermones","Personales, por libro o tema"],["agenda","👥","Directorio de Ministros","Presbíteros, licenciados y laicos"],["calendario","📅","Calendario","Actividades del distrito"],["biblioteca","📚","Biblioteca","BiblioNaz"],["oracion","🙏","Oración","Peticiones y seguimiento"],["evangelizacion","🌱","Evangelización","CRM: 10 etapas"],["miembros","⛪","Miembros","Base de datos de la iglesia"],["cuenta","👤","Cuenta","Sincronizar con tu correo"]];
 var TITLES={}; MODULES.forEach(function(m){TITLES[m[0]]=m[2]});
 /* Rejilla de módulos en Inicio */
 var grid=document.getElementById('modGrid'); MODULES.slice(1).forEach(function(m){var b=document.createElement('button');b.className='modbtn';b.innerHTML='<span class="mi">'+m[1]+'</span><b>'+m[2]+'</b><span>'+m[3]+'</span>';b.onclick=function(){go(m[0])};grid.appendChild(b)});
@@ -3643,6 +3669,116 @@ function manGoToNote(id){
   },160);
 }
 manUpdNotesCount();
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* Sincronización por correo (opcional): sin cuenta, todo sigue local. */
+(function(){
+PN_FS_CONFIG = {
+  apiKey: "AIzaSyDefoT18tEWUZm5elMlS9XoS8KULEMQW9o",
+  authDomain: "videoconferencia-bf1a6.firebaseapp.com",
+  projectId: "videoconferencia-bf1a6",
+  storageBucket: "videoconferencia-bf1a6.firebasestorage.app",
+  messagingSenderId: "449587586923",
+  appId: "1:449587586923:web:e594c0bb281252b6084e2e",
+  measurementId: "G-E6L78BXYDS"
+}
+var SYNC_KEYS=['pn_aux_marks','pn_bib_fav_topics','pn_bib_favs','pn_bib_hls','pn_bib_selnotes','pn_ev','pn_hymn_favs','pn_hymn_font','pn_man_notes','pn_man_selnotes','pn_manual_font','pn_members','pn_notes','pn_plan_done','pn_plan_start','pn_prayers','pn_predicas','pn_read','pn_readlog','pn_sermon_topics','pn_sermons','pn_show_strong'];
+var user=null, db=null, applying=false, timer=null, lastHash='';
+function $(id){return document.getElementById(id)}
+function estado(t){var e=$('syncEstado'); if(e)e.textContent=t}
+function localData(){var d={}; SYNC_KEYS.forEach(function(k){var v=localStorage.getItem(k); if(v!==null)d[k]=v}); return d}
+function hash(d){return JSON.stringify(d)}
+function parse(v){try{return JSON.parse(v)}catch(e){return null}}
+/* Fusión prudente: nunca borra. Objetos se unen por clave, listas por id/contenido, texto local gana si difiere salvo vacío. */
+function mergeVal(a,b){
+  if(a===undefined||a===null||a==='')return b;
+  if(b===undefined||b===null||b==='')return a;
+  var pa=parse(a), pb=parse(b);
+  if(pa===null||pb===null||typeof pa!=='object'||typeof pb!=='object')return a;
+  var out;
+  if(Array.isArray(pa)&&Array.isArray(pb)){
+    out=pa.slice(); var seen={};
+    out.forEach(function(x){seen[(x&&x.id!==undefined)?'id:'+x.id:JSON.stringify(x)]=1});
+    pb.forEach(function(x){var k=(x&&x.id!==undefined)?'id:'+x.id:JSON.stringify(x); if(!seen[k]){out.push(x);seen[k]=1}});
+    return JSON.stringify(out);
+  }
+  if(!Array.isArray(pa)&&!Array.isArray(pb)){
+    out={}; Object.keys(pb).forEach(function(k){out[k]=pb[k]});
+    Object.keys(pa).forEach(function(k){ if(k in out){var mv=mergeVal(JSON.stringify(pa[k]),JSON.stringify(out[k])); var pv=parse(mv); out[k]=(pv===null&&typeof pa[k]==='object')?pa[k]:pv;} else out[k]=pa[k]; });
+    return JSON.stringify(out);
+  }
+  return a;
+}
+function mergeData(local,remote){
+  var out={}; var keys={};
+  Object.keys(remote||{}).forEach(function(k){keys[k]=1});
+  Object.keys(local||{}).forEach(function(k){keys[k]=1});
+  Object.keys(keys).forEach(function(k){ if(SYNC_KEYS.indexOf(k)>=0) out[k]=mergeVal(local[k],remote[k]); });
+  return out;
+}
+function applyData(d){
+  applying=true;
+  SYNC_KEYS.forEach(function(k){ if(d[k]!==undefined&&d[k]!==null) localStorage.setItem(k,d[k]); });
+  applying=false; lastHash=hash(localData());
+}
+function docRef(){return db.collection('asistente_usuarios').doc(user.uid)}
+function push(){
+  if(!user||!db)return Promise.resolve();
+  var d=localData(); if(hash(d)===lastHash)return Promise.resolve();
+  estado('Sincronizando…');
+  return docRef().set({datos:d,actualizado:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
+    .then(function(){lastHash=hash(d); estado('Sincronizado ✓ '+user.email)})
+    .catch(function(e){estado('No se pudo sincronizar: '+e.message)});
+}
+function pullMergePush(){
+  if(!user||!db)return;
+  estado('Sincronizando…');
+  docRef().get().then(function(snap){
+    var remote=(snap.exists&&snap.data().datos)||{};
+    var merged=mergeData(localData(),remote);
+    var changed=hash(merged)!==hash(localData());
+    applyData(merged);
+    return push().then(function(){
+      if(changed) estado('Sincronizado ✓ Se unieron tus datos. Cierra y abre la app para verlos en todas las secciones.');
+    });
+  }).catch(function(e){estado('No se pudo sincronizar: '+e.message)});
+}
+function schedule(){ if(!user||applying)return; clearTimeout(timer); timer=setTimeout(push,2500); }
+/* Detectar cambios locales sin tocar el resto de la app */
+var origSet=localStorage.setItem.bind(localStorage);
+localStorage.setItem=function(k,v){ origSet(k,v); if(SYNC_KEYS.indexOf(k)>=0) schedule(); };
+setInterval(function(){ if(user&&hash(localData())!==lastHash) schedule(); },15000);
+document.addEventListener('visibilitychange',function(){ if(document.hidden) push(); });
+function ui(){
+  var dentro=!!user;
+  if($('syncForm'))$('syncForm').style.display=dentro?'none':'block';
+  if($('syncDentro'))$('syncDentro').style.display=dentro?'block':'none';
+  if(dentro&&$('syncQuien'))$('syncQuien').textContent=user.email;
+  if(!dentro)estado('Sin cuenta: la app funciona en este aparato, sin sincronizar.');
+}
+function init(){
+  if(typeof firebase==='undefined'){estado('Sin conexión para la cuenta; la app sigue local.');return}
+  if(!firebase.apps.length)firebase.initializeApp(PN_FS_CONFIG);
+  db=firebase.firestore();
+  firebase.auth().onAuthStateChanged(function(u){ user=u; ui(); if(u)pullMergePush(); });
+}
+function creds(){return {email:($('syncEmail').value||'').trim(),pass:$('syncPass').value||''}}
+function err(e){
+  var m={'auth/invalid-email':'Correo no válido.','auth/user-not-found':'No existe esa cuenta; créala.','auth/wrong-password':'Clave incorrecta.','auth/invalid-credential':'Correo o clave incorrectos.','auth/email-already-in-use':'Ese correo ya tiene cuenta; entra.','auth/weak-password':'Clave muy corta: mínimo 6 caracteres.','auth/operation-not-allowed':'Falta habilitar correo/clave en Firebase.','auth/network-request-failed':'Sin conexión.'}[e.code]||e.message;
+  estado(m);
+}
+document.addEventListener('DOMContentLoaded',function(){
+  init(); ui();
+  $('syncEntrar').onclick=function(){var c=creds(); estado('Entrando…'); firebase.auth().signInWithEmailAndPassword(c.email,c.pass).catch(err)};
+  $('syncCrear').onclick=function(){var c=creds(); estado('Creando cuenta…'); firebase.auth().createUserWithEmailAndPassword(c.email,c.pass).catch(err)};
+  $('syncSalir').onclick=function(){push().then(function(){firebase.auth().signOut()})};
+  $('syncAhora').onclick=function(){lastHash=''; pullMergePush()};
+});
+})();
 </script>
 </body>
 </html>
