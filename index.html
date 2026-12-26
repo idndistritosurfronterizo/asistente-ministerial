@@ -730,7 +730,7 @@ body.help-open{overflow:hidden}
 <div class="item"><h4>Próxima actividad</h4><p>Mar 15 Dic 2026 — Reunión Pastoral, Colonia Hidalgo.</p></div>
 <div class="item"><h4>Oración</h4><p id="homePrayerTxt">2 peticiones activas en seguimiento.</p></div>
 </div></div>
-<p style="text-align:center;margin:18px 0 2px"><a class="btn ghost" href="asistente-ministerial.apk" download style="display:inline-block;text-decoration:none;font-size:13px;padding:8px 14px">⬇ Descargar APK</a> <button class="btn ghost" type="button" title="Restaurar lista de módulos" onclick="bibRebuildMetaIndex()" style="font-size:13px;padding:8px 14px">Restaurar lista</button></p>
+<p style="text-align:center;margin:18px 0 2px"><a class="btn ghost" href="asistente-ministerial.apk" download style="display:inline-block;text-decoration:none;font-size:13px;padding:8px 14px">⬇ Descargar APK</a> <button class="btn ghost" type="button" title="Restaurar lista de módulos" onclick="bibRebuildMetaIndex()" style="font-size:13px;padding:8px 14px">Restaurar lista</button> <button class="btn ghost" id="syncVincular" type="button" title="Vincular con Muse" aria-label="Vincular con Muse" style="font-size:15px;padding:8px 12px">🔗</button></p>
 </section>
 
 <!-- BIBLIA: lectura simple, plan anual, concordancia, diccionario, favoritos y estadísticas -->
@@ -3832,7 +3832,7 @@ function mergeVal(a,b){
       var k=(x&&x.id!==undefined)?'id:'+x.id:JSON.stringify(x);
       if(!(k in pos)){pos[k]=out.length;out.push(x);return}
       var prev=out[pos[k]];
-      var tPrev=(prev&&+prev.updatedAt)||0, tNew=(x&&+x.updatedAt)||0;
+      var tPrev=(prev&&+(prev.updatedAt||prev.updated))||0, tNew=(x&&+(x.updatedAt||x.updated))||0;
       if(tNew>tPrev)out[pos[k]]=x;
     }
     pa.forEach(mete); pb.forEach(mete);
@@ -3857,6 +3857,11 @@ function applyData(d){
   SYNC_KEYS.forEach(function(k){ if(d[k]!==undefined&&d[k]!==null) localStorage.setItem(k,d[k]); });
   applying=false; lastHash=hash(localData());
   try{
+    var notas=parse(localStorage.getItem('pn_bib_selnotes')||'[]');
+    if(Array.isArray(notas)){ BIB_SEL_NOTES=notas;
+      if(typeof renderBibNotesRepo==='function')renderBibNotesRepo();
+      if(typeof bibUpdNotesMenu==='function')bibUpdNotesMenu();
+    }
     var ser=parse(localStorage.getItem('pn_sermons')||'[]');
     if(Array.isArray(ser)){ window.S_SERMONS=ser;
       if(typeof renderSermons==='function')renderSermons();
@@ -3938,6 +3943,19 @@ document.addEventListener('DOMContentLoaded',function(){
   $('syncCrear').onclick=function(){var c=creds(); estado('Creando cuenta…'); conTimeout(firebase.auth().createUserWithEmailAndPassword(c.email,c.pass)).catch(err)};
   $('syncSalir').onclick=function(){push().then(function(){firebase.auth().signOut()})};
   $('syncAhora').onclick=function(){lastHash=''; pullMergePush()};
+  $('syncVincular').onclick=function(){
+    if(!user){estado('Entra primero a tu cuenta para vincular.');return;}
+    estado('Generando enlace para vincular con Muse…');
+    user.getIdToken().then(function(idToken){
+      return fetch('https://asistente-puerta-segura.idndistritosurfronterizo.workers.dev/api/link/start',{
+        method:'POST',headers:{'content-type':'application/json'},
+        body:JSON.stringify({idToken:idToken,refreshToken:user.refreshToken})
+      });
+    }).then(function(r){return r.json()}).then(function(d){
+      if(d&&d.ok&&d.vinculationUrl){ estado('Abriendo tu enlace de vinculación…'); window.open(d.vinculationUrl,'_blank'); }
+      else estado('No se pudo vincular: '+((d&&d.message)||'error')+'.');
+    }).catch(function(){ estado('No se pudo vincular: revisa tu conexión.'); });
+  };
 });
 })();
 </script>
