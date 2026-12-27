@@ -1344,9 +1344,28 @@ function linkifySermon(t){
   if(typeof linkifyBib==='function')return linkifyBib(e);
   return e;
 }
+/* Enlaza TODAS las citas bíblicas dentro del HTML del editor (Introducción,
+   Desarrollo y Conclusión), repetidas o varias por sección, conservando el
+   formato. Solo se tocan los nodos de texto: las etiquetas quedan intactas. */
+function linkifySermonHtml(html){
+  if(typeof linkifyBib!=='function')return html;
+  var tpl=document.createElement('template');tpl.innerHTML=html;
+  var nodes=[];
+  (function walk(node){Array.prototype.slice.call(node.childNodes).forEach(function(ch){
+    if(ch.nodeType===3){if(ch.nodeValue&&/\d+\s*:\s*\d+/.test(ch.nodeValue))nodes.push(ch)}
+    else if(ch.nodeType===1&&!(ch.classList&&(ch.classList.contains('bref')||ch.classList.contains('ref')))&&ch.tagName!=='A')walk(ch);
+  })})(tpl.content);
+  nodes.forEach(function(n){
+    var linked=linkifyBib(esc(n.nodeValue));
+    if(linked===esc(n.nodeValue))return;
+    var t2=document.createElement('template');t2.innerHTML=linked;
+    n.parentNode.replaceChild(t2.content,n);
+  });
+  return tpl.innerHTML;
+}
 function presSection(name,txt){
   if(!txt||!sermonPlain(txt).trim())return '';
-  var body=/<[a-z][\s\S]*>/i.test(txt)?sermonSanitize(txt):linkifySermon(txt);
+  var body=/<[a-z][\s\S]*>/i.test(txt)?linkifySermonHtml(sermonSanitize(txt)):linkifySermon(txt);
   return '<h3 class="pressec">'+name+'</h3><div>'+body+'</div>';
 }
 function presentSermon(id){fillPresSel(id);sermonTab('presentacion')}
