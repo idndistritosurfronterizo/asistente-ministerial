@@ -437,6 +437,10 @@ textarea{min-height:90px} label{font-size:13px;font-weight:700;display:block;mar
 @media(max-width:560px){.localformgrid{grid-template-columns:1fr}}
 .localacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .localacts .btn{min-height:40px;padding:8px 14px;font-size:13.5px}
+.localhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.localhead h2{margin:0}
+.addplus{flex:0 0 auto;width:48px;height:48px;border:0;border-radius:50%;background:var(--teal);color:#04201e;font-size:30px;font-weight:800;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.addplus:active{transform:scale(.96)}
 .srcbadge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#0a7c74;background:var(--teal2);border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:middle}
 .lockbox{text-align:center;padding:28px 18px}
 .lockbox h2{margin:0 0 14px}
@@ -1053,7 +1057,8 @@ body.help-open{overflow:hidden}
 <div class="card" id="agContent" style="display:none"><input id="agSearch" placeholder="Buscar por nombre o iglesia…" aria-label="Buscar en el Directorio de Ministros"><div id="agStatus" class="mut" style="margin-top:12px">Cargando directorio…</div><div class="agtabs" id="agTabs" style="display:none"><button type="button" class="agtab active" data-cat="Presbíteros">Presbíteros <span class="agn"></span></button><button type="button" class="agtab" data-cat="Ministros Licenciados">Ministros Licenciados <span class="agn"></span></button><button type="button" class="agtab" data-cat="Ministros Laicos">Ministros Laicos <span class="agn"></span></button></div><div class="list" id="agList" style="margin-top:12px"></div></div>
 </div>
 <div class="subpanel" id="dir-local">
-<div class="card"><h2>👥 Directorio local</h2>
+<div class="card"><div class="localhead"><h2>👥 Directorio local</h2><button class="addplus" id="dlAddBtn" type="button" aria-label="Agregar contacto" title="Agregar contacto" onclick="dlShowForm()">+</button></div>
+<div id="dlFormWrap" style="display:none">
 <label>Nombre</label><input id="dlNombre" autocomplete="name">
 <div class="localformgrid">
 <div><label>Cargo</label><input id="dlCargo"></div>
@@ -1061,7 +1066,8 @@ body.help-open{overflow:hidden}
 <div><label>Correo</label><input id="dlCorreo" type="email" autocomplete="email"></div>
 <div><label>Notas</label><input id="dlNotas"></div>
 </div>
-<div class="row" style="margin-top:14px"><button class="btn teal" id="dlSaveBtn" type="button" onclick="dlSave()">Agregar</button><button class="btn ghost" id="dlCancelBtn" type="button" style="display:none" onclick="dlCancel()">Cancelar</button></div>
+<div class="row" style="margin-top:14px"><button class="btn teal" id="dlSaveBtn" type="button" onclick="dlSave()">Agregar</button><button class="btn ghost" id="dlCancelBtn" type="button" onclick="dlCancel()">Cancelar</button></div>
+</div>
 <p class="mut" id="dlMsg" style="margin-top:8px"></p>
 </div>
 <div class="card"><input id="dlSearch" placeholder="Buscar por nombre o cargo…" aria-label="Buscar en el Directorio local"><div class="list" id="dlList" style="margin-top:12px"></div></div>
@@ -1076,7 +1082,8 @@ body.help-open{overflow:hidden}
 </div>
 <div class="subpanel active" id="cal-distrito"><div class="card calcard"><div class="calhead"><h2>📅 Calendario de distrito</h2><p class="mut" style="margin-top:4px">Distrito Sur Fronterizo · idn.distrito.surfronterizo@gmail.com</p></div><div class="subtabs caltabs" role="tablist" aria-label="Vista del calendario"><button class="subtab active" id="calTabMes" type="button" onclick="calView('MONTH')">Mes</button><button class="subtab" id="calTabAgenda" type="button" onclick="calView('AGENDA')">Agenda</button></div><div class="calwrap"><iframe id="calFrame" class="calframe" title="Calendario de Google del Distrito Sur Fronterizo" src="https://calendar.google.com/calendar/embed?src=idn.distrito.surfronterizo%40gmail.com&amp;ctz=America%2FMexico_City&amp;mode=MONTH" loading="lazy"></iframe></div></div></div>
 <div class="subpanel" id="cal-local">
-<div class="card"><h2>📅 Calendario local</h2>
+<div class="card"><div class="localhead"><h2>📅 Calendario local</h2><button class="addplus" id="clAddBtn" type="button" aria-label="Agregar actividad" title="Agregar actividad" onclick="clShowForm()">+</button></div>
+<div id="clFormWrap" style="display:none">
 <label>Actividad</label><input id="clActividad">
 <div class="localformgrid">
 <div><label>Fecha</label><input id="clFecha" type="date"></div>
@@ -1085,7 +1092,8 @@ body.help-open{overflow:hidden}
 <div><label>Hora de término</label><input id="clTermino" type="time"></div>
 </div>
 <label>Descripción</label><textarea id="clDescripcion" rows="3"></textarea>
-<div class="row" style="margin-top:14px"><button class="btn teal" id="clSaveBtn" type="button" onclick="clSave()">Agregar</button><button class="btn ghost" id="clCancelBtn" type="button" style="display:none" onclick="clCancel()">Cancelar</button></div>
+<div class="row" style="margin-top:14px"><button class="btn teal" id="clSaveBtn" type="button" onclick="clSave()">Agregar</button><button class="btn ghost" id="clCancelBtn" type="button" onclick="clCancel()">Cancelar</button></div>
+</div>
 <p class="mut" id="clMsg" style="margin-top:8px"></p>
 </div>
 <div class="card"><div class="list" id="clList"></div></div>
@@ -2636,15 +2644,17 @@ function pnReloadLocales(){
 window.pnReloadLocales=pnReloadLocales;
 /* Directorio local: alta, editar y baja */
 var dlEditingId=null;
+function dlShowForm(){var w=document.getElementById('dlFormWrap'),b=document.getElementById('dlAddBtn');if(w)w.style.display='';if(b)b.style.display='none';var f=document.getElementById('dlNombre');if(f)f.focus()}
+function dlHideForm(){var w=document.getElementById('dlFormWrap'),b=document.getElementById('dlAddBtn');if(w)w.style.display='none';if(b)b.style.display=''}
 function dlMsg(t){var e=document.getElementById('dlMsg');if(e)e.textContent=t||''}
 function dlFind(id){for(var i=0;i<DIR_LOCAL.length;i++)if(DIR_LOCAL[i].id===id)return DIR_LOCAL[i];return null}
 function dlClear(){
   ['dlNombre','dlCargo','dlTelefono','dlCorreo','dlNotas'].forEach(function(id){var e=document.getElementById(id);if(e)e.value=''});
   dlEditingId=null;
   var b=document.getElementById('dlSaveBtn');if(b)b.textContent='Agregar';
-  var c=document.getElementById('dlCancelBtn');if(c)c.style.display='none';
+  var c=document.getElementById('dlCancelBtn');if(c)c.style.display='';
 }
-function dlCancel(){dlClear();dlMsg('')}
+function dlCancel(){dlClear();dlHideForm();dlMsg('')}
 function dlSave(){
   var nombre=document.getElementById('dlNombre').value.trim();
   var cargo=document.getElementById('dlCargo').value.trim();
@@ -2663,7 +2673,7 @@ function dlSave(){
     dlMsg('Contacto agregado.');
   }
   lsSet('pn_directorio_local',DIR_LOCAL);
-  dlClear();dlRender();
+  dlClear();dlHideForm();dlRender();
 }
 function dlEdit(id){
   var r=dlFind(id);if(!r)return;
@@ -2675,7 +2685,9 @@ function dlEdit(id){
   document.getElementById('dlNotas').value=r.notas||'';
   document.getElementById('dlSaveBtn').textContent='Guardar cambios';
   document.getElementById('dlCancelBtn').style.display='';
+  dlShowForm();
   dlMsg('Editando contacto.');
+  var w=document.getElementById('dlFormWrap');if(w&&w.scrollIntoView)w.scrollIntoView({behavior:'smooth',block:'start'});
   document.getElementById('dlNombre').focus();
 }
 function dlDelete(id){
@@ -2683,7 +2695,7 @@ function dlDelete(id){
   if(!confirm('¿Dar de baja a «'+(r.nombre||'este contacto')+'» de tu Directorio local?'))return;
   r.deleted=true;r.updatedAt=Date.now();
   lsSet('pn_directorio_local',DIR_LOCAL);
-  if(dlEditingId===id)dlClear();
+  if(dlEditingId===id){dlClear();dlHideForm()}
   dlMsg('Contacto dado de baja.');dlRender();
 }
 function dlCard(r){
@@ -2710,15 +2722,17 @@ function dlRender(){
 }
 /* Calendario local: alta, editar y baja */
 var clEditingId=null;
+function clShowForm(){var w=document.getElementById('clFormWrap'),b=document.getElementById('clAddBtn');if(w)w.style.display='';if(b)b.style.display='none';var f=document.getElementById('clActividad');if(f)f.focus()}
+function clHideForm(){var w=document.getElementById('clFormWrap'),b=document.getElementById('clAddBtn');if(w)w.style.display='none';if(b)b.style.display=''}
 function clMsg(t){var e=document.getElementById('clMsg');if(e)e.textContent=t||''}
 function clFind(id){for(var i=0;i<CAL_LOCAL.length;i++)if(CAL_LOCAL[i].id===id)return CAL_LOCAL[i];return null}
 function clClear(){
   ['clActividad','clFecha','clInicio','clTermino','clLugar','clDescripcion'].forEach(function(id){var e=document.getElementById(id);if(e)e.value=''});
   clEditingId=null;
   var b=document.getElementById('clSaveBtn');if(b)b.textContent='Agregar';
-  var c=document.getElementById('clCancelBtn');if(c)c.style.display='none';
+  var c=document.getElementById('clCancelBtn');if(c)c.style.display='';
 }
-function clCancel(){clClear();clMsg('')}
+function clCancel(){clClear();clHideForm();clMsg('')}
 function clSave(){
   var actividad=document.getElementById('clActividad').value.trim();
   var fecha=document.getElementById('clFecha').value;
@@ -2739,7 +2753,7 @@ function clSave(){
     clMsg('Actividad agregada.');
   }
   lsSet('pn_calendario_local',CAL_LOCAL);
-  clClear();clRender();
+  clClear();clHideForm();clRender();
 }
 function clEdit(id){
   var r=clFind(id);if(!r)return;
@@ -2752,7 +2766,9 @@ function clEdit(id){
   document.getElementById('clDescripcion').value=r.descripcion||'';
   document.getElementById('clSaveBtn').textContent='Guardar cambios';
   document.getElementById('clCancelBtn').style.display='';
+  clShowForm();
   clMsg('Editando actividad.');
+  var w=document.getElementById('clFormWrap');if(w&&w.scrollIntoView)w.scrollIntoView({behavior:'smooth',block:'start'});
   document.getElementById('clActividad').focus();
 }
 function clDelete(id){
@@ -2760,7 +2776,7 @@ function clDelete(id){
   if(!confirm('¿Dar de baja la actividad «'+(r.actividad||'')+'» de tu Calendario local?'))return;
   r.deleted=true;r.updatedAt=Date.now();
   lsSet('pn_calendario_local',CAL_LOCAL);
-  if(clEditingId===id)clClear();
+  if(clEditingId===id){clClear();clHideForm()}
   clMsg('Actividad dada de baja.');clRender();
 }
 function clFechaFmt(fecha){
