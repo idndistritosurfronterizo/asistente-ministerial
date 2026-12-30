@@ -740,7 +740,7 @@ body.help-open{overflow:hidden}
 <div class="card" style="margin-top:14px"><h2>Todo en un vistazo</h2>
 <div class="list" style="margin-top:12px">
 <div class="item"><h4>Lectura bíblica</h4><p id="homeReadTxt">Cargando tu avance…</p></div>
-<div class="item"><h4>Próxima actividad</h4><p>Mar 15 Dic 2026 — Reunión Pastoral, Colonia Hidalgo.</p></div>
+<div class="item"><h4>Próxima actividad</h4><p id="homeNextTxt">Cargando próxima actividad…</p></div>
 <div class="item"><h4>Oración</h4><p id="homePrayerTxt">2 peticiones activas en seguimiento.</p></div>
 </div></div>
 <p style="text-align:center;margin:18px 0 2px"><a class="btn ghost" href="asistente-ministerial.apk" download style="display:inline-block;text-decoration:none;font-size:13px;padding:8px 14px">⬇ Descargar APK</a> <button class="btn ghost" type="button" title="Restaurar lista de módulos" onclick="bibRebuildMetaIndex()" style="font-size:13px;padding:8px 14px">Restaurar lista</button> <button class="btn ghost" id="syncVincular" type="button" title="Vincular con Muse" aria-label="Vincular con Muse" style="font-size:15px;padding:8px 12px">🔗</button></p>
@@ -4850,6 +4850,73 @@ function localCalendarEvents(from,to,wordQuery){
     var hay=norm(ev.title+' '+ev.place+' '+ev.desc);
     return words.every(function(w){return hay.indexOf(w)>=0});
   });
+}
+/* ---------- Próxima actividad en Inicio ----------
+   Antes era un texto fijo en el HTML («Mar 15 Dic 2026 — Reunión
+   Pastoral») que nunca se actualizaba. Ahora se calcula al abrir:
+   la actividad no terminada más cercana, de los 2 calendarios. */
+function homeNextEnd(ev){
+  var end=ev.end?new Date(ev.end):new Date(ev.start.getTime()+3600000);
+  if(ev.allDay){var minEnd=new Date(ev.start.getTime()+86400000);if(end<minEnd)end=minEnd}
+  return end;
+}
+function pickNextActivity(events,now){
+  now=now||new Date();
+  var cand=(events||[]).filter(function(ev){
+    return ev&&ev.start&&homeNextEnd(ev)>now;
+  });
+  cand.sort(function(a,b){
+    var ka=Math.max(a.start.getTime(),now.getTime()),kb=Math.max(b.start.getTime(),now.getTime());
+    if(ka!==kb)return ka-kb;
+    return a.start-b.start;
+  });
+  return cand.length?cand[0]:null;
+}
+function homeNextFmt(ev){
+  var dias=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  var meses=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  var d=ev.start;
+  var txt=dias[d.getDay()]+' '+d.getDate()+' '+meses[d.getMonth()]+' '+d.getFullYear();
+  if(!ev.allDay)txt+=' · '+fmtTime(d);
+  txt+=' — '+(ev.title||'Actividad');
+  if(ev.place)txt+=', '+ev.place;
+  txt+=' · '+(ev.source||'Distrito');
+  return txt;
+}
+function homeNextUpdate(){
+  var el=document.getElementById('homeNextTxt');
+  if(!el)return Promise.resolve(null);
+  var now=new Date();
+  var from=new Date(now.getTime()-370*86400000);
+  var to=new Date(now.getTime()+730*86400000);
+  var local=[];
+  try{local=localCalendarEvents(from,to,null)}catch(e){local=[]}
+  function render(events){
+    var next=pickNextActivity(events,now);
+    el.textContent=next?homeNextFmt(next):'Sin actividades próximas.';
+    return next;
+  }
+  return loadCalendar().then(function(evs){
+    var district=[];
+    evs.forEach(function(ev){district=district.concat(expandEvent(ev,from,to))});
+    return render(district.concat(local));
+  }).catch(function(){
+    /* Si falla el calendario de distrito, se usa el local. */
+    return render(local);
+  });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){homeNextUpdate()});
+else homeNextUpdate();
+/* Al alta/editar/baja local o al sincronizar, refrescar Inicio. */
+if(typeof pnReloadLocales==='function'&&!pnReloadLocales._homeNext){
+  var _pnReloadLocales=pnReloadLocales;
+  pnReloadLocales=function(){_pnReloadLocales();homeNextUpdate()};
+  pnReloadLocales._homeNext=true;window.pnReloadLocales=pnReloadLocales;
+}
+if(typeof clRender==='function'&&!clRender._homeNext){
+  var _clRender=clRender;
+  clRender=function(){_clRender();homeNextUpdate()};
+  clRender._homeNext=true;
 }
 function calendarAnswer(q){
   var n=norm(q),now=new Date(),from,to,label,wordQuery=null;
