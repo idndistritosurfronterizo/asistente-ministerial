@@ -441,6 +441,24 @@ textarea{min-height:90px} label{font-size:13px;font-weight:700;display:block;mar
 .localhead h2{margin:0}
 .addplus{flex:0 0 auto;width:48px;height:48px;border:0;border-radius:50%;background:var(--teal);color:#04201e;font-size:30px;font-weight:800;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .addplus:active{transform:scale(.96)}
+.cltabs{margin:0 0 14px}
+.clmonthhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.clmonthhead h3{margin:0;font-size:17px;text-transform:capitalize;text-align:center;flex:1}
+.clnavbtn{flex:0 0 auto;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--navy);font-size:20px;font-weight:800;cursor:pointer}
+.cltodaybtn{flex:0 0 auto;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--navy);font-family:Sora,sans-serif;font-size:13px;font-weight:700;padding:0 12px;cursor:pointer}
+.clgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cldow{text-align:center;font-size:11px;font-weight:700;color:var(--mut);padding:4px 0;text-transform:uppercase}
+.clday{min-height:64px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink,inherit);padding:5px 4px;text-align:left;cursor:pointer;font-family:inherit;overflow:hidden}
+.clday .clnum{font-size:13px;font-weight:700;display:block}
+.clday.out{opacity:.38}
+.clday.today{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.clday.sel{background:var(--teal2);border-color:var(--navy)}
+.clchip{display:block;font-size:10px;line-height:1.25;background:var(--navy);color:#fff;border-radius:6px;padding:2px 4px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clmore{display:block;font-size:10px;color:var(--mut);margin-top:2px}
+.cldaydetail{margin-top:14px}
+.cldaydetail h3{margin:0 0 10px;font-size:15px;text-transform:capitalize}
+.clagenda{max-height:min(68vh,640px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
+@media(max-width:560px){.clday{min-height:56px}.clchip{font-size:9px}}
 .srcbadge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#0a7c74;background:var(--teal2);border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:middle}
 .lockbox{text-align:center;padding:28px 18px}
 .lockbox h2{margin:0 0 14px}
@@ -1096,7 +1114,15 @@ body.help-open{overflow:hidden}
 </div>
 <p class="mut" id="clMsg" style="margin-top:8px"></p>
 </div>
-<div class="card"><div class="list" id="clList"></div></div>
+<div class="card">
+<div class="subtabs caltabs cltabs" role="tablist" aria-label="Vista del Calendario local"><button class="subtab active" id="clTabMes" type="button" onclick="clSetView('mes')">Mes</button><button class="subtab" id="clTabAgenda" type="button" onclick="clSetView('agenda')">Agenda</button></div>
+<div id="clMesPanel">
+<div class="clmonthhead"><button class="clnavbtn" type="button" aria-label="Mes anterior" onclick="clMonthMove(-1)">‹</button><h3 id="clMonthTitle"></h3><button class="cltodaybtn" type="button" onclick="clMonthToday()">Hoy</button><button class="clnavbtn" type="button" aria-label="Mes siguiente" onclick="clMonthMove(1)">›</button></div>
+<div class="clgrid" id="clMonthGrid"></div>
+<div class="cldaydetail"><h3 id="clDayTitle"></h3><div class="list" id="clDayList"></div></div>
+</div>
+<div id="clAgendaPanel" style="display:none"><div class="list clagenda" id="clList"></div></div>
+</div>
 </div>
 </section>
 
@@ -2796,13 +2822,68 @@ function clCard(r){
   h+='<div class="localacts"><button class="btn ghost" type="button" onclick="clEdit(\''+r.id+'\')">Editar</button><button class="btn ghost" type="button" onclick="clDelete(\''+r.id+'\')">Dar de baja</button></div>';
   return h+'</div>';
 }
+/* Calendario local: vistas Mes y Agenda, como el Calendario de distrito.
+   Agenda: lista continua que se recorre bajando el elevador, solo de hoy en
+   adelante; las actividades pasadas/terminadas ya no se ven en Agenda. */
+var clViewMode='mes';
+var clMonthCursor=(function(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})();
+var clSelectedDate=null;
+function clIso(d){var m=('0'+(d.getMonth()+1)).slice(-2),dd=('0'+d.getDate()).slice(-2);return d.getFullYear()+'-'+m+'-'+dd}
+function clTodayIso(now){return clIso(now||new Date())}
+function clSorted(items){return items.slice().sort(function(a,b){var ka=(a.fecha||'')+'T'+(a.inicio||'00:00'),kb=(b.fecha||'')+'T'+(b.inicio||'00:00');return ka<kb?-1:(ka>kb?1:0)})}
+function clIsPast(r,now){
+  now=now||new Date();
+  var hoy=clTodayIso(now);
+  if(!r.fecha)return true;
+  if(r.fecha<hoy)return true;
+  if(r.fecha>hoy)return false;
+  var fin=r.termino||r.inicio;
+  if(!fin)return false;
+  var hm=('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
+  return fin<=hm;
+}
+function clAgendaItems(now){return clSorted(pnCalLocalVisible().filter(function(r){return !clIsPast(r,now)}))}
+function clSetView(v){clViewMode=(v==='agenda')?'agenda':'mes';clRender()}
+function clMonthMove(delta){clMonthCursor=new Date(clMonthCursor.getFullYear(),clMonthCursor.getMonth()+delta,1);clRender()}
+function clMonthToday(){var d=new Date();clMonthCursor=new Date(d.getFullYear(),d.getMonth(),1);clSelectedDate=clIso(d);clRender()}
+function clSelectDay(iso){clSelectedDate=iso;clRender()}
+function clRenderMes(){
+  var grid=document.getElementById('clMonthGrid'),title=document.getElementById('clMonthTitle');
+  if(!grid)return;
+  var y=clMonthCursor.getFullYear(),m=clMonthCursor.getMonth();
+  if(title){try{title.textContent=clMonthCursor.toLocaleDateString('es-MX',{month:'long',year:'numeric'})}catch(e){title.textContent=(m+1)+'/'+y}}
+  if(!clSelectedDate)clSelectedDate=clTodayIso();
+  var porDia={};
+  pnCalLocalVisible().forEach(function(r){if(r.fecha){(porDia[r.fecha]=porDia[r.fecha]||[]).push(r)}});
+  Object.keys(porDia).forEach(function(k){porDia[k]=clSorted(porDia[k])});
+  var primero=new Date(y,m,1),inicioSemana=primero.getDay();
+  var cursor=new Date(y,m,1-inicioSemana);
+  var hoy=clTodayIso();
+  var h=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'].map(function(d){return '<div class="cldow">'+d+'</div>'}).join('');
+  for(var i=0;i<42;i++){
+    var iso=clIso(cursor),acts=porDia[iso]||[];
+    var cls='clday'+(cursor.getMonth()!==m?' out':'')+(iso===hoy?' today':'')+(iso===clSelectedDate?' sel':'');
+    h+='<button type="button" class="'+cls+'" onclick="clSelectDay(\''+iso+'\')" aria-label="'+esc(clFechaFmt(iso))+'"><span class="clnum">'+cursor.getDate()+'</span>';
+    acts.slice(0,2).forEach(function(r){h+='<span class="clchip">'+esc(r.actividad||'')+'</span>'});
+    if(acts.length>2)h+='<span class="clmore">+'+(acts.length-2)+' más</span>';
+    h+='</button>';
+    cursor=new Date(cursor.getFullYear(),cursor.getMonth(),cursor.getDate()+1);
+  }
+  grid.innerHTML=h;
+  var dt=document.getElementById('clDayTitle'),dl=document.getElementById('clDayList');
+  if(dt)dt.textContent=clFechaFmt(clSelectedDate);
+  if(dl){var delDia=porDia[clSelectedDate]||[];dl.innerHTML=delDia.length?delDia.map(clCard).join(''):'<p class="mut">Sin actividades este día.</p>'}
+}
 function clRender(){
-  var box=document.getElementById('clList');if(!box)return;
-  var items=pnCalLocalVisible().slice().sort(function(a,b){
-    var ka=(a.fecha||'')+'T'+(a.inicio||'00:00'),kb=(b.fecha||'')+'T'+(b.inicio||'00:00');
-    return ka<kb?-1:(ka>kb?1:0);
-  });
-  box.innerHTML=items.length?items.map(clCard).join(''):'<p class="mut">Sin actividades en tu Calendario local.</p>';
+  var mesP=document.getElementById('clMesPanel'),agP=document.getElementById('clAgendaPanel');
+  var tMes=document.getElementById('clTabMes'),tAg=document.getElementById('clTabAgenda');
+  if(mesP)mesP.style.display=clViewMode==='mes'?'':'none';
+  if(agP)agP.style.display=clViewMode==='agenda'?'':'none';
+  if(tMes)tMes.classList.toggle('active',clViewMode==='mes');
+  if(tAg)tAg.classList.toggle('active',clViewMode==='agenda');
+  var box=document.getElementById('clList');
+  if(box){var items=clAgendaItems();box.innerHTML=items.length?items.map(clCard).join(''):'<p class="mut">Sin actividades próximas en tu Calendario local.</p>'}
+  clRenderMes();
 }
 document.getElementById('dlSearch').addEventListener('input',dlRender);
 pnRenderLock();dlRender();clRender();
