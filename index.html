@@ -429,6 +429,19 @@ textarea{min-height:90px} label{font-size:13px;font-weight:700;display:block;mar
 .calframe{display:block;width:100%;height:min(74vh,720px);min-height:540px;border:0;background:#fff}
 @media(max-width:560px){.calframe{height:68vh;min-height:480px}}
 .calnote{margin:0;padding:12px 18px 18px;color:var(--mut);font-size:13px;line-height:1.55}
+/* Directorios y Calendarios: secciones locales y acceso a Ministros */
+#agenda .subtabs,#calendario .dirtabs{gap:4px;background:var(--teal2);border:1px solid var(--line);border-radius:999px;padding:4px}
+#agenda .subtab,#calendario .dirtabs .subtab{border:0;background:transparent;color:var(--mut);border-radius:999px;padding:10px 6px;font-size:13px;min-height:44px}
+#agenda .subtab.active,#calendario .dirtabs .subtab.active{background:var(--navy);color:#fff;box-shadow:0 4px 12px rgba(15,32,64,.30)}
+.localformgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:560px){.localformgrid{grid-template-columns:1fr}}
+.localacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.localacts .btn{min-height:40px;padding:8px 14px;font-size:13.5px}
+.srcbadge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#0a7c74;background:var(--teal2);border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:middle}
+.lockbox{text-align:center;padding:28px 18px}
+.lockbox h2{margin:0 0 14px}
+.lockbox input{max-width:320px;margin:0 auto;text-align:center}
+.lockbox .btn{margin-top:12px;min-width:160px}
 /* Biblioteca: BiblioNaz incrustada dentro de la página, como el Calendario */
 .bibcard{padding:0;overflow:hidden}
 .bibhead{padding:18px 18px 0}
@@ -1029,11 +1042,55 @@ body.help-open{overflow:hidden}
 </div>
 </section>
 
-<!-- DIRECTORIO DE MINISTROS -->
-<section class="sec" id="agenda"><div class="card"><input id="agSearch" placeholder="Buscar por nombre o iglesia…" aria-label="Buscar en el Directorio de Ministros"><div id="agStatus" class="mut" style="margin-top:12px">Cargando directorio…</div><div class="agtabs" id="agTabs" style="display:none"><button type="button" class="agtab active" data-cat="Presbíteros">Presbíteros <span class="agn"></span></button><button type="button" class="agtab" data-cat="Ministros Licenciados">Ministros Licenciados <span class="agn"></span></button><button type="button" class="agtab" data-cat="Ministros Laicos">Ministros Laicos <span class="agn"></span></button></div><div class="list" id="agList" style="margin-top:12px"></div></div></section>
+<!-- DIRECTORIOS -->
+<section class="sec" id="agenda">
+<div class="subtabs" role="tablist" aria-label="Directorios">
+<button class="subtab active" id="dirTabMinistros" type="button" onclick="dirTab('ministros')">Directorio de Ministros</button>
+<button class="subtab" id="dirTabLocal" type="button" onclick="dirTab('local')">Directorio local</button>
+</div>
+<div class="subpanel active" id="dir-ministros">
+<div class="card lockbox" id="agLock"><h2>🔒 Directorio de Ministros</h2><label for="agPass">Contraseña</label><input id="agPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')pnTryUnlock()"><br><button class="btn teal" type="button" onclick="pnTryUnlock()">Entrar</button><p class="mut" id="agLockMsg" style="margin-top:10px"></p></div>
+<div class="card" id="agContent" style="display:none"><input id="agSearch" placeholder="Buscar por nombre o iglesia…" aria-label="Buscar en el Directorio de Ministros"><div id="agStatus" class="mut" style="margin-top:12px">Cargando directorio…</div><div class="agtabs" id="agTabs" style="display:none"><button type="button" class="agtab active" data-cat="Presbíteros">Presbíteros <span class="agn"></span></button><button type="button" class="agtab" data-cat="Ministros Licenciados">Ministros Licenciados <span class="agn"></span></button><button type="button" class="agtab" data-cat="Ministros Laicos">Ministros Laicos <span class="agn"></span></button></div><div class="list" id="agList" style="margin-top:12px"></div></div>
+</div>
+<div class="subpanel" id="dir-local">
+<div class="card"><h2>👥 Directorio local</h2>
+<label>Nombre</label><input id="dlNombre" autocomplete="name">
+<div class="localformgrid">
+<div><label>Cargo</label><input id="dlCargo"></div>
+<div><label>Teléfono</label><input id="dlTelefono" inputmode="tel" autocomplete="tel"></div>
+<div><label>Correo</label><input id="dlCorreo" type="email" autocomplete="email"></div>
+<div><label>Notas</label><input id="dlNotas"></div>
+</div>
+<div class="row" style="margin-top:14px"><button class="btn teal" id="dlSaveBtn" type="button" onclick="dlSave()">Agregar</button><button class="btn ghost" id="dlCancelBtn" type="button" style="display:none" onclick="dlCancel()">Cancelar</button></div>
+<p class="mut" id="dlMsg" style="margin-top:8px"></p>
+</div>
+<div class="card"><input id="dlSearch" placeholder="Buscar por nombre o cargo…" aria-label="Buscar en el Directorio local"><div class="list" id="dlList" style="margin-top:12px"></div></div>
+</div>
+</section>
 
-<!-- CALENDARIO: Google Calendar del distrito incrustado dentro de la página -->
-<section class="sec" id="calendario"><div class="card calcard"><div class="calhead"><h2>📅 Calendario</h2><p class="mut" style="margin-top:4px">Distrito Sur Fronterizo · idn.distrito.surfronterizo@gmail.com</p></div><div class="subtabs caltabs" role="tablist" aria-label="Vista del calendario"><button class="subtab active" id="calTabMes" type="button" onclick="calView('MONTH')">Mes</button><button class="subtab" id="calTabAgenda" type="button" onclick="calView('AGENDA')">Agenda</button></div><div class="calwrap"><iframe id="calFrame" class="calframe" title="Calendario de Google del Distrito Sur Fronterizo" src="https://calendar.google.com/calendar/embed?src=idn.distrito.surfronterizo%40gmail.com&amp;ctz=America%2FMexico_City&amp;mode=MONTH" loading="lazy"></iframe></div></div></section>
+<!-- CALENDARIOS -->
+<section class="sec" id="calendario">
+<div class="subtabs dirtabs" role="tablist" aria-label="Calendarios">
+<button class="subtab active" id="calTabDistrito" type="button" onclick="calTab('distrito')">Calendario de distrito</button>
+<button class="subtab" id="calTabLocal" type="button" onclick="calTab('local')">Calendario local</button>
+</div>
+<div class="subpanel active" id="cal-distrito"><div class="card calcard"><div class="calhead"><h2>📅 Calendario de distrito</h2><p class="mut" style="margin-top:4px">Distrito Sur Fronterizo · idn.distrito.surfronterizo@gmail.com</p></div><div class="subtabs caltabs" role="tablist" aria-label="Vista del calendario"><button class="subtab active" id="calTabMes" type="button" onclick="calView('MONTH')">Mes</button><button class="subtab" id="calTabAgenda" type="button" onclick="calView('AGENDA')">Agenda</button></div><div class="calwrap"><iframe id="calFrame" class="calframe" title="Calendario de Google del Distrito Sur Fronterizo" src="https://calendar.google.com/calendar/embed?src=idn.distrito.surfronterizo%40gmail.com&amp;ctz=America%2FMexico_City&amp;mode=MONTH" loading="lazy"></iframe></div></div></div>
+<div class="subpanel" id="cal-local">
+<div class="card"><h2>📅 Calendario local</h2>
+<label>Actividad</label><input id="clActividad">
+<div class="localformgrid">
+<div><label>Fecha</label><input id="clFecha" type="date"></div>
+<div><label>Lugar</label><input id="clLugar"></div>
+<div><label>Hora de inicio</label><input id="clInicio" type="time"></div>
+<div><label>Hora de término</label><input id="clTermino" type="time"></div>
+</div>
+<label>Descripción</label><textarea id="clDescripcion" rows="3"></textarea>
+<div class="row" style="margin-top:14px"><button class="btn teal" id="clSaveBtn" type="button" onclick="clSave()">Agregar</button><button class="btn ghost" id="clCancelBtn" type="button" style="display:none" onclick="clCancel()">Cancelar</button></div>
+<p class="mut" id="clMsg" style="margin-top:8px"></p>
+</div>
+<div class="card"><div class="list" id="clList"></div></div>
+</div>
+</section>
 
 <!-- BIBLIOTECA: BiblioNaz incrustada dentro de la página -->
 <section class="sec" id="biblioteca"><div class="card bibcard"><div class="bibhead"><h2>📚 Biblioteca</h2></div><div class="bibwrap"><iframe id="bibFrame" class="bibframe" title="Biblioteca BiblioNaz" src="https://biblionaz.github.io/biblionaz/" loading="lazy"></iframe></div></div></section>
@@ -1109,7 +1166,7 @@ body.help-open{overflow:hidden}
 <button class="btn ghost" id="syncSalir" type="button">Salir</button>
 </div>
 </div>
-<p class="mut" style="font-size:12.5px;margin-top:10px">Con tu cuenta, tus notas, resaltados, sermones, oración y miembros se sincronizan entre celular, tablet y PC. Los módulos de Biblia, comentarios y diccionarios quedan en cada aparato.</p>
+<p class="mut" style="font-size:12.5px;margin-top:10px">Con tu cuenta, tus notas, resaltados, sermones, oración, miembros, directorio local y calendario local se sincronizan entre celular, tablet y PC. Los módulos de Biblia, comentarios y diccionarios quedan en cada aparato.</p>
 </div>
 </section>
 </main>
@@ -1139,7 +1196,7 @@ body.help-open{overflow:hidden}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 var REFKEYS=["Juan 3:16","Romanos 8:1","Romanos 5:8","Isaías 53:5","Efesios 2:8","Juan 1:12","Mateo 14:29"];
-var MODULES=[["inicio","🏠","Inicio","Portada y resumen del día"],["biblia","📖","Biblia","Versiones y avance diario"],["comentarios","💬","Comentarios","Módulos de comentario"],["diccionario","📕","Diccionario","Palabras y números Strong"],["himnario","🎵","Himnario","Gracia y Devoción"],["manual","📘","Manual IDN","Manual 2023 completo"],["sermones","✍️","Sermones","Personales, por libro o tema"],["agenda","👥","Directorio de Ministros","Presbíteros, licenciados y laicos"],["calendario","📅","Calendario","Actividades del distrito"],["biblioteca","📚","Biblioteca","BiblioNaz"],["oracion","🙏","Oración","Peticiones y seguimiento"],["evangelizacion","🌱","Evangelización","CRM: 10 etapas"],["miembros","⛪","Miembros","Base de datos de la iglesia"]];
+var MODULES=[["inicio","🏠","Inicio","Portada y resumen del día"],["biblia","📖","Biblia","Versiones y avance diario"],["comentarios","💬","Comentarios","Módulos de comentario"],["diccionario","📕","Diccionario","Palabras y números Strong"],["himnario","🎵","Himnario","Gracia y Devoción"],["manual","📘","Manual IDN","Manual 2023 completo"],["sermones","✍️","Sermones","Personales, por libro o tema"],["agenda","👥","Directorios","Ministros y directorio local"],["calendario","📅","Calendarios","Distrito y calendario local"],["biblioteca","📚","Biblioteca","BiblioNaz"],["oracion","🙏","Oración","Peticiones y seguimiento"],["evangelizacion","🌱","Evangelización","CRM: 10 etapas"],["miembros","⛪","Miembros","Base de datos de la iglesia"]];
 var TITLES={cuenta:"Cuenta"}; MODULES.forEach(function(m){TITLES[m[0]]=m[2]});
 /* Rejilla de módulos en Inicio */
 var grid=document.getElementById('modGrid'); MODULES.slice(1).forEach(function(m){var b=document.createElement('button');b.className='modbtn';b.innerHTML='<span class="mi">'+m[1]+'</span><b>'+m[2]+'</b><span>'+m[3]+'</span>';b.onclick=function(){go(m[0])};grid.appendChild(b)});
@@ -2528,7 +2585,212 @@ function agLoad(){
 }
 document.getElementById('agSearch').addEventListener('input',function(e){AG_Q=e.target.value;agRender()});
 document.getElementById('agTabs').addEventListener('click',function(e){var b=e.target.closest('.agtab');if(!b)return;AG_TAB=b.getAttribute('data-cat');AG_Q='';document.getElementById('agSearch').value='';agRender()});
-agLoad();
+
+/* ===== Directorios/Calendarios locales + acceso a Ministros =====
+   Datos locales de cada usuario: localStorage y, con su correo, el mismo
+   documento asistente_usuarios/{uid} de la sincronización existente.
+   Cada registro lleva id estable, updatedAt y deleted (baja) para que la
+   fusión respete la edición/baja más reciente y no reaparezca. */
+var PN_AG_HASH=193404852;
+function pnPassHash(v){var h=5381;v=String(v||'').trim().toLowerCase();for(var i=0;i<v.length;i++)h=((h*33)^v.charCodeAt(i))>>>0;return h}
+function pnPassOk(v){return pnPassHash(v)===PN_AG_HASH}
+function pnMinistrosUnlocked(){try{return localStorage.getItem('pn_ministros_ok')==='1'}catch(e){return false}}
+function pnRenderLock(){
+  var ok=pnMinistrosUnlocked(),lock=document.getElementById('agLock'),cont=document.getElementById('agContent');
+  if(lock)lock.style.display=ok?'none':'block';
+  if(cont)cont.style.display=ok?'block':'none';
+  if(ok&&!AG_DATA)agLoad();
+}
+function pnTryUnlock(){
+  var inp=document.getElementById('agPass'),msg=document.getElementById('agLockMsg');
+  if(inp&&pnPassOk(inp.value)){
+    try{localStorage.setItem('pn_ministros_ok','1')}catch(e){}
+    inp.value='';if(msg)msg.textContent='';pnRenderLock();
+  }else if(msg)msg.textContent='Contraseña incorrecta.';
+}
+function dirTab(t){
+  document.getElementById('dir-ministros').classList.toggle('active',t==='ministros');
+  document.getElementById('dir-local').classList.toggle('active',t==='local');
+  document.getElementById('dirTabMinistros').classList.toggle('active',t==='ministros');
+  document.getElementById('dirTabLocal').classList.toggle('active',t==='local');
+  if(t==='ministros')pnRenderLock();else dlRender();
+}
+function calTab(t){
+  document.getElementById('cal-distrito').classList.toggle('active',t==='distrito');
+  document.getElementById('cal-local').classList.toggle('active',t==='local');
+  document.getElementById('calTabDistrito').classList.toggle('active',t==='distrito');
+  document.getElementById('calTabLocal').classList.toggle('active',t==='local');
+  if(t==='local')clRender();
+}
+function pnLocalId(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function pnLocalLoad(k){var v=lsGet(k,[]);return Array.isArray(v)?v:[]}
+var DIR_LOCAL=pnLocalLoad('pn_directorio_local');
+var CAL_LOCAL=pnLocalLoad('pn_calendario_local');
+function pnDirLocalVisible(){return DIR_LOCAL.filter(function(x){return x&&!x.deleted})}
+function pnCalLocalVisible(){return CAL_LOCAL.filter(function(x){return x&&!x.deleted})}
+function pnReloadLocales(){
+  DIR_LOCAL=pnLocalLoad('pn_directorio_local');
+  CAL_LOCAL=pnLocalLoad('pn_calendario_local');
+  dlRender();clRender();
+}
+window.pnReloadLocales=pnReloadLocales;
+/* Directorio local: alta, editar y baja */
+var dlEditingId=null;
+function dlMsg(t){var e=document.getElementById('dlMsg');if(e)e.textContent=t||''}
+function dlFind(id){for(var i=0;i<DIR_LOCAL.length;i++)if(DIR_LOCAL[i].id===id)return DIR_LOCAL[i];return null}
+function dlClear(){
+  ['dlNombre','dlCargo','dlTelefono','dlCorreo','dlNotas'].forEach(function(id){var e=document.getElementById(id);if(e)e.value=''});
+  dlEditingId=null;
+  var b=document.getElementById('dlSaveBtn');if(b)b.textContent='Agregar';
+  var c=document.getElementById('dlCancelBtn');if(c)c.style.display='none';
+}
+function dlCancel(){dlClear();dlMsg('')}
+function dlSave(){
+  var nombre=document.getElementById('dlNombre').value.trim();
+  var cargo=document.getElementById('dlCargo').value.trim();
+  var telefono=document.getElementById('dlTelefono').value.trim();
+  var correo=document.getElementById('dlCorreo').value.trim();
+  var notas=document.getElementById('dlNotas').value.trim();
+  if(!nombre){dlMsg('Escribe el nombre.');return}
+  if(correo&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)){dlMsg('Revisa el correo.');return}
+  var now=Date.now();
+  if(dlEditingId){
+    var r=dlFind(dlEditingId);
+    if(r){r.nombre=nombre;r.cargo=cargo;r.telefono=telefono;r.correo=correo;r.notas=notas;r.deleted=false;r.updatedAt=now}
+    dlMsg('Contacto actualizado.');
+  }else{
+    DIR_LOCAL.push({id:pnLocalId('dl'),nombre:nombre,cargo:cargo,telefono:telefono,correo:correo,notas:notas,deleted:false,updatedAt:now});
+    dlMsg('Contacto agregado.');
+  }
+  lsSet('pn_directorio_local',DIR_LOCAL);
+  dlClear();dlRender();
+}
+function dlEdit(id){
+  var r=dlFind(id);if(!r)return;
+  dlEditingId=id;
+  document.getElementById('dlNombre').value=r.nombre||'';
+  document.getElementById('dlCargo').value=r.cargo||'';
+  document.getElementById('dlTelefono').value=r.telefono||'';
+  document.getElementById('dlCorreo').value=r.correo||'';
+  document.getElementById('dlNotas').value=r.notas||'';
+  document.getElementById('dlSaveBtn').textContent='Guardar cambios';
+  document.getElementById('dlCancelBtn').style.display='';
+  dlMsg('Editando contacto.');
+  document.getElementById('dlNombre').focus();
+}
+function dlDelete(id){
+  var r=dlFind(id);if(!r)return;
+  if(!confirm('¿Dar de baja a «'+(r.nombre||'este contacto')+'» de tu Directorio local?'))return;
+  r.deleted=true;r.updatedAt=Date.now();
+  lsSet('pn_directorio_local',DIR_LOCAL);
+  if(dlEditingId===id)dlClear();
+  dlMsg('Contacto dado de baja.');dlRender();
+}
+function dlCard(r){
+  var tel=agTel10(r.telefono);
+  var h='<div class="item agcard"><div class="aghead"><span class="agava" aria-hidden="true">'+esc(agIni(r.nombre))+'</span><div class="agwho"><h4>'+esc(r.nombre||'')+'<span class="srcbadge">Local</span></h4><p>'+esc(r.cargo||'')+'</p></div></div>';
+  var extra=[];
+  if(r.correo)extra.push('Correo: '+esc(r.correo));
+  if(r.notas)extra.push(esc(r.notas));
+  if(extra.length)h+='<p class="mut" style="margin-top:10px">'+extra.join('<br>')+'</p>';
+  if(tel){
+    var waMsg=encodeURIComponent('Saludos y bendiciones '+(r.nombre||''));
+    h+='<div class="agbtns"><a class="agbtn agcall" href="tel:+52'+tel+'" aria-label="Llamar a '+esc(r.nombre||'')+'"><span class="agico">'+AG_ICO_CALL+'</span><span class="agtxt"><b>Llamar</b><small>'+agFmtTel(tel)+'</small></span></a><a class="agbtn agwa" target="_blank" rel="noopener" href="https://wa.me/52'+tel+'?text='+waMsg+'" aria-label="Enviar WhatsApp a '+esc(r.nombre||'')+'"><span class="agico">'+AG_ICO_WA+'</span><span class="agtxt"><b>WhatsApp</b><small>Enviar mensaje</small></span></a></div>';
+  }else if(r.telefono)h+='<p class="mut" style="margin-top:10px">Teléfono: '+esc(r.telefono)+'</p>';
+  h+='<div class="localacts"><button class="btn ghost" type="button" onclick="dlEdit(\''+r.id+'\')">Editar</button><button class="btn ghost" type="button" onclick="dlDelete(\''+r.id+'\')">Dar de baja</button></div>';
+  return h+'</div>';
+}
+function dlRender(){
+  var box=document.getElementById('dlList');if(!box)return;
+  var qEl=document.getElementById('dlSearch'),q=agNorm(qEl?qEl.value:'');
+  var items=pnDirLocalVisible().filter(function(r){
+    return !q||agNorm((r.nombre||'')+' '+(r.cargo||'')+' '+(r.telefono||'')+' '+(r.correo||'')).indexOf(q)>=0;
+  }).sort(function(a,b){return agNorm(a.nombre).localeCompare(agNorm(b.nombre))});
+  box.innerHTML=items.length?items.map(dlCard).join(''):'<p class="mut">Sin contactos en tu Directorio local.</p>';
+}
+/* Calendario local: alta, editar y baja */
+var clEditingId=null;
+function clMsg(t){var e=document.getElementById('clMsg');if(e)e.textContent=t||''}
+function clFind(id){for(var i=0;i<CAL_LOCAL.length;i++)if(CAL_LOCAL[i].id===id)return CAL_LOCAL[i];return null}
+function clClear(){
+  ['clActividad','clFecha','clInicio','clTermino','clLugar','clDescripcion'].forEach(function(id){var e=document.getElementById(id);if(e)e.value=''});
+  clEditingId=null;
+  var b=document.getElementById('clSaveBtn');if(b)b.textContent='Agregar';
+  var c=document.getElementById('clCancelBtn');if(c)c.style.display='none';
+}
+function clCancel(){clClear();clMsg('')}
+function clSave(){
+  var actividad=document.getElementById('clActividad').value.trim();
+  var fecha=document.getElementById('clFecha').value;
+  var inicio=document.getElementById('clInicio').value;
+  var termino=document.getElementById('clTermino').value;
+  var lugar=document.getElementById('clLugar').value.trim();
+  var descripcion=document.getElementById('clDescripcion').value.trim();
+  if(!actividad){clMsg('Escribe la actividad.');return}
+  if(!fecha){clMsg('Elige la fecha.');return}
+  if(inicio&&termino&&termino<=inicio){clMsg('La hora de término debe ser después de la hora de inicio.');return}
+  var now=Date.now();
+  if(clEditingId){
+    var r=clFind(clEditingId);
+    if(r){r.actividad=actividad;r.fecha=fecha;r.inicio=inicio;r.termino=termino;r.lugar=lugar;r.descripcion=descripcion;r.deleted=false;r.updatedAt=now}
+    clMsg('Actividad actualizada.');
+  }else{
+    CAL_LOCAL.push({id:pnLocalId('cl'),actividad:actividad,fecha:fecha,inicio:inicio,termino:termino,lugar:lugar,descripcion:descripcion,deleted:false,updatedAt:now});
+    clMsg('Actividad agregada.');
+  }
+  lsSet('pn_calendario_local',CAL_LOCAL);
+  clClear();clRender();
+}
+function clEdit(id){
+  var r=clFind(id);if(!r)return;
+  clEditingId=id;
+  document.getElementById('clActividad').value=r.actividad||'';
+  document.getElementById('clFecha').value=r.fecha||'';
+  document.getElementById('clInicio').value=r.inicio||'';
+  document.getElementById('clTermino').value=r.termino||'';
+  document.getElementById('clLugar').value=r.lugar||'';
+  document.getElementById('clDescripcion').value=r.descripcion||'';
+  document.getElementById('clSaveBtn').textContent='Guardar cambios';
+  document.getElementById('clCancelBtn').style.display='';
+  clMsg('Editando actividad.');
+  document.getElementById('clActividad').focus();
+}
+function clDelete(id){
+  var r=clFind(id);if(!r)return;
+  if(!confirm('¿Dar de baja la actividad «'+(r.actividad||'')+'» de tu Calendario local?'))return;
+  r.deleted=true;r.updatedAt=Date.now();
+  lsSet('pn_calendario_local',CAL_LOCAL);
+  if(clEditingId===id)clClear();
+  clMsg('Actividad dada de baja.');clRender();
+}
+function clFechaFmt(fecha){
+  var m=String(fecha||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return fecha||'';
+  try{return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){return fecha}
+}
+function clHoraFmt(h){
+  var m=String(h||'').match(/^(\d{1,2}):(\d{2})$/);if(!m)return h||'';
+  var hh=+m[1],ap=hh>=12?'p. m.':'a. m.',h12=hh%12||12;
+  return h12+':'+m[2]+' '+ap;
+}
+function clCard(r){
+  var cuando=clFechaFmt(r.fecha);
+  if(r.inicio)cuando+=' · '+clHoraFmt(r.inicio)+(r.termino?' – '+clHoraFmt(r.termino):'');
+  var h='<div class="item agcard"><div class="agwho"><h4>'+esc(r.actividad||'')+'<span class="srcbadge">Local</span></h4><p>'+esc(cuando)+(r.lugar?'<br>'+esc(r.lugar):'')+'</p></div>';
+  if(r.descripcion)h+='<p class="mut" style="margin-top:10px">'+esc(r.descripcion)+'</p>';
+  h+='<div class="localacts"><button class="btn ghost" type="button" onclick="clEdit(\''+r.id+'\')">Editar</button><button class="btn ghost" type="button" onclick="clDelete(\''+r.id+'\')">Dar de baja</button></div>';
+  return h+'</div>';
+}
+function clRender(){
+  var box=document.getElementById('clList');if(!box)return;
+  var items=pnCalLocalVisible().slice().sort(function(a,b){
+    var ka=(a.fecha||'')+'T'+(a.inicio||'00:00'),kb=(b.fecha||'')+'T'+(b.inicio||'00:00');
+    return ka<kb?-1:(ka>kb?1:0);
+  });
+  box.innerHTML=items.length?items.map(clCard).join(''):'<p class="mut">Sin actividades en tu Calendario local.</p>';
+}
+document.getElementById('dlSearch').addEventListener('input',dlRender);
+pnRenderLock();dlRender();clRender();
+
 /* ===== Oración: peticiones personales guardadas solo en este dispositivo.
    Cada petición lleva fecha y Status (En seguimiento / Contestada) que se
    puede cambiar, con botones Editar y Eliminar. Pestaña Registro en tabla
@@ -3831,7 +4093,7 @@ PN_FS_CONFIG = {
   appId: "1:449587586923:web:e594c0bb281252b6084e2e",
   measurementId: "G-E6L78BXYDS"
 }
-var SYNC_KEYS=['pn_aux_marks','pn_bib_fav_topics','pn_bib_favs','pn_bib_hls','pn_bib_selnotes','pn_ev','pn_hymn_favs','pn_hymn_font','pn_man_notes','pn_man_selnotes','pn_manual_font','pn_members','pn_notes','pn_plan_done','pn_plan_start','pn_prayers','pn_predicas','pn_read','pn_readlog','pn_sermon_topics','pn_sermons','pn_show_strong'];
+var SYNC_KEYS=['pn_aux_marks','pn_bib_fav_topics','pn_bib_favs','pn_bib_hls','pn_bib_selnotes','pn_calendario_local','pn_directorio_local','pn_ev','pn_hymn_favs','pn_hymn_font','pn_man_notes','pn_man_selnotes','pn_manual_font','pn_members','pn_notes','pn_plan_done','pn_plan_start','pn_prayers','pn_predicas','pn_read','pn_readlog','pn_sermon_topics','pn_sermons','pn_show_strong'];
 var user=null, db=null, applying=false, timer=null, lastHash='', syncing=false, syncPending=false, lastPull=0;
 function $(id){return document.getElementById(id)}
 function estado(t){var e=$('syncEstado'); if(e)e.textContent=t}
@@ -3888,6 +4150,7 @@ function applyData(d){
       if(typeof fillRegSel==='function')fillRegSel(window.editingSermonId||undefined);
       if(typeof renderPresentation==='function')renderPresentation();
     }
+    if(typeof window.pnReloadLocales==='function')window.pnReloadLocales();
   }catch(e){}
 }
 function docRef(){return db.collection('asistente_usuarios').doc(user.uid)}
@@ -3949,7 +4212,29 @@ function init(){
   if(typeof firebase==='undefined'){estado('Sin conexión para la cuenta; la app sigue local.');return}
   if(!firebase.apps.length)firebase.initializeApp(PN_FS_CONFIG);
   db=firebase.firestore();
-  firebase.auth().onAuthStateChanged(function(u){ user=u; ui(); if(u)pullMergePush(); });
+  firebase.auth().onAuthStateChanged(function(u){
+    /* Aislamiento de datos locales: si cambia la cuenta en este aparato,
+       los locales del usuario anterior no pasan al nuevo; quedan en su
+       propio documento asistente_usuarios/{uid}. Sin cuenta previa, los
+       locales creados sin correo se conservan y se vinculan al entrar. */
+    try{
+      var prevUid=localStorage.getItem('pn_locales_uid')||'';
+      if(u){
+        if(prevUid&&prevUid!==u.uid){
+          localStorage.removeItem('pn_directorio_local');
+          localStorage.removeItem('pn_calendario_local');
+          if(typeof window.pnReloadLocales==='function')window.pnReloadLocales();
+        }
+        localStorage.setItem('pn_locales_uid',u.uid);
+      }else if(prevUid){
+        localStorage.removeItem('pn_directorio_local');
+        localStorage.removeItem('pn_calendario_local');
+        localStorage.removeItem('pn_locales_uid');
+        if(typeof window.pnReloadLocales==='function')window.pnReloadLocales();
+      }
+    }catch(e){}
+    user=u; ui(); if(u)pullMergePush();
+  });
 }
 function creds(){return {email:($('syncEmail').value||'').trim(),pass:$('syncPass').value||''}}
 function err(e){
@@ -4413,34 +4698,60 @@ function waitDirectory(){
     })();
   });
 }
+function localDirectoryResults(phrase){
+  var words=toks(phrase);
+  var list=(typeof pnDirLocalVisible==='function'?pnDirLocalVisible():[]).map(function(r){
+    var hay=norm((r.nombre||'')+' '+(r.cargo||'')+' '+(r.telefono||'')+' '+(r.correo||'')+' '+(r.notas||''));
+    var ok=words.length&&words.every(function(w){return hay.indexOf(w)>=0});
+    return {r:r,score:ok?scoreText(hay,phrase):0};
+  }).filter(function(x){return x.score>0}).sort(function(a,b){return b.score-a.score});
+  return list.map(function(x){
+    var r=x.r,tel=(typeof agTel10==='function')?agTel10(r.telefono):'';
+    var telFmt=tel&&typeof agFmtTel==='function'?agFmtTel(tel):(r.telefono||'Sin teléfono registrado');
+    var body='Fuente: Local'+(r.cargo?'\nCargo: '+r.cargo:'')+'\nTeléfono: '+telFmt+(r.correo?'\nCorreo: '+r.correo:'')+(r.notas?'\n'+r.notas:'');
+    return {title:(r.nombre||'Sin nombre')+' · Local',body:body,score:x.score,
+      actions:tel?[
+        {label:'📞 Llamada',href:'tel:+52'+tel,className:'call'},
+        {label:'WhatsApp',href:'https://wa.me/52'+tel,className:'whatsapp'}
+      ]:null,
+      action:tel?null:'Ir al Directorio local →',href:null,
+      fn:tel?null:function(){go('agenda');if(typeof dirTab==='function')dirTab('local')}};
+  });
+}
 function directorySearch(q){
   var phrase=stripLead(q,[
-    /^telefono( de| del)?\s+/i,/^teléfono( de| del)?\s+/i,/^directorio( de ministros)?\s*[:,-]?\s*/i,
+    /^telefono( de| del)?\s+/i,/^teléfono( de| del)?\s+/i,/^contacto( de| del)?\s+/i,
+    /^directorio( de ministros| local)?\s*[:,-]?\s*/i,
     /^busca(r)?( en el directorio)?\s+/i,/^ministro\s+/i,/^pastor(a)?\s+/i,/^iglesia\s+/i
   ]);
+  var local=localDirectoryResults(phrase);
+  var unlocked=(typeof pnMinistrosUnlocked==='function')&&pnMinistrosUnlocked();
+  if(!unlocked){
+    if(!local.length)return Promise.resolve('No encontré «'+phrase+'» en tu Directorio local.');
+    return Promise.resolve({text:'Resultados de tu Directorio local:',results:local.slice(0,12)});
+  }
   return waitDirectory().then(function(data){
-    if(!data.length)return {text:'No pude cargar el directorio en este momento. Revisa tu conexión.',results:[
-      {title:'Directorio de Ministros',body:'Ábrelo para reintentar la carga.',action:'Ir al directorio →',fn:goSection('agenda')}]};
     var words=toks(phrase);
-    var list=data.map(function(p){
+    var ministros=(data||[]).map(function(p){
       var hay=norm((p.pastor||'')+' '+(p.iglesia||'')+' '+(p.cat||''));
       var ok=words.length&&words.every(function(w){return hay.indexOf(w)>=0});
       return {p:p,score:ok?scoreText(hay,phrase):0};
-    }).filter(function(x){return x.score>0}).sort(function(a,b){return b.score-a.score}).slice(0,12);
-    if(!list.length)return 'No encontré «'+phrase+'» en el directorio de ministros.';
-    return {text:'Resultados del directorio:',results:list.map(function(x){
+    }).filter(function(x){return x.score>0}).sort(function(a,b){return b.score-a.score}).map(function(x){
       var p=x.p,tel=(typeof agTel10==='function')?agTel10(p.tel):String(p.tel||'').replace(/\D/g,'');
       var telFmt=tel&&typeof agFmtTel==='function'?agFmtTel(tel):(p.tel||'Sin teléfono registrado');
-      return {title:p.pastor||'Sin nombre',
-        body:'Iglesia: '+(p.iglesia||'—')+'\nTeléfono: '+telFmt+(p.cat?'\n'+p.cat:''),
+      return {title:(p.pastor||'Sin nombre')+' · Ministros',score:x.score,
+        body:'Fuente: Ministros\nIglesia: '+(p.iglesia||'—')+'\nTeléfono: '+telFmt+(p.cat?'\n'+p.cat:''),
         actions:tel?[
           {label:'📞 Llamada',href:'tel:+52'+tel,className:'call'},
           {label:'WhatsApp',href:'https://wa.me/52'+tel,className:'whatsapp'}
         ]:null,
-        action:tel?null:'Ir al directorio →',
+        action:tel?null:'Ir al Directorio de Ministros →',
         href:null,
-        fn:tel?null:function(){go('agenda');var i=$('agSearch');if(i){i.value=phrase;AG_Q=phrase;if(typeof agRender==='function')agRender()}}};
-    })};
+        fn:tel?null:function(){go('agenda');if(typeof dirTab==='function')dirTab('ministros');var i=$('agSearch');if(i){i.value=phrase;AG_Q=phrase;if(typeof agRender==='function')agRender()}}};
+    });
+    var all=ministros.concat(local).sort(function(a,b){return (b.score||0)-(a.score||0)}).slice(0,12);
+    if(!all.length)return 'No encontré «'+phrase+'» en los directorios.';
+    return {text:'Resultados de los directorios:',results:all};
   });
 }
 
@@ -4491,7 +4802,7 @@ function loadCalendar(){
 function expandEvent(ev,from,to){
   var out=[],dur=ev.end?ev.end-ev.start:3600000;
   function add(start){
-    if(start>=from&&start<to)out.push({title:ev.title||'Actividad',place:ev.place||'',desc:ev.desc||'',start:new Date(start),end:new Date(start+dur),allDay:ev.allDay});
+    if(start>=from&&start<to)out.push({title:ev.title||'Actividad',place:ev.place||'',desc:ev.desc||'',start:new Date(start),end:new Date(start+dur),allDay:ev.allDay,source:'Distrito'});
   }
   if(!ev.rrule){add(ev.start);return out}
   var rule={};ev.rrule.split(';').forEach(function(p){var x=p.split('=');rule[x[0]]=x[1]});
@@ -4513,16 +4824,32 @@ function expandEvent(ev,from,to){
 function calendarResults(events,text){
   events.sort(function(a,b){return a.start-b.start});
   if(!events.length)return {text:text+'\nNo hay actividades registradas en ese periodo.',results:[
-    {title:'Buscar en el Calendario',body:'Te sugiero revisar el Calendario completo en la app.',action:'Buscar en el Calendario →',fn:goSection('calendario')}]};
+    {title:'Buscar en Calendarios',body:'Te sugiero revisar los Calendarios completos en la app.',action:'Buscar en Calendarios →',fn:goSection('calendario')}]};
   /* Primero los títulos encontrados, de arriba hacia abajo y sin mandar
      directo al Calendario; la sugerencia de abrirlo va al final. */
   var results=events.slice(0,20).map(function(ev){
-    return {title:ev.title,body:fmtDate(ev.start)+(ev.allDay?'':' · '+fmtTime(ev.start))+(ev.place?'\n'+ev.place:'')+(ev.desc?'\n'+ev.desc:'')};
+    return {title:ev.title+' · '+(ev.source||'Distrito'),body:'Fuente: '+(ev.source||'Distrito')+'\n'+fmtDate(ev.start)+(ev.allDay?'':' · '+fmtTime(ev.start))+(ev.place?'\n'+ev.place:'')+(ev.desc?'\n'+ev.desc:'')};
   });
-  results.push({title:'Ver en el Calendario',
-    body:'Te sugiero buscar la actividad en la sección Calendario para verla completa.',
-    action:'Buscar en el Calendario →',fn:goSection('calendario')});
+  results.push({title:'Ver en Calendarios',
+    body:'Te sugiero buscar la actividad en la sección Calendarios para verla completa.',
+    action:'Buscar en Calendarios →',fn:goSection('calendario')});
   return {text:text+'\nEstos son los títulos de las actividades encontradas:',results:results};
+}
+function localCalendarEvents(from,to,wordQuery){
+  var words=wordQuery?toks(wordQuery):[];
+  return (typeof pnCalLocalVisible==='function'?pnCalLocalVisible():[]).map(function(r){
+    var m=String(r.fecha||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return null;
+    var hi=String(r.inicio||'').match(/^(\d{1,2}):(\d{2})$/);
+    var ht=String(r.termino||'').match(/^(\d{1,2}):(\d{2})$/);
+    var start=new Date(+m[1],+m[2]-1,+m[3],hi?+hi[1]:0,hi?+hi[2]:0);
+    var end=ht?new Date(+m[1],+m[2]-1,+m[3],+ht[1],+ht[2]):new Date(start.getTime()+3600000);
+    return {title:r.actividad||'Actividad',place:r.lugar||'',desc:r.descripcion||'',start:start,end:end,allDay:!hi,source:'Local'};
+  }).filter(function(ev){
+    if(!ev||ev.start<from||ev.start>=to)return false;
+    if(!words.length)return true;
+    var hay=norm(ev.title+' '+ev.place+' '+ev.desc);
+    return words.every(function(w){return hay.indexOf(w)>=0});
+  });
 }
 function calendarAnswer(q){
   var n=norm(q),now=new Date(),from,to,label,wordQuery=null;
@@ -4550,9 +4877,11 @@ function calendarAnswer(q){
     from=new Date(now.getFullYear()-1,0,1);to=new Date(now.getFullYear()+3,0,1);
     label='Actividades que coinciden con «'+wordQuery+'»:';
   }
+  var localEvents=localCalendarEvents(from,to,wordQuery);
   return loadCalendar().then(function(events){
     var expanded=[];
     events.forEach(function(ev){expanded=expanded.concat(expandEvent(ev,from,to))});
+    expanded=expanded.concat(localEvents);
     if(wordQuery&&toks(wordQuery).length){
       var words=toks(wordQuery);
       expanded=expanded.filter(function(ev){
@@ -4564,8 +4893,9 @@ function calendarAnswer(q){
     }
     return calendarResults(expanded,label);
   }).catch(function(){
-    return {text:'No pude leer los títulos de las actividades en este momento. Te sugiero buscarlas en la sección Calendario.',results:[
-      {title:'Buscar en el Calendario',body:label.replace(/:$/,''),action:'Buscar en el Calendario →',fn:goSection('calendario')}]};
+    if(localEvents.length)return calendarResults(localEvents,label);
+    return {text:'No pude leer los títulos de las actividades en este momento. Te sugiero buscarlas en la sección Calendarios.',results:[
+      {title:'Buscar en Calendarios',body:label.replace(/:$/,''),action:'Buscar en Calendarios →',fn:goSection('calendario')}]};
   });
 }
 
@@ -4688,7 +5018,7 @@ function helpAnswer(q){
     return 'En Biblia, Comentarios o Diccionario selecciona un texto, o haz clic derecho, y toca Nota o un color en la barrita. También puedes pedirme tus notas por pasaje o por palabras.';
   if(/sermon|formato|negrita|color de letra|tamano de letra/.test(n))
     return 'Entra a Sermones → Edición. Selecciona el texto y usa la barra de formato: negrita, cursiva, subrayado, tamaño, color, resaltado y Título, como Word. Toca Guardar sermón para sincronizarlo.';
-  return 'Puedo ayudarte con:\n• Biblia por palabras o por cita\n• Manual por palabras, párrafo o tema\n• Directorio de ministros\n• Calendario por actividad, fecha o mes\n• Himnos por número o título\n• Tus sermones, notas, oración y miembros\n• Versículo y lectura de hoy\n• Módulos, sincronización y cómo usar la app';
+  return 'Puedo ayudarte con:\n• Biblia por palabras o por cita\n• Manual por palabras, párrafo o tema\n• Directorios: Ministros y local\n• Calendarios: distrito y local, por actividad, fecha o mes\n• Himnos por número o título\n• Tus sermones, notas, oración y miembros\n• Versículo y lectura de hoy\n• Módulos, sincronización y cómo usar la app';
 }
 function answer(q){
   var n=norm(q);
@@ -4746,7 +5076,7 @@ function answer(q){
   if(/calendario|actividad|actividades|evento|cuando es/.test(n)||(monthHit&&/que hay|actividades|calendario/.test(n))||/\b(hoy|manana)\b.*actividad/.test(n))
     return calendarAnswer(q);
   if(/\bhimno\b|\bcanto\b/.test(n))return Promise.resolve(hymnAnswer(q));
-  if(/telefono|directorio|ministro|pastor|pastora/.test(n))return directorySearch(q);
+  if(/telefono|contacto|directorio|ministro|pastor|pastora/.test(n))return directorySearch(q);
   var cit=findCitation(q);
   if(cit&&(cit.verse||/biblia|que dice|lee|leer|pasaje|versiculo/.test(n)||norm(q).split(/\s+/).length<=5))
     return bibleCitation(cit);
