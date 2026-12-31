@@ -1269,6 +1269,7 @@ var S_TOPICS=lsGet('pn_sermon_topics',null)||['Amor','Fidelidad','Pecado','Perd�
 var S_SERMONS=lsGet('pn_sermons',[]);
 if(!Array.isArray(S_SERMONS))S_SERMONS=[];
 /* Arranque limpio: retira solo los sermones de ejemplo exactos de versiones anteriores; conserva los reales del dispositivo. */
+(function(){try{var _tb=lsGet('pn_deleted',[]);if(Array.isArray(_tb)&&_tb.length){var _di={},_dt={};_tb.forEach(function(t){if(t.id)_di[String(t.id)]=t.deletedAt||0;if(t.titleKey)_dt[t.titleKey]=t.deletedAt||0});var _tk=function(x){return String((x&&x.title)||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()};var _n=S_SERMONS.length;S_SERMONS=S_SERMONS.filter(function(x){var upd=+x.updatedAt||0;return !((_di[String(x.id)]&&upd<=_di[String(x.id)])||(_dt[_tk(x)]&&upd<=_dt[_tk(x)]))});if(S_SERMONS.length!==_n)lsSet('pn_sermons',S_SERMONS)}}catch(e){}})();
 (function(){var antes=S_SERMONS.length;S_SERMONS=S_SERMONS.filter(function(x){return !((x.id==='ej1'&&x.title==='El amor que salva')||(x.id==='ej2'&&x.title==='Caminar sobre las aguas'))});if(S_SERMONS.length!==antes)lsSet('pn_sermons',S_SERMONS)})();
 var S_PREDICAS=lsGet('pn_predicas',[]);
 var editingSermonId=null, folderMode='libro';
@@ -1397,7 +1398,7 @@ function saveSermon(){
     data.id='s'+Date.now(); S_SERMONS.unshift(data); editingSermonId=data.id;
     sermonMsg('Sermón guardado: «'+title+'» quedó en la carpeta '+folder+'. Ya lo puedes ver en Presentación.');
   }
-  var _t=ls('pn_deleted',[]); if(Array.isArray(_t))lsSet('pn_deleted',_t.filter(function(y){return y.titleKey!==sermonTitleKey(data)}));
+  var _t=lsGet('pn_deleted',[]); if(Array.isArray(_t))lsSet('pn_deleted',_t.filter(function(y){return y.titleKey!==sermonTitleKey(data)}));
   lsSet('pn_sermons',S_SERMONS);
   renderSermons(); fillPresSel(editingSermonId); fillRegSel(editingSermonId);
   if(window.pnSyncSave)window.pnSyncSave();
@@ -1407,7 +1408,7 @@ function newSermon(){
   ['sTitle','sBase'].forEach(function(id){document.getElementById(id).value=''});['sIntro','sDev','sConcl'].forEach(function(id){sermonSet(id,'')});
   setFolderMode('libro'); showSermonForm(); sermonMsg('Sermón nuevo: escribe los datos y toca «Guardar sermón».');
 }
-function findSermon(id){for(var i=0;i<S_SERMONS.length;i++)if(S_SERMONS[i].id===id)return S_SERMONS[i];return null}
+function findSermon(id){for(var i=0;i<S_SERMONS.length;i++)if(String(S_SERMONS[i].id)===String(id))return S_SERMONS[i];return null}
 function editSermon(id){
   var x=findSermon(id); if(!x)return;
   editingSermonId=id;
@@ -1421,25 +1422,34 @@ function editSermon(id){
   updDetected(); sermonTab('edicion'); showSermonForm(false); sermonMsg('Editando «'+x.title+'»: cambia lo que necesites y toca «Guardar sermón».');
 }
 function sermonTitleKey(x){return String((x&&x.title)||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
-function addTombstones(list){var t=ls('pn_deleted',[]);if(!Array.isArray(t))t=[];list.forEach(function(x){x.deletedAt=Date.now();t=t.filter(function(y){return !(y.id&&x.id&&y.id===x.id)&&!(y.titleKey&&x.titleKey&&y.titleKey===x.titleKey)});t.push(x)});lsSet('pn_deleted',t.slice(-500))}
-function deleteSermon(id){
-  var target=findSermon(id), key=target?sermonTitleKey(target):'';
-  var ids=S_SERMONS.filter(function(x){return x.id===id||(key&&sermonTitleKey(x)===key)}).map(function(x){return x.id});
+function addTombstones(list){var t=lsGet('pn_deleted',[]);if(!Array.isArray(t))t=[];list.forEach(function(x){x.deletedAt=Date.now();t=t.filter(function(y){return !(y.id&&x.id&&y.id===x.id)&&!(y.titleKey&&x.titleKey&&y.titleKey===x.titleKey)});t.push(x)});lsSet('pn_deleted',t.slice(-500))}
+function sermonEscAttr(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function deleteSermon(id,title){
+  var sid=String(id==null?'':id);
+  var target=null;
+  for(var i=0;i<S_SERMONS.length;i++)if(String(S_SERMONS[i].id)===sid){target=S_SERMONS[i];break}
+  var key=target?sermonTitleKey(target):sermonTitleKey({title:title||''});
+  if(!target&&key){for(var j=0;j<S_SERMONS.length;j++)if(sermonTitleKey(S_SERMONS[j])===key){target=S_SERMONS[j];break}}
+  if(!target){sermonMsg('No encontré ese sermón para borrarlo; cierra y reabre la app e inténtalo otra vez.');return}
+  if(!confirm('¿Borrar el sermón «'+target.title+'»? Se borran también sus registros de prédicas. Esta acción no se puede deshacer.'))return;
+  var ids=S_SERMONS.filter(function(x){return String(x.id)===sid||(key&&sermonTitleKey(x)===key)}).map(function(x){return x.id});
   addTombstones(ids.map(function(i){return {id:i,kind:'sermon'}}).concat(key?[{titleKey:key,kind:'sermon'}]:[]));
-  S_SERMONS=S_SERMONS.filter(function(x){return ids.indexOf(x.id)<0});
-  S_PREDICAS=S_PREDICAS.filter(function(p){return ids.indexOf(p.sermonId)<0});
-  if(ids.indexOf(editingSermonId)>=0)editingSermonId=null;
+  S_SERMONS=S_SERMONS.filter(function(x){return ids.map(String).indexOf(String(x.id))<0&&!(key&&sermonTitleKey(x)===key)});
+  S_PREDICAS=S_PREDICAS.filter(function(p){return ids.map(String).indexOf(String(p.sermonId))<0});
+  if(ids.map(String).indexOf(String(editingSermonId))>=0)editingSermonId=null;
   lsSet('pn_sermons',S_SERMONS); lsSet('pn_predicas',S_PREDICAS);
   renderSermons(); fillPresSel(); fillRegSel(); renderPredicas(); renderPresentation();
+  sermonMsg('Sermón borrado: «'+target.title+'».');
   if(window.pnSyncSave)window.pnSyncSave();
 }
+function deleteSermonBtn(btn){deleteSermon(btn.getAttribute('data-sid'),btn.getAttribute('data-title'))}
 function renderSermons(){
   var box=document.getElementById('savedSermons'); if(!box)return;
   if(!S_SERMONS.length){box.innerHTML='<p class="mut">Todavía no tienes sermones guardados. Toca el botón + de arriba para crear el primero.</p>';return}
   var rows=S_SERMONS.slice().sort(function(a,b){return String(a.folder||'').localeCompare(String(b.folder||''))||String(a.title||'').localeCompare(String(b.title||''))});
   box.innerHTML='<table class="predtable"><thead><tr><th>Título</th><th>Base Bíblica</th><th>Libro / Tema</th><th aria-label="Acciones"></th></tr></thead><tbody>'
     +rows.map(function(x){
-      return '<tr><td class="ptitle" data-label="Título">'+esc(x.title)+'</td><td data-label="Base Bíblica">'+linkifySermon(x.base)+'</td><td data-label="Libro / Tema">'+esc((x.mode==='tema'?'Tema: ':'Libro: ')+(x.folder||'—'))+'</td><td class="predact"><button class="btn teal verbtn" onclick="presentSermon(\''+x.id+'\')">Ver</button><button class="btn ghost delbtn" onclick="editSermon(\''+x.id+'\')">Editar</button><button class="btn ghost delbtn" onclick="deleteSermon(\''+x.id+'\')">Borrar</button></td></tr>'}).join('')
+      return '<tr><td class="ptitle" data-label="Título">'+esc(x.title)+'</td><td data-label="Base Bíblica">'+linkifySermon(x.base)+'</td><td data-label="Libro / Tema">'+esc((x.mode==='tema'?'Tema: ':'Libro: ')+(x.folder||'—'))+'</td><td class="predact"><button class="btn teal verbtn" data-sid="'+sermonEscAttr(x.id)+'" onclick="presentSermon(this.getAttribute(\'data-sid\'))">Ver</button><button class="btn ghost delbtn" data-sid="'+sermonEscAttr(x.id)+'" onclick="editSermon(this.getAttribute(\'data-sid\'))">Editar</button><button class="btn ghost delbtn" data-sid="'+sermonEscAttr(x.id)+'" data-title="'+sermonEscAttr(x.title)+'" onclick="deleteSermonBtn(this)">Borrar</button></td></tr>'}).join('')
     +'</tbody></table>';
 }
 function fillPresSel(selId){
@@ -2877,7 +2887,7 @@ function clSave(){
     CAL_LOCAL.push({id:pnLocalId('cl'),actividad:actividad,fecha:fecha,inicio:inicio,termino:termino,lugar:lugar,descripcion:descripcion,deleted:false,updatedAt:now});
     clMsg('Actividad agregada.');
   }
-  lsSet('pn_calendario_local','pn_deleted',CAL_LOCAL);
+  lsSet('pn_calendario_local',CAL_LOCAL);
   clClear();clHideForm();clRender();
 }
 function clEdit(id){
@@ -2900,7 +2910,7 @@ function clDelete(id){
   var r=clFind(id);if(!r)return;
   if(!confirm('¿Dar de baja la actividad «'+(r.actividad||'')+'» de tu Calendario local?'))return;
   r.deleted=true;r.updatedAt=Date.now();
-  lsSet('pn_calendario_local','pn_deleted',CAL_LOCAL);
+  lsSet('pn_calendario_local',CAL_LOCAL);
   if(clEditingId===id){clClear();clHideForm()}
   clMsg('Actividad dada de baja.');clRender();
 }
@@ -4391,7 +4401,8 @@ function mergeData(local,remote){
     ['pn_sermons','pn_predicas'].forEach(function(k){
       var arr=parse(out[k]||'[]'); if(!Array.isArray(arr))return;
       out[k]=JSON.stringify(arr.filter(function(x){
-        if(k==='pn_sermons')return !deadIds[x.id]&&!deadTitles[tk(x)];
+        var upd=+x.updatedAt||0;
+        if(k==='pn_sermons')return !(deadIds[x.id]&&upd<=deadIds[x.id])&&!(deadTitles[tk(x)]&&upd<=deadTitles[tk(x)]);
         return !deadIds[x.id]&&!deadIds[x.sermonId];
       }));
     });
