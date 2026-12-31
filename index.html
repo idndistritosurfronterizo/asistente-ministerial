@@ -1004,8 +1004,8 @@ body.help-open{overflow:hidden}
 <section class="sec" id="sermones">
 <div class="subtabs" role="tablist" aria-label="Sermones">
 <button class="subtab active" id="serTabEd" onclick="sermonTab('edicion')">✍️ Edición</button>
-<button class="subtab" id="serTabPres" onclick="sermonTab('presentacion')">📖 Presentación</button>
 <button class="subtab" id="serTabReg" onclick="sermonTab('registro')">🗓️ Registro</button>
+<button class="subtab" id="serTabPres" onclick="sermonTab('presentacion')">📖 Presentación</button>
 </div>
 <div class="subpanel active" id="ser-edicion">
 <div class="card"><div class="localhead"><h2>✍️ Mis sermones <span class="pill">Personales</span></h2><button class="addplus" id="sermonAddBtn" type="button" aria-label="Crear sermón" aria-expanded="false" title="Crear sermón" onclick="toggleSermonForm()">+</button></div>
@@ -1047,14 +1047,9 @@ body.help-open{overflow:hidden}
 </div>
 <div class="card"><h2>🗂️ Guardados por libro / tema</h2><div id="savedSermons" class="list" style="margin-top:10px"></div></div>
 </div>
-<div class="subpanel" id="ser-presentacion">
-<div class="card">
-<label style="margin-top:0">Sermón a presentar</label><select id="presSel" onchange="renderPresentation()"></select>
-<div id="sermonPres" style="margin-top:16px;line-height:1.85"></div>
-</div>
-</div>
 <div class="subpanel" id="ser-registro">
-<div class="card"><h2>🗓️ Registrar una prédica</h2>
+<div class="card"><div class="localhead"><h2>🗓️ Registrar una prédica</h2><button class="addplus" id="predicaAddBtn" type="button" aria-label="Registrar prédica" aria-expanded="false" title="Registrar prédica" onclick="togglePredicaForm()">+</button></div>
+<div id="predicaFormWrap" style="display:none">
 <label>Sermón</label><select id="regSel"></select>
 <label>Iglesia</label><input id="regIglesia" placeholder="Ej. Iglesia Ignacio Zaragoza">
 <label>Lugar</label><input id="regLugar" placeholder="Ej. Frontera Hidalgo">
@@ -1062,7 +1057,14 @@ body.help-open{overflow:hidden}
 <button class="btn teal" style="margin-top:14px" onclick="addPredica()">Registrar prédica</button>
 <p class="mut" id="regMsg" style="margin-top:8px"></p>
 </div>
+</div>
 <div class="card"><h2>Registro de prédicas</h2><div id="predicaList"></div></div>
+</div>
+<div class="subpanel" id="ser-presentacion">
+<div class="card">
+<label style="margin-top:0">Sermón a presentar</label><select id="presSel" onchange="renderPresentation()"></select>
+<div id="sermonPres" style="margin-top:16px;line-height:1.85"></div>
+</div>
 </div>
 </section>
 
@@ -1260,7 +1262,7 @@ function openVerse(r){document.getElementById('mRef').textContent=r;document.get
 function closeModal(){document.getElementById('modal').classList.remove('open')}
 document.addEventListener('click',function(e){if(e.target.classList.contains('ref')) openVerse(e.target.dataset.ref)});
 function highlight(t){REFKEYS.forEach(function(k){t=t.split(k).join('<span class="ref" data-ref="'+k+'">'+k+'</span>')});return t}
-/* ===== Sermones: pestañas Edición / Presentación / Registro.
+/* ===== Sermones: pestañas Edición / Registro / Presentación.
    Guardado personal, solo en este dispositivo. «Guardar en»: por libro,
    automático según la cita base, o manual por tema (lista editable). ===== */
 var S_TOPICS=lsGet('pn_sermon_topics',null)||['Amor','Fidelidad','Pecado','Perdón','Diezmo'];
@@ -1344,6 +1346,10 @@ function sermonFormOpen(){var w=document.getElementById('sermonFormWrap');return
 function showSermonForm(focus){var w=document.getElementById('sermonFormWrap'),b=document.getElementById('sermonAddBtn');if(w)w.style.display='';if(b){b.textContent='\u2212';b.setAttribute('aria-expanded','true');b.setAttribute('aria-label','Ocultar formulario');b.title='Ocultar formulario'}if(focus!==false){var f=document.getElementById('sTitle');if(f)f.focus()}}
 function hideSermonForm(){var w=document.getElementById('sermonFormWrap'),b=document.getElementById('sermonAddBtn');if(w)w.style.display='none';if(b){b.textContent='+';b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Crear sermón');b.title='Crear sermón'}}
 function toggleSermonForm(){if(sermonFormOpen())hideSermonForm();else showSermonForm()}
+function predicaFormOpen(){var w=document.getElementById('predicaFormWrap');return !!(w&&w.style.display!=='none')}
+function showPredicaForm(focus){var w=document.getElementById('predicaFormWrap'),b=document.getElementById('predicaAddBtn');if(w)w.style.display='';if(b){b.textContent='\u2212';b.setAttribute('aria-expanded','true');b.setAttribute('aria-label','Ocultar formulario');b.title='Ocultar formulario'}if(focus!==false){var f=document.getElementById('regSel');if(f)f.focus()}}
+function hidePredicaForm(){var w=document.getElementById('predicaFormWrap'),b=document.getElementById('predicaAddBtn');if(w)w.style.display='none';if(b){b.textContent='+';b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Registrar prédica');b.title='Registrar prédica'}}
+function togglePredicaForm(){if(predicaFormOpen())hidePredicaForm();else showPredicaForm()}
 function curFolder(){
   if(folderMode==='libro'){var b=updDetected();return b?b.name:''}
   return document.getElementById('sTopic').value||'';
@@ -1573,7 +1579,7 @@ function setPredicaFecha(id,value){
 }
 function renderPredicas(){
   var box=document.getElementById('predicaList'); if(!box)return;
-  if(!S_PREDICAS.length){box.innerHTML='<p class="mut" style="margin-top:10px">Aún no registras prédicas. Cuando prediques un sermón, anota arriba la iglesia, el lugar y la fecha.</p>';return}
+  if(!S_PREDICAS.length){box.innerHTML='<p class="mut" style="margin-top:10px">Aún no registras prédicas. Toca el botón + de arriba para registrar una: elige el sermón y anota la iglesia, el lugar y la fecha; el historial queda aquí abajo.</p>';return}
   var rows=S_PREDICAS.slice().sort(function(a,b){return (b.fecha||'').localeCompare(a.fecha||'')});
   box.innerHTML='<table class="predtable"><thead><tr><th>Título</th><th>Base Bíblica</th><th>Tema</th><th>Iglesia</th><th>Lugar</th><th>Fecha</th><th aria-label="Acciones"></th></tr></thead><tbody>'
     +rows.map(function(p){
@@ -5321,7 +5327,7 @@ function helpAnswer(q){
   if(/nota|resalt/.test(n))
     return 'En Biblia, Comentarios o Diccionario selecciona un texto, o haz clic derecho, y toca Nota o un color en la barrita. También puedes pedirme tus notas por pasaje o por palabras.';
   if(/sermon|formato|negrita|color de letra|tamano de letra/.test(n))
-    return 'Entra a Sermones → Edición y toca el botón + para desplegar el formulario de crear sermón; abajo queda el historial de guardados. Selecciona el texto y usa la barra de formato: negrita, cursiva, subrayado, tamaño, color, resaltado y Título, como Word. Toca Guardar sermón para sincronizarlo.';
+    return 'Entra a Sermones → Edición y toca el botón + para desplegar el formulario de crear sermón; abajo queda el historial de guardados. En Sermones → Registro, el botón + despliega el formulario para registrar una prédica y abajo queda el historial de prédicas. Selecciona el texto y usa la barra de formato: negrita, cursiva, subrayado, tamaño, color, resaltado y Título, como Word. Toca Guardar sermón para sincronizarlo.';
   return 'Puedo ayudarte con:\n• Biblia por palabras o por cita\n• Manual por palabras, párrafo o tema\n• Directorios: Ministros y local\n• Calendarios: distrito y local, por actividad, fecha o mes\n• Himnos por número o título\n• Tus sermones, notas, oración y miembros\n• Versículo y lectura de hoy\n• Módulos, sincronización y cómo usar la app';
 }
 function answer(q){
