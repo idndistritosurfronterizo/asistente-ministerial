@@ -1008,7 +1008,8 @@ body.help-open{overflow:hidden}
 <button class="subtab" id="serTabReg" onclick="sermonTab('registro')">🗓️ Registro</button>
 </div>
 <div class="subpanel active" id="ser-edicion">
-<div class="card"><h2>✍️ Mis sermones <span class="pill">Personales</span></h2>
+<div class="card"><div class="localhead"><h2>✍️ Mis sermones <span class="pill">Personales</span></h2><button class="addplus" id="sermonAddBtn" type="button" aria-label="Crear sermón" aria-expanded="false" title="Crear sermón" onclick="toggleSermonForm()">+</button></div>
+<div id="sermonFormWrap" style="display:none">
 <h3 style="margin-top:16px;font-size:16px">Guardar en</h3>
 <div class="subtabs" style="margin-top:8px;margin-bottom:8px">
 <button class="subtab active" id="folderModeBook" onclick="setFolderMode('libro')">📖 Por libro (automático)</button>
@@ -1042,6 +1043,7 @@ body.help-open{overflow:hidden}
 <label>Conclusión</label><div id="sConcl" class="sermon-editor" contenteditable="true" data-placeholder="Escribe la conclusión…"></div>
 <div class="row" style="margin-top:14px"><button class="btn teal" onclick="saveSermon()">💾 Guardar sermón</button><button class="btn ghost" onclick="newSermon()">+ Nuevo sermón</button></div>
 <p class="mut" id="sermonMsg" style="margin-top:8px"></p>
+</div>
 </div>
 <div class="card"><h2>🗂️ Guardados por libro / tema</h2><div id="savedSermons" class="list" style="margin-top:10px"></div></div>
 </div>
@@ -1338,6 +1340,10 @@ function deleteTopic(i){
   fillTopics(); renderTopicMgr();
 }
 function sermonMsg(t){document.getElementById('sermonMsg').textContent=t}
+function sermonFormOpen(){var w=document.getElementById('sermonFormWrap');return !!(w&&w.style.display!=='none')}
+function showSermonForm(focus){var w=document.getElementById('sermonFormWrap'),b=document.getElementById('sermonAddBtn');if(w)w.style.display='';if(b){b.textContent='\u2212';b.setAttribute('aria-expanded','true');b.setAttribute('aria-label','Ocultar formulario');b.title='Ocultar formulario'}if(focus!==false){var f=document.getElementById('sTitle');if(f)f.focus()}}
+function hideSermonForm(){var w=document.getElementById('sermonFormWrap'),b=document.getElementById('sermonAddBtn');if(w)w.style.display='none';if(b){b.textContent='+';b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Crear sermón');b.title='Crear sermón'}}
+function toggleSermonForm(){if(sermonFormOpen())hideSermonForm();else showSermonForm()}
 function curFolder(){
   if(folderMode==='libro'){var b=updDetected();return b?b.name:''}
   return document.getElementById('sTopic').value||'';
@@ -1392,7 +1398,7 @@ function saveSermon(){
 function newSermon(){
   editingSermonId=null;
   ['sTitle','sBase'].forEach(function(id){document.getElementById(id).value=''});['sIntro','sDev','sConcl'].forEach(function(id){sermonSet(id,'')});
-  setFolderMode('libro'); sermonMsg('Sermón nuevo: escribe los datos y toca «Guardar sermón».');
+  setFolderMode('libro'); showSermonForm(); sermonMsg('Sermón nuevo: escribe los datos y toca «Guardar sermón».');
 }
 function findSermon(id){for(var i=0;i<S_SERMONS.length;i++)if(S_SERMONS[i].id===id)return S_SERMONS[i];return null}
 function editSermon(id){
@@ -1405,7 +1411,7 @@ function editSermon(id){
   sermonSet('sConcl',x.concl||'');
   if(x.mode==='tema'){fillTopics(x.folder);setFolderMode('tema');document.getElementById('sTopic').value=x.folder}
   else setFolderMode('libro');
-  updDetected(); sermonTab('edicion'); sermonMsg('Editando «'+x.title+'»: cambia lo que necesites y toca «Guardar sermón».');
+  updDetected(); sermonTab('edicion'); showSermonForm(false); sermonMsg('Editando «'+x.title+'»: cambia lo que necesites y toca «Guardar sermón».');
 }
 function deleteSermon(id){
   S_SERMONS=S_SERMONS.filter(function(x){return x.id!==id});
@@ -1416,7 +1422,7 @@ function deleteSermon(id){
 }
 function renderSermons(){
   var box=document.getElementById('savedSermons'); if(!box)return;
-  if(!S_SERMONS.length){box.innerHTML='<p class="mut">Todavía no tienes sermones guardados. Escribe el primero arriba y toca «Guardar sermón».</p>';return}
+  if(!S_SERMONS.length){box.innerHTML='<p class="mut">Todavía no tienes sermones guardados. Toca el botón + de arriba para crear el primero.</p>';return}
   var folders=[], byF={};
   S_SERMONS.forEach(function(x){if(!byF[x.folder]){byF[x.folder]=[];folders.push(x.folder)}byF[x.folder].push(x)});
   box.innerHTML=folders.map(function(f){
@@ -5315,7 +5321,7 @@ function helpAnswer(q){
   if(/nota|resalt/.test(n))
     return 'En Biblia, Comentarios o Diccionario selecciona un texto, o haz clic derecho, y toca Nota o un color en la barrita. También puedes pedirme tus notas por pasaje o por palabras.';
   if(/sermon|formato|negrita|color de letra|tamano de letra/.test(n))
-    return 'Entra a Sermones → Edición. Selecciona el texto y usa la barra de formato: negrita, cursiva, subrayado, tamaño, color, resaltado y Título, como Word. Toca Guardar sermón para sincronizarlo.';
+    return 'Entra a Sermones → Edición y toca el botón + para desplegar el formulario de crear sermón; abajo queda el historial de guardados. Selecciona el texto y usa la barra de formato: negrita, cursiva, subrayado, tamaño, color, resaltado y Título, como Word. Toca Guardar sermón para sincronizarlo.';
   return 'Puedo ayudarte con:\n• Biblia por palabras o por cita\n• Manual por palabras, párrafo o tema\n• Directorios: Ministros y local\n• Calendarios: distrito y local, por actividad, fecha o mes\n• Himnos por número o título\n• Tus sermones, notas, oración y miembros\n• Versículo y lectura de hoy\n• Módulos, sincronización y cómo usar la app';
 }
 function answer(q){
