@@ -1024,7 +1024,7 @@ body.help-open{overflow:hidden}
 </div>
 </div>
 <label>Título</label><input id="sTitle" placeholder="Título del sermón">
-<label>Base bíblica</label><input id="sBase" placeholder="Ej. Juan 3:16">
+<label>Base bíblica</label><input id="sBase" placeholder="Ej. Juan 3:16"><p class="mut" id="sBaseRefs" style="margin-top:6px"></p>
 <div class="sermon-toolbar" aria-label="Formato del sermón">
 <button type="button" title="Negrita" onmousedown="event.preventDefault()" onclick="sermonFmt('bold')"><b>B</b></button>
 <button type="button" title="Cursiva" onmousedown="event.preventDefault()" onclick="sermonFmt('italic')"><i>I</i></button>
@@ -1275,6 +1275,7 @@ function sermonTab(t){
   document.getElementById('serTabEd').classList.toggle('active',t==='edicion');
   document.getElementById('serTabPres').classList.toggle('active',t==='presentacion');
   document.getElementById('serTabReg').classList.toggle('active',t==='registro');
+  if(t==='edicion'){renderSermons();updDetected()}
   if(t==='presentacion')renderPresentation();
   if(t==='registro')renderPredicas();
   window.scrollTo({top:0,behavior:'smooth'});
@@ -1289,6 +1290,8 @@ function updDetected(){
   var b=detectBook(document.getElementById('sBase').value);
   var el=document.getElementById('detectedBook');
   el.innerHTML=b?('Libro reconocido: <b>'+esc(b.name)+'</b> — el sermón se guardará en la carpeta de ese libro.'):'Escribe la base bíblica (ej. Juan 3:16) y reconozco el libro automáticamente.';
+  var br=document.getElementById('sBaseRefs');
+  if(br){var bv=document.getElementById('sBase').value.trim();br.innerHTML=bv?('Toca la cita para verla: '+linkifySermon(bv)):''}
   return b;
 }
 function setFolderMode(m){
@@ -1366,7 +1369,7 @@ function sermonSanitize(html){
  return tpl.innerHTML;
 }
 function sermonGet(id){var el=document.getElementById(id);if(!el)return '';if(el.tagName==='TEXTAREA')return el.value;var h=sermonSanitize(el.innerHTML).trim();if(h==='<br>')return '';return h}
-function sermonSet(id,val){var el=document.getElementById(id);if(!el)return;val=val||'';if(el.tagName==='TEXTAREA'){el.value=val;return}if(/<[a-z][\s\S]*>/i.test(val))el.innerHTML=sermonSanitize(val);else el.innerHTML=esc(val).replace(/\n/g,'<br>')}
+function sermonSet(id,val){var el=document.getElementById(id);if(!el)return;val=val||'';if(el.tagName==='TEXTAREA'){el.value=val;return}if(/<[a-z][\s\S]*>/i.test(val))el.innerHTML=linkifySermonHtml(sermonSanitize(val));else el.innerHTML=linkifySermonHtml(esc(val).replace(/\n/g,'<br>'))}
 function sermonPlain(v){var d=document.createElement('div');d.innerHTML=String(v||'');return d.textContent||''}
 function saveSermon(){
   var title=document.getElementById('sTitle').value.trim();
@@ -1402,7 +1405,7 @@ function editSermon(id){
   sermonSet('sConcl',x.concl||'');
   if(x.mode==='tema'){fillTopics(x.folder);setFolderMode('tema');document.getElementById('sTopic').value=x.folder}
   else setFolderMode('libro');
-  sermonTab('edicion'); sermonMsg('Editando «'+x.title+'»: cambia lo que necesites y toca «Guardar sermón».');
+  updDetected(); sermonTab('edicion'); sermonMsg('Editando «'+x.title+'»: cambia lo que necesites y toca «Guardar sermón».');
 }
 function deleteSermon(id){
   S_SERMONS=S_SERMONS.filter(function(x){return x.id!==id});
@@ -1418,7 +1421,7 @@ function renderSermons(){
   S_SERMONS.forEach(function(x){if(!byF[x.folder]){byF[x.folder]=[];folders.push(x.folder)}byF[x.folder].push(x)});
   box.innerHTML=folders.map(function(f){
     return '<div class="item"><h4>📁 '+esc(f)+' ('+byF[f].length+')</h4>'+byF[f].map(function(x){
-      return '<div style="margin-top:10px"><p style="color:var(--ink);font-weight:700;font-size:15px">'+esc(x.title)+'</p><p>'+esc(x.base)+'</p><div class="row" style="margin-top:6px"><button class="btn teal" onclick="presentSermon(\''+x.id+'\')">Presentación</button><button class="btn ghost" onclick="editSermon(\''+x.id+'\')">Editar</button><button class="btn ghost" onclick="deleteSermon(\''+x.id+'\')">Borrar</button></div></div>'}).join('')+'</div>'}).join('');
+      return '<div style="margin-top:10px"><p style="color:var(--ink);font-weight:700;font-size:15px">'+esc(x.title)+'</p><p>'+linkifySermon(x.base)+'</p><div class="row" style="margin-top:6px"><button class="btn teal" onclick="presentSermon(\''+x.id+'\')">Presentación</button><button class="btn ghost" onclick="editSermon(\''+x.id+'\')">Editar</button><button class="btn ghost" onclick="deleteSermon(\''+x.id+'\')">Borrar</button></div></div>'}).join('')+'</div>'}).join('');
 }
 function fillPresSel(selId){
   var sel=document.getElementById('presSel'); if(!sel)return;
@@ -1432,27 +1435,54 @@ function fillRegSel(selId){
 }
 function linkifySermon(t){
   var e=esc(t).replace(/\n/g,'<br>');
-  if(typeof linkifyBib==='function')return linkifyBib(e);
+  if(typeof linkifyBib==='function')return linkifyBib(e,true);
   return e;
 }
 /* Enlaza TODAS las citas bíblicas dentro del HTML del editor (Introducción,
    Desarrollo y Conclusión), repetidas o varias por sección, conservando el
-   formato. Solo se tocan los nodos de texto: las etiquetas quedan intactas. */
+   formato. Solo se tocan los nodos de texto: las etiquetas quedan intactas.
+   El contexto (libro/capítulo) se arrastra entre nodos, para citas partidas
+   por el formato, ej. <b>Salmo</b> 37:5. */
 function linkifySermonHtml(html){
   if(typeof linkifyBib!=='function')return html;
   var tpl=document.createElement('template');tpl.innerHTML=html;
+  Array.prototype.slice.call(tpl.content.querySelectorAll('.bref')).forEach(function(sp){
+    sp.parentNode.replaceChild(document.createTextNode(sp.textContent),sp)});
   var nodes=[];
   (function walk(node){Array.prototype.slice.call(node.childNodes).forEach(function(ch){
-    if(ch.nodeType===3){if(ch.nodeValue&&/\d+\s*:\s*\d+/.test(ch.nodeValue))nodes.push(ch)}
-    else if(ch.nodeType===1&&!(ch.classList&&(ch.classList.contains('bref')||ch.classList.contains('ref')))&&ch.tagName!=='A')walk(ch);
+    if(ch.nodeType===3){if(ch.nodeValue)nodes.push(ch)}
+    else if(ch.nodeType===1&&ch.tagName!=='A')walk(ch);
   })})(tpl.content);
+  var ctx={lastBook:null,lastChap:0};
   nodes.forEach(function(n){
-    var linked=linkifyBib(esc(n.nodeValue));
+    var linked=linkifyBib(esc(n.nodeValue),true,ctx);
     if(linked===esc(n.nodeValue))return;
     var t2=document.createElement('template');t2.innerHTML=linked;
     n.parentNode.replaceChild(t2.content,n);
   });
   return tpl.innerHTML;
+}
+/* Enlaza en vivo las citas dentro de un editor de sermón, conservando el cursor */
+function sermonLinkifyEditor(ed){
+  if(!ed||typeof linkifyBib!=='function')return;
+  var sel=window.getSelection(),off=null;
+  if(sel&&sel.rangeCount&&sel.isCollapsed&&ed.contains(sel.anchorNode)){
+    var r=sel.getRangeAt(0),pre=r.cloneRange();pre.selectNodeContents(ed);pre.setEnd(r.endContainer,r.endOffset);
+    off=pre.toString().length;
+  }
+  var html=linkifySermonHtml(ed.innerHTML);
+  if(html===ed.innerHTML)return;
+  var refs=function(h){return (h.match(/data-bref="[^"]*"/g)||[]).join('|')};
+  if(refs(html)===refs(ed.innerHTML))return; /* citas sin cambio: no tocar el editor ni el cursor */
+  ed.innerHTML=html;
+  if(off!==null){
+    var walker=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT),node,left=off;
+    while((node=walker.nextNode())){
+      if(left<=node.nodeValue.length){var nr=document.createRange();nr.setStart(node,left);nr.collapse(true);sel.removeAllRanges();sel.addRange(nr);return}
+      left-=node.nodeValue.length;
+    }
+    var er=document.createRange();er.selectNodeContents(ed);er.collapse(false);sel.removeAllRanges();sel.addRange(er);
+  }
 }
 function presSection(name,txt){
   if(!txt||!sermonPlain(txt).trim())return '';
@@ -1513,6 +1543,16 @@ function initSermons(){
   fillTopics(); renderTopicMgr(); renderSermons(); fillPresSel(); fillRegSel(); renderPredicas();
   document.getElementById('sBase').addEventListener('input',updDetected);
   updDetected();
+  document.querySelectorAll('.sermon-editor').forEach(function(ed){
+    var timer=null,composing=false;
+    ed.addEventListener('compositionstart',function(){composing=true});
+    ed.addEventListener('compositionend',function(){composing=false});
+    ed.addEventListener('input',function(){
+      clearTimeout(timer);
+      timer=setTimeout(function(){if(!composing)sermonLinkifyEditor(ed)},900);
+    });
+    ed.addEventListener('blur',function(){clearTimeout(timer);sermonLinkifyEditor(ed)});
+  });
 }
 /* Citas bíblicas tocables fuera del Manual (Presentación de sermones, Inicio):
    abren la misma ventanita con el texto completo */
@@ -1965,8 +2005,8 @@ function bibTextWithMarks(text,book,chap,verse){
 var curChapData=null;
 function bookById(id){for(var i=0;i<BOOKS.length;i++)if(BOOKS[i].bookid===id)return BOOKS[i];return null}
 function normName(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim()}
-function findBook(name){var n=normName(name),i,b;for(i=0;i<BOOKS.length;i++)if(normName(BOOKS[i].name)===n)return BOOKS[i];for(i=0;i<BOOKS.length;i++)if(normName(BOOKS[i].name).indexOf(n)===0)return BOOKS[i];return null}
-function parseRef(r){var m=String(r).trim().match(/^(.+?)\s+(\d+)(?:\s*[:.]\s*(\d+))?$/);if(!m)return null;var b=findBook(m[1]);if(!b)return null;return{book:b.bookid,chap:Math.min(Math.max(1,+m[2]),b.chapters),verse:m[3]?+m[3]:0}}
+function findBook(name){var n=normName(name).replace(/\.$/,''),i,b;if(typeof BIBALIAS!=='undefined'&&BIBALIAS[n])n=normName(BIBALIAS[n]);for(i=0;i<BOOKS.length;i++)if(normName(BOOKS[i].name)===n)return BOOKS[i];for(i=0;i<BOOKS.length;i++)if(normName(BOOKS[i].name).indexOf(n)===0)return BOOKS[i];return null}
+function parseRef(r){var m=String(r).trim().match(/^(.+?)\s*(\d+)(?:\s*[:.]\s*(\d+))?(?:\s*[-–,;].*)?$/);if(!m)return null;var b=findBook(m[1]);if(!b)return null;return{book:b.bookid,chap:Math.min(Math.max(1,+m[2]),b.chapters),verse:m[3]?+m[3]:0}}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 var chapPending={};function getChapter(b,c){var k=curVer+'|'+(isLocalVer(curVer)&&bibShowStrong?'S|':'')+b+'-'+c;if(chapCache[k])return Promise.resolve(chapCache[k]);if(chapPending[k])return chapPending[k];var pr=isLocalVer(curVer)?bibLocalChapter(curVer,b,c):apiGet('/bibles/'+curVer+'/chapters/'+CODES[b-1]+'.'+c+'?content-type=text&include-verse-numbers=true').then(function(d){var parsed=parseContent(d.content);parsed.copyright=d.copyright||'';return parsed});chapPending[k]=pr.then(function(parsed){chapCache[k]=parsed;delete chapPending[k];return parsed},function(e){delete chapPending[k];throw e});return chapPending[k]}
 function fillBooks(){var sel=document.getElementById('bookSel');sel.innerHTML='';var at=document.createElement('optgroup');at.label='Antiguo Testamento';var nt=document.createElement('optgroup');nt.label='Nuevo Testamento';BOOKS.forEach(function(b){var o=document.createElement('option');o.value=b.bookid;o.textContent=b.name;(b.bookid<=39?at:nt).appendChild(o)});sel.appendChild(at);sel.appendChild(nt);sel.value=curBook}
@@ -3336,23 +3376,66 @@ function linkifyMan(text){
    el libro por contexto en la misma lista: «(Deuteronomio 5:7-10; 6:4-5)»,
    «(Gálatas 6:2, 10)». Al tocarlas se abre la ventanita con el texto completo
    en la versión elegida de la Biblia conectada. --- */
-var BIBNAMES=BOOKS.map(function(b){return b.name}).sort(function(a,b){return b.length-a.length}).map(function(n){return n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|');
-var BIBRE=new RegExp('([()])|('+BIBNAMES+')\\s+(\\d+):(\\d+)(?:\\s*[-–]\\s*(\\d+))?|(\\d+):(\\d+)(?:\\s*[-–]\\s*(\\d+))?|,\\s*(\\d+)(?![\\d:])','g');
+var BIBALIAS={};
+(function(){
+  function sinAcentos(x){return x.normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+  BOOKS.forEach(function(b){
+    BIBALIAS[b.name.toLowerCase()]=b.name;
+    BIBALIAS[normName(b.name)]=b.name;
+    BIBALIAS[normName(sinAcentos(b.name))]=b.name;
+    var m=/^([123])\s+(.+)$/.exec(b.name);
+    if(m){
+      BIBALIAS[m[1]+normName(m[2])]=b.name;
+      BIBALIAS[m[1]+normName(sinAcentos(m[2]))]=b.name;
+      BIBALIAS[({1:'i',2:'ii',3:'iii'})[m[1]]+' '+normName(m[2])]=b.name;
+    }
+  });
+  [['salmo','Salmos'],['cantar de los cantares','Cantares'],['cantar','Cantares'],
+   ['hechos de los apostoles','Hechos'],['san mateo','Mateo'],['san marcos','Marcos'],
+   ['san lucas','Lucas'],['san juan','Juan'],['eclesiastes','Eclesiastés'],
+   ['gn','Génesis'],['ex','Éxodo'],['lv','Levítico'],['nm','Números'],['dt','Deuteronomio'],
+   ['jos','Josué'],['jue','Jueces'],['rt','Rut'],['1 s','1 Samuel'],['2 s','2 Samuel'],
+   ['1 r','1 Reyes'],['2 r','2 Reyes'],['1 cr','1 Crónicas'],['2 cr','2 Crónicas'],
+   ['esd','Esdras'],['neh','Nehemías'],['est','Ester'],['sal','Salmos'],['prov','Proverbios'],
+   ['ec','Eclesiastés'],['cnt','Cantares'],['is','Isaías'],['jer','Jeremías'],['lam','Lamentaciones'],
+   ['ez','Ezequiel'],['dn','Daniel'],['os','Oseas'],['jl','Joel'],['am','Amós'],['abd','Abdías'],
+   ['jon','Jonás'],['miq','Miqueas'],['nah','Nahúm'],['hab','Habacuc'],['sof','Sofonías'],
+   ['hag','Hageo'],['zac','Zacarías'],['mal','Malaquías'],['mt','Mateo'],['mc','Marcos'],
+   ['lc','Lucas'],['jn','Juan'],['hch','Hechos'],['ro','Romanos'],['1 co','1 Corintios'],
+   ['2 co','2 Corintios'],['ga','Gálatas'],['ef','Efesios'],['fil','Filipenses'],['col','Colosenses'],
+   ['1 ts','1 Tesalonicenses'],['2 ts','2 Tesalonicenses'],['1 ti','1 Timoteo'],['2 ti','2 Timoteo'],
+   ['tit','Tito'],['flm','Filemón'],['he','Hebreos'],['stg','Santiago'],['1 p','1 Pedro'],
+   ['2 p','2 Pedro'],['1 jn','1 Juan'],['2 jn','2 Juan'],['3 jn','3 Juan'],['jud','Judas'],
+   ['ap','Apocalipsis']].forEach(function(a){BIBALIAS[a[0]]=a[1]});
+})();
+function bibCanon(book){return BIBALIAS[normName(book).replace(/\.$/,'')]||book}
+var BIBNAMES=Object.keys(BIBALIAS).sort(function(a,b){return b.length-a.length}).map(function(n){return n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|');
+var BIBRE=new RegExp('([()])|('+BIBNAMES+')\\.?\\s*(\\d+)\\s*[:.]\\s*(\\d+)(?:\\s*[-–]\\s*(\\d+))?|(\\d+)\\s*[:.]\\s*(\\d+)(?:\\s*[-–]\\s*(\\d+))?|,\\s*(\\d+)(?![\\d:])','gi');
 function bibSpan(disp,ref){return '<span class="bref" data-bref="'+ref+'">'+disp+'</span>'}
-function bibRef(book,chap,v1,v2){return book+' '+chap+':'+v1+(v2&&+v2!==+v1?'-'+v2:'')}
-function linkifyBib(t){
-  var lastBook=null,lastChap=0,inPar=false;
-  return t.replace(BIBRE,function(m,paren,book,c1,v1,v2,bc,bv1,bv2,cv){
-    if(paren){if(paren==='(')inPar=true;else{inPar=false;lastBook=null;lastChap=0}return m}
+function bibRef(book,chap,v1,v2){return bibCanon(book)+' '+chap+':'+v1+(v2&&+v2!==+v1?'-'+v2:'')}
+function linkifyBib(t,sermon,ctx){
+  var lastBook=ctx?ctx.lastBook:null,lastChap=ctx?ctx.lastChap:0,inPar=false;
+  var out=t.replace(BIBRE,function(m,paren,book,c1,v1,v2,bc,bv1,bv2,cv){
+    if(paren){if(paren==='(')inPar=true;else{inPar=false;if(!sermon){lastBook=null;lastChap=0}}return m}
     if(book){
       /* el límite de palabra se revisa a mano: \b no reconoce las vocales acentuadas (Éxodo) */
       var off=arguments[arguments.length-2], prev=off>0?t.charAt(off-1):'';
       if(/[\wÁÉÍÓÚÜÑáéíóúüñ]/.test(prev))return m;
-      lastBook=book;lastChap=+c1;return bibSpan(m,bibRef(book,c1,v1,v2))}
-    if(bc){if(!inPar||!lastBook)return m;lastChap=+bc;return bibSpan(m,bibRef(lastBook,bc,bv1,bv2))}
-    if(cv){if(!inPar||!lastBook||!lastChap)return m;return bibSpan(m,bibRef(lastBook,lastChap,cv,null))}
+      /* abreviatura corta sin punto y en minúscula puede ser palabra común (he, am, os): exigir punto o mayúscula */
+      var bk=book.replace(/\.$/,'');
+      if(bk.length<=3&&book.indexOf('.')<0&&bk===bk.toLowerCase()&&!/^(sal|prov|mt|jn|lc|mc|ap|ro|ef|col|tit|jud|est|job|rut)$/.test(bk))return m;
+      lastBook=bibCanon(book);lastChap=+c1;return bibSpan(m,bibRef(book,c1,v1,v2))}
+    if(bc){if((!inPar&&!sermon)||!lastBook)return m;lastChap=+bc;return bibSpan(m,bibRef(lastBook,bc,bv1,bv2))}
+    if(cv){if((!inPar&&!sermon)||!lastBook||!lastChap)return m;return bibSpan(m,bibRef(lastBook,lastChap,cv,null))}
     return m;
   });
+  if(sermon){
+    /* libro solo al final del nodo (cita partida por el formato): «<b>Salmo</b> 37:5» */
+    var bm=new RegExp('(?:^|[^\\wÁÉÍÓÚÜÑáéíóúüñ])('+BIBNAMES+')\\.?\\s*(?:(\\d+)\\s*[:.]?)?\\s*$','i').exec(t);
+    if(bm&&bibCanon(bm[1])!==lastBook||bm&&bm[2]){lastBook=bibCanon(bm[1]);if(bm[2])lastChap=+bm[2]}
+  }
+  if(ctx){ctx.lastBook=lastBook;ctx.lastChap=lastChap}
+  return out;
 }
 function manOpenVerse(ref){
   var m=/^(.+?)\s+(\d+):(\d+)(?:-(\d+))?$/.exec(ref); if(!m)return;
