@@ -1444,22 +1444,60 @@ function linkifySermon(t){
    El contexto (libro/capítulo) se arrastra entre nodos, para citas partidas
    por el formato, ej. <b>Salmo</b> 37:5. */
 function linkifySermonHtml(html){
-  if(typeof linkifyBib!=='function')return html;
+  if(typeof linkifyBib!=='function'||typeof BIBRE==='undefined')return html;
   var tpl=document.createElement('template');tpl.innerHTML=html;
   Array.prototype.slice.call(tpl.content.querySelectorAll('.bref')).forEach(function(sp){
     sp.parentNode.replaceChild(document.createTextNode(sp.textContent),sp)});
-  var nodes=[];
+  /* Texto completo unido: la cita puede venir partida en varios nodos por el
+     formato o al pegarla, ej. <span>Salmos 37:</span> <span>3-9</span> o
+     «Salmos 37: 3-9» con espacio tras los dos puntos. Se busca sobre el texto
+     unido y se envuelve cada tramo en su nodo. */
+  var nodes=[],full='';
   (function walk(node){Array.prototype.slice.call(node.childNodes).forEach(function(ch){
-    if(ch.nodeType===3){if(ch.nodeValue)nodes.push(ch)}
-    else if(ch.nodeType===1&&ch.tagName!=='A')walk(ch);
+    if(ch.nodeType===3){if(ch.nodeValue){nodes.push({n:ch,start:full.length});full+=ch.nodeValue}}
+    else if(ch.nodeType===1&&ch.tagName!=='A'&&ch.tagName!=='BR')walk(ch);
+    else if(ch.nodeType===1&&ch.tagName==='BR'){nodes.push({n:null,start:full.length});full+='\n'}
   })})(tpl.content);
-  var ctx={lastBook:null,lastChap:0};
-  nodes.forEach(function(n){
-    var linked=linkifyBib(esc(n.nodeValue),true,ctx);
-    if(linked===esc(n.nodeValue))return;
-    var t2=document.createElement('template');t2.innerHTML=linked;
-    n.parentNode.replaceChild(t2.content,n);
-  });
+  var matches=[],lastBook=null,lastChap=0,inPar=false,m;
+  BIBRE.lastIndex=0;
+  while((m=BIBRE.exec(full))!==null){
+    var paren=m[1],book=m[2],c1=m[3],v1=m[4],v2=m[5],bc=m[6],bv1=m[7],bv2=m[8],cv=m[9];
+    if(paren){inPar=(paren==='(');continue}
+    if(book){
+      var prev=m.index>0?full.charAt(m.index-1):'';
+      if(/[\wÁÉÍÓÚÜÑáéíóúüñ]/.test(prev))continue;
+      var bk=book.replace(/\.$/,'');
+      if(bk.length<=3&&book.indexOf('.')<0&&bk===bk.toLowerCase()&&!/^(sal|prov|mt|jn|lc|mc|ap|ro|ef|col|tit|jud|est|job|rut)$/.test(bk))continue;
+      lastBook=bibCanon(book);lastChap=+c1;
+      matches.push({start:m.index,end:m.index+m[0].length,ref:bibRef(book,c1,v1,v2)});
+    }else if(bc){
+      if(!lastBook)continue;
+      lastChap=+bc;
+      matches.push({start:m.index,end:m.index+m[0].length,ref:bibRef(lastBook,bc,bv1,bv2)});
+    }else if(cv){
+      if(!lastBook||!lastChap)continue;
+      matches.push({start:m.index,end:m.index+m[0].length,ref:bibRef(lastBook,lastChap,cv,null)});
+    }
+    if(BIBRE.lastIndex===m.index)BIBRE.lastIndex++;
+  }
+  /* Envolver de atrás hacia adelante para no mover los desplazamientos */
+  for(var i=matches.length-1;i>=0;i--){
+    var mt=matches[i];
+    for(var j=nodes.length-1;j>=0;j--){
+      var nd=nodes[j]; if(!nd.n)continue;
+      var nStart=nd.start,nEnd=nd.start+nd.n.nodeValue.length;
+      var s=Math.max(mt.start,nStart),e=Math.min(mt.end,nEnd);
+      if(s>=e)continue;
+      var node=nd.n,ls=s-nStart,le=e-nStart;
+      if(le<node.nodeValue.length)node.splitText(le);
+      var target=node;
+      if(ls>0)target=node.splitText(ls);
+      var sp=document.createElement('span');
+      sp.className='bref';sp.setAttribute('data-bref',mt.ref);
+      target.parentNode.replaceChild(sp,target);
+      sp.appendChild(target);
+    }
+  }
   return tpl.innerHTML;
 }
 /* Enlaza en vivo las citas dentro de un editor de sermón, conservando el cursor */
@@ -4256,6 +4294,10 @@ function manGoToNote(id){
   },160);
 }
 manUpdNotesCount();
+/* El enlazador de citas ya existe: re-enlazar la base y la lista de sermones
+   guardados, que se pintaron antes de que este script cargara. */
+if(typeof renderSermons==='function')renderSermons();
+if(typeof updDetected==='function')updDetected();
 </script>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
