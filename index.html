@@ -1008,7 +1008,7 @@ body.help-open{overflow:hidden}
 <button class="subtab" id="serTabPres" onclick="sermonTab('presentacion')">📖 Presentación</button>
 </div>
 <div class="subpanel active" id="ser-edicion">
-<div class="card"><div class="localhead"><h2>✍️ Mis sermones <span class="pill">Personales</span></h2><button class="addplus" id="sermonAddBtn" type="button" aria-label="Crear sermón" aria-expanded="false" title="Crear sermón" onclick="toggleSermonForm()">+</button></div>
+<div class="card"><div style="display:flex;justify-content:flex-start;margin-bottom:8px"><button class="btn ghost" onclick="newSermon()">+ Nuevo sermón</button></div><div class="localhead"><h2>✍️ Mis sermones <span class="pill">Personales</span></h2><button class="addplus" id="sermonAddBtn" type="button" aria-label="Crear sermón" aria-expanded="false" title="Crear sermón" onclick="toggleSermonForm()">+</button></div>
 <div id="sermonFormWrap" style="display:none">
 <h3 style="margin-top:16px;font-size:16px">Guardar en</h3>
 <div class="subtabs" style="margin-top:8px;margin-bottom:8px">
@@ -1041,7 +1041,7 @@ body.help-open{overflow:hidden}
 <label>Introducción</label><div id="sIntro" class="sermon-editor" contenteditable="true" data-placeholder="Escribe la introducción…"></div>
 <label>Desarrollo (puntos de argumento)</label><div id="sDev" class="sermon-editor" contenteditable="true" data-placeholder="Escribe el desarrollo…"></div>
 <label>Conclusión</label><div id="sConcl" class="sermon-editor" contenteditable="true" data-placeholder="Escribe la conclusión…"></div>
-<div class="row" style="margin-top:14px"><button class="btn teal" onclick="saveSermon()">💾 Guardar sermón</button><button class="btn ghost" onclick="newSermon()">+ Nuevo sermón</button></div>
+<div class="row" style="margin-top:14px"><button class="btn teal" onclick="saveSermon()">💾 Guardar sermón</button></div>
 <p class="mut" id="sermonMsg" style="margin-top:8px"></p>
 </div>
 </div>
