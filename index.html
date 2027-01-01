@@ -3490,7 +3490,7 @@ function renderPrayerReg(){
       var contestada=p.status==='contestada';
       return '<tr><td class="ptitle" data-label="Petición">'+esc(p.text)+'</td>'
       +'<td data-label="Fecha" style="white-space:nowrap"><input type="date" class="datein" aria-label="'+(contestada?'Fecha en que fue contestada':'Fecha de la petición')+'" value="'+(contestada?(p.fechaResp||p.fecha||''):(p.fecha||''))+'" onchange="'+(contestada?'setPrayerRespFecha':'setPrayerFecha')+'(\''+p.id+'\',this.value)">'
-      +(contestada&&p.fechaResp?'<div class="mut" style="font-size:12px;font-weight:400;white-space:normal">Contestada · pedida el '+fmtFecha(p.fecha)+'</div>':'<div class="mut" style="font-size:12px;font-weight:400;white-space:normal">'+prayerStatusLabel(p.status)+'</div>')+'</td>'
+      +(contestada&&p.fechaResp?'<div class="mut" style="font-size:12px;font-weight:400;white-space:normal">Contestada · pedida el '+fmtFecha(p.fecha)+'</div>':'')+'</td>'
       +'<td class="praystatcell" data-label="Status">'+prayerStatusSelect(p)+'</td>'
       +'<td data-label="Eliminar"><button class="btn ghost" onclick="deletePrayer(\''+p.id+'\')">🗑️ Eliminar</button></td></tr>'}).join('')
     +'</tbody></table>';
