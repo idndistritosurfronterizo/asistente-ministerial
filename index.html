@@ -677,6 +677,14 @@ body.biblia-mode #barTitle{display:none}
 .sermon-toolbar label{margin:0!important;font-size:11px!important}
 .sermon-editor{width:100%;min-height:110px;border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;font-size:16px;line-height:1.65;background:var(--bg);color:var(--ink);overflow-wrap:break-word}
 .sermon-editor:focus{outline:2px solid var(--teal);outline-offset:1px}
+.sermon-atpop{position:fixed;z-index:1200;background:var(--card);color:var(--ink);border:1.5px solid var(--teal);border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.28);max-height:46vh;overflow:auto;padding:6px;display:none}
+.sermon-atpop.open{display:block}
+.sermon-atpop .athead{font-size:12.5px;font-weight:800;color:var(--mut);padding:6px 9px 4px}
+.sermon-atpop .atmsg{font-size:14px;color:var(--mut);padding:8px 9px;line-height:1.5}
+.sermon-atitem{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:10px;padding:9px;color:var(--ink);cursor:pointer;font:inherit}
+.sermon-atitem b{color:#0a7c74;display:block;font-size:15px}
+.sermon-atitem span{display:block;font-size:14px;line-height:1.5;margin-top:2px}
+.sermon-atitem:hover,.sermon-atitem.sel{background:var(--teal2)}
 .sermon-editor:empty:before{content:attr(data-placeholder);color:var(--mut)}
 #sDev{min-height:150px}
 #helpFab{position:fixed;right:14px;bottom:16px;z-index:60;width:58px;height:58px;border-radius:50%;border:2px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:0;overflow:hidden;cursor:pointer;background:#123}
@@ -1038,6 +1046,7 @@ body.help-open{overflow:hidden}
 <button type="button" onmousedown="event.preventDefault()" onclick="sermonFmt('insertUnorderedList')">• Lista</button>
 <button type="button" onmousedown="event.preventDefault()" onclick="sermonFmt('removeFormat')">Quitar formato</button>
 </div>
+<p class="mut" style="margin:12px 0 0">¿No recuerdas la cita? Escribe <b>@</b> y parte del versículo (ej. <b>@deleitate asimismo</b>) y elige la coincidencia: se inserta la cita enlazada.</p>
 <label>Introducción</label><div id="sIntro" class="sermon-editor" contenteditable="true" data-placeholder="Escribe la introducción…"></div>
 <label>Desarrollo (puntos de argumento)</label><div id="sDev" class="sermon-editor" contenteditable="true" data-placeholder="Escribe el desarrollo…"></div>
 <label>Conclusión</label><div id="sConcl" class="sermon-editor" contenteditable="true" data-placeholder="Escribe la conclusión…"></div>
@@ -1608,6 +1617,151 @@ function renderPredicas(){
     return '<tr><td class="ptitle" data-label="Título">'+esc(x?x.title:'(Sermón borrado)')+'</td><td data-label="Base Bíblica">'+esc(x?x.base:'—')+'</td><td data-label="Tema">'+esc(tema)+'</td><td data-label="Iglesia">'+esc(p.iglesia||'—')+'</td><td data-label="Lugar">'+esc(p.lugar||'—')+'</td><td data-label="Fecha"><input type="date" class="datein" aria-label="Fecha de la prédica" value="'+(p.fecha||'')+'" onchange="setPredicaFecha(\''+p.id+'\',this.value)"></td><td class="predact">'+ver+'<button class="btn ghost delbtn" onclick="deletePredica(\''+p.id+'\')" aria-label="Borrar este registro">Borrar</button></td></tr>'}).join('')
     +'</tbody></table>';
 }
+
+/* ===== Buscar versículo con @ en Edición de sermones =====
+   Escribir @ + parte del texto (ej. @deleitate asimismo) abre una ventana
+   con las coincidencias en la Biblia cargada (la versión elegida: módulo
+   local si está cargado, o la versión conectada). Al elegir una, el
+   @texto se reemplaza por la cita enlazada, ej. (Salmos 37:4). */
+var sermonAt={ed:null,node:null,start:0,end:0,query:'',seq:0,items:[],sel:0,timer:null};
+function sermonAtPopEl(){
+  var pop=document.getElementById('sermonAtPop');
+  if(!pop){pop=document.createElement('div');pop.id='sermonAtPop';pop.className='sermon-atpop';pop.setAttribute('role','listbox');document.body.appendChild(pop)}
+  return pop;
+}
+function sermonAtClose(){
+  var pop=document.getElementById('sermonAtPop');if(pop)pop.classList.remove('open');
+  sermonAt.ed=null;sermonAt.node=null;sermonAt.items=[];sermonAt.seq++;
+  clearTimeout(sermonAt.timer);
+}
+function sermonAtPlace(){
+  var pop=sermonAtPopEl(),r=null;
+  try{var sel=window.getSelection();if(sel&&sel.rangeCount)r=sel.getRangeAt(0).getBoundingClientRect()}catch(e){}
+  var w=Math.min(430,window.innerWidth-16);
+  pop.style.width=w+'px';
+  var x=r?Math.max(8,Math.min(r.left,window.innerWidth-w-8)):8;
+  pop.style.left=x+'px';
+  var below=r?r.bottom+6:80;
+  pop.style.top=below+'px';
+  var h=pop.offsetHeight||0;
+  if(r&&below+h>window.innerHeight-8&&r.top-h-6>8)pop.style.top=(r.top-h-6)+'px';
+}
+function sermonAtShow(html){
+  var pop=sermonAtPopEl();
+  pop.innerHTML='<div class="athead">📖 Versículos que coinciden — toca uno para insertar su cita</div>'+html;
+  pop.classList.add('open');sermonAtPlace();
+}
+function sermonAtNorm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
+function sermonAtRef(ref){
+  var p=(typeof parseRef==='function')?parseRef(ref):null;
+  if(p&&p.verse){var bk=bookById(p.book);if(bk)return bk.name+' '+p.chap+':'+p.verse}
+  return String(ref||'').trim();
+}
+function sermonAtCandidates(q){
+  var words=q.split(/\s+/).filter(Boolean),out=[],seen={};
+  function push(s){s=s.trim();if(s.length>=3&&!seen[sermonAtNorm(s)]){seen[sermonAtNorm(s)]=1;out.push(s)}}
+  push(q);
+  for(var i=1;i<words.length-1;i++)push(words.slice(i).join(' '));
+  for(var j=words.length-1;j>=2;j--)push(words.slice(0,j).join(' '));
+  return out.slice(0,6);
+}
+function sermonAtSearchOnce(q){
+  if(typeof isLocalVer==='function'&&isLocalVer(curVer)){
+    /* Módulo local: las vocales van como comodín para que «deleitate»
+       encuentre «Deléitate» aunque se escriba sin acentos. */
+    return bibLocalDb(curVer).then(function(db){
+      var pat='%'+q.replace(/[\\%_]/g,'\\$&').replace(/[aeiouáéíóúü]/gi,'_')+'%';
+      var rows=bibRows(db,"SELECT Book,Chapter,Verse,Scripture FROM Bible WHERE Scripture LIKE ? ESCAPE '\\' LIMIT 40",[pat]);
+      return rows.map(function(r){var bk=bookById(+r.Book);return{reference:(bk?bk.name:'Libro '+r.Book)+' '+r.Chapter+':'+r.Verse,text:bibCleanVerse(r.Scripture)}});
+    });
+  }
+  return apiGet('/bibles/'+curVer+'/search?query='+encodeURIComponent(q)+'&limit=20')
+    .then(function(d){return (d&&d.verses)||[]});
+}
+function sermonAtSearch(){
+  var q=sermonAt.query,seq=++sermonAt.seq;
+  if(q.length<3){sermonAtShow('<div class="atmsg">Sigue escribiendo parte del versículo…</div>');return}
+  sermonAtShow('<div class="atmsg">Buscando «'+esc(q)+'» en '+(typeof verObj==='function'?esc(verObj().name):'la Biblia cargada')+'…</div>');
+  var cands=sermonAtCandidates(q),found=[],seen={};
+  function next(i){
+    if(seq!==sermonAt.seq||!sermonAt.ed)return;
+    if(found.length>=10||i>=cands.length){
+      if(!found.length){sermonAtShow('<div class="atmsg">Sin coincidencias para «'+esc(q)+'». Prueba con menos palabras o con otra parte del versículo.</div>');return}
+      var nq=sermonAtNorm(q);
+      found.sort(function(a,b){return (sermonAtNorm(b.text).indexOf(nq)>=0)-(sermonAtNorm(a.text).indexOf(nq)>=0)});
+      sermonAt.items=found.slice(0,10);sermonAt.sel=0;
+      sermonAtShow(sermonAt.items.map(function(it,ix){
+        return '<button type="button" class="sermon-atitem'+(ix===0?' sel':'')+'" data-ix="'+ix+'"><b>'+esc(it.ref)+'</b><span>'+esc(it.text)+'</span></button>';
+      }).join(''));
+      Array.prototype.forEach.call(document.querySelectorAll('#sermonAtPop .sermon-atitem'),function(btn){
+        btn.addEventListener('mousedown',function(e){e.preventDefault()});
+        btn.addEventListener('click',function(){sermonAtPick(+btn.getAttribute('data-ix'))});
+      });
+      return;
+    }
+    sermonAtSearchOnce(cands[i]).then(function(vs){
+      (vs||[]).forEach(function(v){
+        var ref=sermonAtRef(v.reference||'');if(!ref||seen[ref])return;seen[ref]=1;
+        found.push({ref:ref,text:String(v.text||'').replace(/\s+/g,' ').trim()});
+      });
+      next(i+1);
+    }).catch(function(){next(i+1)});
+  }
+  next(0);
+}
+function sermonAtPick(ix){
+  var it=sermonAt.items[ix],ed=sermonAt.ed,node=sermonAt.node;
+  if(!it||!ed||!node||!ed.contains(node)){sermonAtClose();return}
+  var start=sermonAt.start,end=Math.min(sermonAt.end,node.nodeValue.length);
+  var insert='('+it.ref+') ';
+  node.nodeValue=node.nodeValue.slice(0,start)+insert+node.nodeValue.slice(end);
+  sermonAtClose();
+  ed.focus();
+  var sel=window.getSelection(),r=document.createRange();
+  r.setStart(node,start+insert.length);r.collapse(true);
+  sel.removeAllRanges();sel.addRange(r);
+  sermonLinkifyEditor(ed);
+  sermonSaveRange();
+}
+function sermonAtDetect(ed){
+  var sel=window.getSelection();
+  if(!sel||!sel.rangeCount||!sel.isCollapsed){if(sermonAt.ed===ed)sermonAtClose();return}
+  var r=sel.getRangeAt(0),node=r.startContainer;
+  if(node.nodeType!==3||!ed.contains(node)){if(sermonAt.ed===ed)sermonAtClose();return}
+  var before=node.nodeValue.slice(0,r.startOffset);
+  var m=before.match(/(^|[\s(«"“])@([^\n@]{0,80})$/);
+  if(!m){if(sermonAt.ed===ed)sermonAtClose();return}
+  var query=m[2].trim();
+  sermonAt.ed=ed;sermonAt.node=node;
+  sermonAt.start=r.startOffset-m[2].length-1;sermonAt.end=r.startOffset;
+  if(query!==sermonAt.query||!document.getElementById('sermonAtPop')||!document.getElementById('sermonAtPop').classList.contains('open')){
+    sermonAt.query=query;
+    clearTimeout(sermonAt.timer);
+    sermonAt.timer=setTimeout(sermonAtSearch,query.length>=3?450:60);
+  }else sermonAtPlace();
+}
+function sermonAtInit(ed){
+  ed.addEventListener('input',function(){sermonAtDetect(ed)});
+  ed.addEventListener('keyup',function(e){if(['ArrowDown','ArrowUp','Enter','Escape'].indexOf(e.key)<0)sermonAtDetect(ed)});
+  ed.addEventListener('keydown',function(e){
+    if(sermonAt.ed!==ed)return;
+    if(e.key==='Escape'){e.preventDefault();sermonAtClose()}
+    else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      if(!sermonAt.items.length)return;
+      e.preventDefault();
+      sermonAt.sel=(sermonAt.sel+(e.key==='ArrowDown'?1:-1)+sermonAt.items.length)%sermonAt.items.length;
+      Array.prototype.forEach.call(document.querySelectorAll('#sermonAtPop .sermon-atitem'),function(btn,ix){
+        btn.classList.toggle('sel',ix===sermonAt.sel);
+        if(ix===sermonAt.sel)btn.scrollIntoView({block:'nearest'});
+      });
+    }
+    else if(e.key==='Enter'&&sermonAt.items.length){e.preventDefault();sermonAtPick(sermonAt.sel)}
+  });
+  ed.addEventListener('blur',function(){setTimeout(function(){if(sermonAt.ed===ed)sermonAtClose()},250)});
+}
+document.addEventListener('mousedown',function(e){
+  if(sermonAt.ed&&!e.target.closest('#sermonAtPop')&&!e.target.closest('.sermon-editor'))sermonAtClose();
+});
 function initSermons(){
   fillTopics(); renderTopicMgr(); renderSermons(); fillPresSel(); fillRegSel(); renderPredicas();
   document.getElementById('sBase').addEventListener('input',updDetected);
@@ -1616,9 +1770,10 @@ function initSermons(){
     var timer=null,composing=false;
     ed.addEventListener('compositionstart',function(){composing=true});
     ed.addEventListener('compositionend',function(){composing=false});
+    sermonAtInit(ed);
     ed.addEventListener('input',function(){
       clearTimeout(timer);
-      timer=setTimeout(function(){if(!composing)sermonLinkifyEditor(ed)},900);
+      timer=setTimeout(function(){if(!composing&&sermonAt.ed!==ed)sermonLinkifyEditor(ed)},900);
     });
     ed.addEventListener('blur',function(){clearTimeout(timer);sermonLinkifyEditor(ed)});
   });
