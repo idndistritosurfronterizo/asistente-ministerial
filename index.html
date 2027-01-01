@@ -200,8 +200,9 @@ textarea{min-height:90px} label{font-size:13px;font-weight:700;display:block;mar
 .hymn-present-btn span{font-size:22px;line-height:1}
 /* Presentación: un párrafo o coro por pantalla, avance deslizando hacia abajo */
 .hymn-present{position:fixed;inset:0;z-index:90;background:#fff;color:#111}
-.hymn-present-slides{height:100dvh;overflow-y:auto;scroll-snap-type:y proximity;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.hymn-slide{min-height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:72px 14px 84px;width:100%}
+.hymn-present-slides{height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:none}
+.hymn-slide{height:100dvh;max-height:100dvh;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:72px 14px 84px;width:100%}
+.hymn-present-nav{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2;width:52px;height:52px;min-height:52px;border:0;border-radius:50%;background:rgba(0,0,0,.06);color:#111;font-size:24px;cursor:pointer}.hymn-present-prev{left:14px}.hymn-present-next{right:14px}.hymn-present-nav:disabled{opacity:.25;cursor:default}
 .hymn-slide-title{font-family:Georgia,'Times New Roman',serif;font-size:clamp(30px,9vw,46px);font-weight:700;line-height:1.18;text-transform:uppercase;margin-bottom:34px;max-width:760px}
 .hymn-slide .etag{font-family:Georgia,'Times New Roman',serif;font-size:clamp(27px,7.5vw,36px);font-weight:700;margin-bottom:28px}
 .hymn-slide p{font-size:var(--hymn-present-font,32px);line-height:1.5;margin:0 auto 16px;max-width:780px;overflow-wrap:break-word}
@@ -956,7 +957,7 @@ body.help-open{overflow:hidden}
 </div>
 <div id="hymnPresent" class="hymn-present" style="display:none" role="dialog" aria-modal="true" aria-label="Presentación del himno">
 <button class="hymn-present-close" onclick="closeHymnPresentation()" aria-label="Salir de la presentación">✕</button>
-<div id="hymnPresentSlides" class="hymn-present-slides" onscroll="updHymnPresentHint()"></div>
+<div id="hymnPresentSlides" class="hymn-present-slides"></div><button class="hymn-present-nav hymn-present-prev" id="hymnPresentPrev" onclick="hymnPresentGo(-1)" aria-label="Párrafo o coro anterior">↑</button><button class="hymn-present-nav hymn-present-next" id="hymnPresentNext" onclick="hymnPresentGo(1)" aria-label="Párrafo o coro siguiente">↓</button>
 <div id="hymnPresentHint" class="hymn-present-hint"></div>
 </div>
 </section>
@@ -1198,7 +1199,7 @@ body.help-open{overflow:hidden}
 <div class="card"><h2>🙏 Oración</h2>
 <div class="prayeraddrow"><input id="prayerInput" placeholder="Nueva petición…" aria-label="Nueva petición"><button class="btn teal prayeraddbtn" id="prayerAddBtn" onclick="addPrayer()">Agregar</button><button class="btn ghost prayercancel" id="prayerCancelBtn" style="display:none" onclick="cancelPrayerEdit()">Cancelar</button></div>
 <p class="mut" id="prayerMsg" style="margin-top:8px"></p>
-<div id="prayerList" class="list" style="margin-top:12px"></div>
+<div id="prayerListWrap" style="display:none"><div id="prayerList" class="list" style="margin-top:12px"></div><button class="btn ghost" id="prayerDoneBtn" style="margin-top:12px" onclick="finishPrayers()">Terminar</button></div>
 </div>
 </div>
 <div class="subpanel" id="pray-registro">
@@ -3011,10 +3012,14 @@ if(choruses.length===1){blocks.forEach(function(s){if(isHymnChorus(s))return;pus
 else{blocks.forEach(push);if(choruses.length&&seq.length&&seq[seq.length-1].etiqueta!=='Coro')push(choruses[0])}
 return seq}
 function renderHymnData(d){curHymnData=d;var title=d.titulo||hymnTitle(d.numero);document.getElementById('hdNum').textContent='Himno '+d.numero;document.getElementById('hdTitle').textContent=d.numero+' - '+title;document.getElementById('hdTopTitle').textContent=d.numero+' - '+title;var body=document.getElementById('hdBody');body.innerHTML=hymnSequence(d).map(function(s){return '<div class="stanza"><div class="etag">'+esc(s.etiqueta)+'</div>'+s.lineas.map(function(l){return '<p>'+esc(l)+'</p>'}).join('')+'</div>'}).join('');applyHymnFont();updHymnFavBtn();document.getElementById('hdPrev').disabled=d.numero<=1;document.getElementById('hdNext').disabled=d.numero>=424;document.getElementById('hdPresentBtn').disabled=false}
-function openHymnPresentation(){if(!curHymnData)return;var d=curHymnData;var title=d.titulo||hymnTitle(d.numero);var seq=hymnSequence(d);document.getElementById('hymnPresentSlides').innerHTML=seq.map(function(s,i){var chars=s.lineas.join(' ').length;var cls=s.lineas.length>9||chars>340?' verylong':(s.lineas.length>6||chars>240||(i===0&&s.lineas.length>5)?' long':'');return '<section class="hymn-slide'+cls+'">'+(i===0?'<div class="hymn-slide-title">'+esc(d.numero+' - '+title)+'</div>':'')+'<div class="etag">'+esc(s.etiqueta)+'</div>'+s.lineas.map(function(l){return '<p>'+esc(l)+'</p>'}).join('')+'</section>'}).join('');var ov=document.getElementById('hymnPresent');ov.style.display='block';document.body.style.overflow='hidden';var sc=document.getElementById('hymnPresentSlides');sc.scrollTop=0;updHymnPresentHint();if(ov.requestFullscreen){try{var pr=ov.requestFullscreen({navigationUI:'hide'});if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}}
+var hymnPresentSeq=[],hymnPresentIdx=0,hymnPresentTitle='';
+function renderHymnPresentSlide(){var box=document.getElementById('hymnPresentSlides');var hint=document.getElementById('hymnPresentHint');if(!box)return;var s=hymnPresentSeq[hymnPresentIdx];if(!s){box.innerHTML='';if(hint)hint.textContent='';return}var chars=s.lineas.join(' ').length;var cls=s.lineas.length>9||chars>340?' verylong':(s.lineas.length>6||chars>240||(hymnPresentIdx===0&&s.lineas.length>5)?' long':'');box.innerHTML='<section class="hymn-slide'+cls+'">'+(hymnPresentIdx===0?'<div class="hymn-slide-title">'+esc(hymnPresentTitle)+'</div>':'')+'<div class="etag">'+esc(s.etiqueta)+'</div>'+s.lineas.map(function(l){return '<p>'+esc(l)+'</p>'}).join('')+'</section>';if(hint)hint.textContent=(hymnPresentIdx+1)+' / '+hymnPresentSeq.length+(hymnPresentIdx<hymnPresentSeq.length-1?' · Desliza ↓':'');var pv=document.getElementById('hymnPresentPrev'),nx=document.getElementById('hymnPresentNext');if(pv)pv.disabled=hymnPresentIdx<=0;if(nx)nx.disabled=hymnPresentIdx>=hymnPresentSeq.length-1}
+function hymnPresentGo(dir){var n=hymnPresentIdx+dir;if(n<0||n>=hymnPresentSeq.length)return;hymnPresentIdx=n;renderHymnPresentSlide()}
+function openHymnPresentation(){if(!curHymnData)return;var d=curHymnData;var title=d.titulo||hymnTitle(d.numero);hymnPresentSeq=hymnSequence(d);hymnPresentIdx=0;hymnPresentTitle=d.numero+' - '+title;var ov=document.getElementById('hymnPresent');ov.style.display='block';document.body.style.overflow='hidden';renderHymnPresentSlide();if(ov.requestFullscreen){try{var pr=ov.requestFullscreen({navigationUI:'hide'});if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}}
 function closeHymnPresentation(){var ov=document.getElementById('hymnPresent');if(!ov||ov.style.display==='none')return;ov.style.display='none';document.body.style.overflow='';if(document.fullscreenElement&&document.exitFullscreen){try{var pr=document.exitFullscreen();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}}
-function updHymnPresentHint(){var sc=document.getElementById('hymnPresentSlides');var hint=document.getElementById('hymnPresentHint');if(!sc||!hint)return;var slides=sc.querySelectorAll('.hymn-slide');if(!slides.length){hint.textContent='';return}var idx=0;var best=1e12;for(var i=0;i<slides.length;i++){var dist=Math.abs(slides[i].offsetTop-sc.scrollTop);if(dist<best){best=dist;idx=i}}hint.textContent=(idx+1)+' / '+slides.length+(idx<slides.length-1?' · Desliza hacia abajo ↓':'')}
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closeHymnPresentation()});
+function updHymnPresentHint(){renderHymnPresentSlide()}
+document.addEventListener('keydown',function(e){var ov=document.getElementById('hymnPresent');if(!ov||ov.style.display==='none')return;if(e.key==='Escape')closeHymnPresentation();else if(e.key==='ArrowDown'||e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();hymnPresentGo(1)}else if(e.key==='ArrowUp'||e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();hymnPresentGo(-1)}});
+(function(){var ov=document.getElementById('hymnPresent');if(!ov)return;var y0=null,x0=null;ov.addEventListener('touchstart',function(e){if(e.touches.length!==1)return;y0=e.touches[0].clientY;x0=e.touches[0].clientX},{passive:true});ov.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});ov.addEventListener('touchend',function(e){if(y0===null||!e.changedTouches.length)return;var dy=e.changedTouches[0].clientY-y0,dx=e.changedTouches[0].clientX-x0;y0=x0=null;if(Math.abs(dy)<42&&Math.abs(dx)<42)return;if(Math.abs(dy)>=Math.abs(dx))hymnPresentGo(dy<0?1:-1);else hymnPresentGo(dx<0?1:-1)},{passive:true});ov.addEventListener('wheel',function(e){e.preventDefault()},{passive:false})})();
 function openHymn(n){if(n<1||n>424)return;closeHymnPresentation();curHymn=n;curHymnData=null;document.getElementById('himnario').classList.add('hymn-open');document.getElementById('hymnListView').style.display='none';document.getElementById('hymnDetail').style.display='block';window.scrollTo({top:0,behavior:'smooth'});document.getElementById('hdNum').textContent='Himno '+n;document.getElementById('hdTitle').textContent=n+' - '+hymnTitle(n);document.getElementById('hdTopTitle').textContent=n+' - '+hymnTitle(n);document.getElementById('hdPresentBtn').disabled=true;updHymnFavBtn();applyHymnFont();document.getElementById('hdPrev').disabled=n<=1;document.getElementById('hdNext').disabled=n>=424;if(hymnCache[n]){renderHymnData(hymnCache[n]);return}document.getElementById('hdBody').innerHTML='<p style="color:#777">Cargando la letra…</p>';fetch(PROXY+'/himno/'+n).then(function(r){if(!r.ok)throw new Error('http');return r.json()}).then(function(d){if(!d||!d.estrofas)throw new Error('api');hymnCache[n]=d;lsSet('pn_hymn_cache',hymnCache);if(curHymn===n)renderHymnData(d)}).catch(function(){if(curHymn===n)document.getElementById('hdBody').innerHTML='<p style="color:#777">Sin conexión: este himno todavía no está guardado en tu dispositivo. Conéctate una vez para abrirlo y quedará guardado para releerlo sin internet. <a href="#" onclick="openHymn('+n+');return false">Reintentar</a>.</p>'})}
 function closeHymn(){closeHymnPresentation();curHymnData=null;document.getElementById('himnario').classList.remove('hymn-open');document.getElementById('hymnDetail').style.display='none';document.getElementById('hymnListView').style.display='block';renderHymns();window.scrollTo({top:0,behavior:'smooth'})}
 renderHymns();document.getElementById('hymnSearch').addEventListener('input',renderHymns);
@@ -3376,7 +3381,9 @@ var PRAYERS=lsGet('pn_prayers',[]);
 if(!Array.isArray(PRAYERS))PRAYERS=[];
 /* Arranque limpio: retira solo las peticiones de ejemplo exactas de versiones anteriores; conserva las reales del dispositivo. */
 (function(){var antes=PRAYERS.length;PRAYERS=PRAYERS.filter(function(x){return !((x.id==='pr1'&&x.text==='Por la familia que visitamos el martes')||(x.id==='pr2'&&x.text==='Por la Reunión Pastoral del 15 de diciembre'))});if(PRAYERS.length!==antes)lsSet('pn_prayers',PRAYERS)})();
-var editingPrayerId=null;
+var editingPrayerId=null;var prayersExpanded=false;
+function setPrayersExpanded(v){prayersExpanded=!!v;var w=document.getElementById('prayerListWrap');if(w)w.style.display=prayersExpanded?'block':'none'}
+function finishPrayers(){cancelPrayerEdit();setPrayersExpanded(false);prayerMsg('')}
 function prayerTab(t){
   document.getElementById('pray-peticiones').classList.toggle('active',t==='peticiones');
   document.getElementById('pray-registro').classList.toggle('active',t==='registro');
@@ -3386,24 +3393,25 @@ function prayerTab(t){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function prayerMsg(t){var el=document.getElementById('prayerMsg');if(el)el.textContent=t}
-function prayerStatusLabel(s){return s==='contestada'?'Contestada':'En seguimiento'}
+function prayerStatusLabel(s){return s==='contestada'?'Contestada':'En proceso'}
 function findPrayer(id){for(var i=0;i<PRAYERS.length;i++)if(PRAYERS[i].id===id)return PRAYERS[i];return null}
 function addPrayer(){
   var inp=document.getElementById('prayerInput'), v=inp.value.trim();
+  if(!v&&!editingPrayerId){setPrayersExpanded(true);renderPrayers();prayerMsg(PRAYERS.length?'Tus peticiones:':'Todavía no tienes peticiones. Escribe la primera arriba y toca «Agregar».');return}
   if(!v){prayerMsg('Escribe primero la petición.');return}
   if(editingPrayerId){
     var p=findPrayer(editingPrayerId);
-    if(p){p.text=v;lsSet('pn_prayers',PRAYERS);prayerMsg('Petición actualizada.')}
-    cancelPrayerEdit();
+    if(p){p.text=v;lsSet('pn_prayers',PRAYERS)}
+    cancelPrayerEdit();setPrayersExpanded(false);prayerMsg('Petición actualizada.');
   }else{
     PRAYERS.unshift({id:'pr'+Date.now(),text:v,fecha:isoDaysAgo(0),status:'seguimiento'});
     lsSet('pn_prayers',PRAYERS);
-    inp.value=''; prayerMsg('Petición agregada, en seguimiento.');
+    inp.value=''; setPrayersExpanded(true); prayerMsg('Petición agregada, en proceso.');
   }
   renderPrayers();
 }
 function editPrayer(id){
-  var p=findPrayer(id); if(!p)return;
+  var p=findPrayer(id); if(!p)return; prayerTab('peticiones'); setPrayersExpanded(true);
   editingPrayerId=id;
   var inp=document.getElementById('prayerInput');
   inp.value=p.text;
@@ -3433,8 +3441,8 @@ function setPrayerStatus(id,status){
   else p.fechaResp='';
   lsSet('pn_prayers',PRAYERS);
   prayerMsg(p.status==='contestada'
-    ? '«'+p.text+'» fue contestada: pasó a la pestaña Registro.'
-    : '«'+p.text+'» volvió a En seguimiento, en la pestaña Peticiones.');
+    ? '«'+p.text+'» fue contestada.'
+    : '«'+p.text+'» volvió a En proceso.');
   renderPrayers();
 }
 function setPrayerFecha(id,value){
@@ -3453,38 +3461,42 @@ function setPrayerRespFecha(id,value){
 }
 function prayerStatusSelect(p){
   return '<select aria-label="Status de la petición" onchange="setPrayerStatus(\''+p.id+'\',this.value)">'
-    +'<option value="seguimiento"'+(p.status!=='contestada'?' selected':'')+'>En seguimiento</option>'
+    +'<option value="seguimiento"'+(p.status!=='contestada'?' selected':'')+'>En proceso</option>'
     +'<option value="contestada"'+(p.status==='contestada'?' selected':'')+'>Contestada</option></select>';
 }
 function renderPrayers(){
   var box=document.getElementById('prayerList'); if(!box)return;
   var activas=PRAYERS.filter(function(p){return p.status!=='contestada'});
   if(!PRAYERS.length){box.innerHTML='<p class="mut">Todavía no tienes peticiones. Escribe la primera arriba y toca «Agregar».</p>'}
-  else if(!activas.length){box.innerHTML='<p class="mut">No tienes peticiones en seguimiento: todas fueron contestadas y están en la pestaña Registro. 🙌</p>'}
+  else if(!activas.length){box.innerHTML='<p class="mut">No tienes peticiones en proceso: todas fueron contestadas y están en la pestaña Registro. 🙌</p>'}
   else box.innerHTML=activas.map(function(p){
     return '<div class="item prayitem"><h4>'+esc(p.text)+'</h4>'
-      +'<div class="praymeta"><span class="mut" style="font-size:13px">📅</span><input type="date" class="datein" aria-label="Fecha de la petición" value="'+(p.fecha||'')+'" onchange="setPrayerFecha(\''+p.id+'\',this.value)"><span class="praystat seg">🙏 En seguimiento</span></div>'
+      +'<div class="praymeta"><span class="mut" style="font-size:13px">📅</span><input type="date" class="datein" aria-label="Fecha de la petición" value="'+(p.fecha||'')+'" onchange="setPrayerFecha(\''+p.id+'\',this.value)"><span class="praystat seg">🙏 En proceso</span></div>'
       +'<div class="prayctrls">'+prayerStatusSelect(p)
       +'<button class="btn ghost" onclick="editPrayer(\''+p.id+'\')">✏️ Editar</button>'
       +'<button class="btn ghost" onclick="deletePrayer(\''+p.id+'\')">🗑️ Eliminar</button></div></div>'}).join('');
   var seg=PRAYERS.filter(function(p){return p.status!=='contestada'}).length;
   var conN=PRAYERS.length-seg;
   var home=document.getElementById('homePrayerTxt');
-  if(home)home.textContent=PRAYERS.length?(seg+' en seguimiento · '+conN+' contestada'+(conN===1?'':'s')+'.'):'Sin peticiones todavía.';
+  if(home)home.textContent=PRAYERS.length?(seg+' en proceso · '+conN+' contestada'+(conN===1?'':'s')+'.'):'Sin peticiones todavía.';
   renderPrayerReg();
 }
 function renderPrayerReg(){
   var box=document.getElementById('prayerRegList'); if(!box)return;
-  var rows=PRAYERS.filter(function(p){return p.status==='contestada'})
-    .slice().sort(function(a,b){return ((b.fechaResp||b.fecha)||'').localeCompare((a.fechaResp||a.fecha)||'')});
-  if(!rows.length){box.innerHTML='<p class="mut" style="margin-top:10px">Aún no hay peticiones contestadas. Cuando marques una como Contestada en la pestaña Peticiones, aparecerá aquí.</p>';return}
-  box.innerHTML='<table class="predtable praytable"><thead><tr><th>Petición</th><th>Fecha</th><th>Status</th></tr></thead><tbody>'
+  var rows=PRAYERS.slice().sort(function(a,b){return ((b.fecha||'')).localeCompare((a.fecha||''))});
+  if(!rows.length){box.innerHTML='<p class="mut" style="margin-top:10px">Aún no hay peticiones creadas.</p>';return}
+  box.innerHTML='<table class="predtable praytable"><thead><tr><th>Petición</th><th>Fecha</th><th>Status</th><th></th></tr></thead><tbody>'
     +rows.map(function(p){
-      return '<tr><td class="ptitle" data-label="Petición">'+esc(p.text)+'</td><td data-label="Fecha" style="white-space:nowrap"><input type="date" class="datein" aria-label="Fecha en que fue contestada" value="'+(p.fechaResp||p.fecha||'')+'" onchange="setPrayerRespFecha(\''+p.id+'\',this.value)">'+(p.fechaResp?'<div class="mut" style="font-size:12px;font-weight:400;white-space:normal">Contestada · pedida el '+fmtFecha(p.fecha)+'</div>':'')+'</td><td class="praystatcell" data-label="Status">'+prayerStatusSelect(p)+'</td></tr>'}).join('')
+      var contestada=p.status==='contestada';
+      return '<tr><td class="ptitle" data-label="Petición">'+esc(p.text)+'</td>'
+      +'<td data-label="Fecha" style="white-space:nowrap"><input type="date" class="datein" aria-label="'+(contestada?'Fecha en que fue contestada':'Fecha de la petición')+'" value="'+(contestada?(p.fechaResp||p.fecha||''):(p.fecha||''))+'" onchange="'+(contestada?'setPrayerRespFecha':'setPrayerFecha')+'(\''+p.id+'\',this.value)">'
+      +(contestada&&p.fechaResp?'<div class="mut" style="font-size:12px;font-weight:400;white-space:normal">Contestada · pedida el '+fmtFecha(p.fecha)+'</div>':'<div class="mut" style="font-size:12px;font-weight:400;white-space:normal">'+prayerStatusLabel(p.status)+'</div>')+'</td>'
+      +'<td class="praystatcell" data-label="Status">'+prayerStatusSelect(p)+'</td>'
+      +'<td data-label="Eliminar"><button class="btn ghost" onclick="deletePrayer(\''+p.id+'\')">🗑️ Eliminar</button></td></tr>'}).join('')
     +'</tbody></table>';
 }
 function initPrayers(){
-  renderPrayers();
+  cancelPrayerEdit();setPrayersExpanded(false);renderPrayers();
   var inp=document.getElementById('prayerInput');
   if(inp)inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addPrayer()}});
 }
@@ -5686,7 +5698,7 @@ function prayerAnswer(q){
   }):list.slice(0,12);
   if(!sel.length)return 'No encontré una petición de oración con «'+phrase+'».';
   return {text:'Tus peticiones de oración:',results:sel.slice(0,12).map(function(p){
-    return {title:p.text||'Petición',body:(p.fecha?fmtFecha(p.fecha)+' · ':'')+(p.status==='contestada'?'Contestada':'En seguimiento'),
+    return {title:p.text||'Petición',body:(p.fecha?fmtFecha(p.fecha)+' · ':'')+(p.status==='contestada'?'Contestada':'En proceso'),
       action:'Ir a Oración →',fn:function(){go('oracion');if(typeof renderPrayers==='function')renderPrayers()}};
   })};
 }
