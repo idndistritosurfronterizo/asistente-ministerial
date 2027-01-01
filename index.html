@@ -724,6 +724,7 @@ body.biblia-mode #barTitle{display:none}
 .help-form{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 body.help-open{overflow:hidden}
 }
+.bibsearch-grid{display:grid;grid-template-columns:1fr;gap:10px}.cmp-vers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.cmp-ver{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px;font-weight:700}.cmp-ver input{width:auto;margin-top:3px}.cmp-card{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:#fff}.cmp-card h4{margin:0 0 6px}.cmp-card p{margin:0;line-height:1.65}@media(max-width:560px){.cmp-vers{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -743,6 +744,8 @@ body.help-open{overflow:hidden}
 <button class="iconbtn" type="button" title="Sincronizar" aria-label="Sincronizar" onclick="go('cuenta')" style="margin-left:auto;font-size:17px;width:38px;min-width:38px">🔄</button>
 </div></header>
 <div class="bibmore" id="bibMoreMenu" role="menu" aria-label="Más opciones">
+<button id="subBuscarBtn" onclick="bibliaTab('buscar')">🔎 Buscar texto</button>
+<button id="subCompararBtn" onclick="bibliaTab('comparar')">⚖️ Comparar</button>
 <button id="subFavBtn" onclick="bibliaTab('favoritos')">⭐ Favoritos</button>
 <button id="subNotasBtn" onclick="bibliaTab('notas')">📝 Mis notas</button>
 </div>
@@ -830,6 +833,24 @@ body.help-open{overflow:hidden}
 <div class="chiprow" id="concChips"></div>
 <p class="mut" id="concMsg" style="margin-top:10px"></p>
 <div id="concResults" class="list" style="margin-top:10px"></div>
+</div>
+</div>
+<div class="subpanel" id="bib-buscar">
+<div class="card"><h2>🔎 Buscar texto</h2>
+<p class="mut" style="margin-top:4px">Escribe parte del versículo, aunque no recuerdes la cita. Busca en la versión elegida y también en tus módulos cargados en este aparato.</p>
+<label>Versión</label><select id="bibSearchVer" style="width:100%"></select>
+<div class="row" style="margin-top:10px"><input id="bibSearchInput" placeholder="Ej. todo lo puedo en Cristo que…" aria-label="Texto a buscar en la Biblia" onkeydown="if(event.key==='Enter')bibTextSearchRun()"><button class="btn teal" onclick="bibTextSearchRun()">Buscar</button></div>
+<p class="mut" id="bibSearchMsg" style="margin-top:10px"></p>
+<div id="bibSearchResults" class="list" style="margin-top:10px"></div>
+</div>
+</div>
+<div class="subpanel" id="bib-comparar">
+<div class="card"><h2>⚖️ Comparar textos</h2>
+<p class="mut" style="margin-top:4px">Escribe una cita y marca las Biblias que quieres ver lado a lado: versiones conectadas y módulos cargados en este aparato.</p>
+<div class="row" style="margin-top:10px"><input id="cmpRefInput" placeholder="Ej. Filipenses 4:13" aria-label="Cita a comparar" onkeydown="if(event.key==='Enter')bibCompareRun()"><button class="btn teal" onclick="bibCompareRun()">Comparar</button></div>
+<div class="cmp-vers" id="cmpVers"></div>
+<p class="mut" id="cmpMsg" style="margin-top:10px"></p>
+<div id="cmpResults"></div>
 </div>
 </div>
 <div class="subpanel" id="bib-favoritos">
@@ -1266,7 +1287,7 @@ function bibToggleMore(e){if(e)e.stopPropagation();var m=document.getElementById
 document.addEventListener('click',function(e){var m=document.getElementById('bibMoreMenu');if(m&&m.classList.contains('open')&&!e.target.closest('#bibMoreMenu')&&!e.target.closest('#bibMoreBtn'))bibCloseMore()});
 function bibToggleReaderTools(force){var t=document.getElementById('readerTools');if(!t)return;var open=(typeof force==='boolean')?force:!t.classList.contains('open');t.classList.toggle('open',open);if(open){var q=document.getElementById('readerQuick');if(q)q.classList.remove('open');t.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 function bibToggleQuick(force){var q=document.getElementById('readerQuick');if(!q)return;var open=(typeof force==='boolean')?force:!q.classList.contains('open');q.classList.toggle('open',open);if(open){var t=document.getElementById('readerTools');if(t)t.classList.remove('open');q.scrollIntoView({block:'nearest',behavior:'smooth'})}}
-function bibliaTab(t){var tabs={busqueda:['bib-busqueda','subBusqBtn'],plan:['bib-plan','subPlanBtn'],concordancia:['bib-concordancia','subConcBtn'],favoritos:['bib-favoritos','subFavBtn'],notas:['bib-notas','subNotasBtn'],estadisticas:['bib-estadisticas','subEstBtn']};Object.keys(tabs).forEach(function(k){var p=document.getElementById(tabs[k][0]),b=document.getElementById(tabs[k][1]);if(p)p.classList.toggle('active',k===t);if(b)b.classList.toggle('active',k===t)});var mb=document.getElementById('bibMoreBtn');if(mb)mb.classList.toggle('active',t==='favoritos'||t==='notas');bibCloseMore();if(t==='plan'&&typeof renderPlan==='function')renderPlan();if(t==='favoritos'&&typeof renderBibFavs==='function')renderBibFavs();if(t==='concordancia'&&typeof renderConcChips==='function')renderConcChips();if(t==='notas'&&typeof renderBibNotesRepo==='function')renderBibNotesRepo()}
+function bibliaTab(t){var tabs={busqueda:['bib-busqueda','subBusqBtn'],plan:['bib-plan','subPlanBtn'],concordancia:['bib-concordancia','subConcBtn'],buscar:['bib-buscar','subBuscarBtn'],comparar:['bib-comparar','subCompararBtn'],favoritos:['bib-favoritos','subFavBtn'],notas:['bib-notas','subNotasBtn'],estadisticas:['bib-estadisticas','subEstBtn']};Object.keys(tabs).forEach(function(k){var p=document.getElementById(tabs[k][0]),b=document.getElementById(tabs[k][1]);if(p)p.classList.toggle('active',k===t);if(b)b.classList.toggle('active',k===t)});var mb=document.getElementById('bibMoreBtn');if(mb)mb.classList.toggle('active',t==='favoritos'||t==='notas'||t==='buscar'||t==='comparar');bibCloseMore();if(t==='plan'&&typeof renderPlan==='function')renderPlan();if(t==='favoritos'&&typeof renderBibFavs==='function')renderBibFavs();if(t==='concordancia'&&typeof renderConcChips==='function')renderConcChips();if(t==='notas'&&typeof renderBibNotesRepo==='function')renderBibNotesRepo();if((t==='buscar'||t==='comparar')&&typeof bibSearchCompareInit==='function')bibSearchCompareInit(t)}
 function openVerse(r){document.getElementById('mRef').textContent=r;document.getElementById('mVer').textContent=verObj().name;var mt=document.getElementById('mText');document.getElementById('modal').classList.add('open');var p=parseRef(r);if(!p){mt.textContent='Abre el módulo de Biblia para leer este pasaje.';return}mt.textContent='Cargando…';getChapter(p.book,p.chap).then(function(d){var v=null;d.verses.forEach(function(x){if(x.verse===p.verse)v=x});mt.textContent=v?v.text:'Versículo no encontrado en esta versión.'}).catch(function(){mt.textContent='Sin conexión: no se pudo cargar el texto. Revisa tu internet e inténtalo de nuevo.'})}
 function closeModal(){document.getElementById('modal').classList.remove('open')}
 document.addEventListener('click',function(e){if(e.target.classList.contains('ref')) openVerse(e.target.dataset.ref)});
@@ -1712,7 +1733,7 @@ function sermonAtCandidates(q){
   if(words.length>3)push(words.slice(0,3).join(' '));
   return out.slice(0,6);
 }
-function sermonAtLocal(q){
+function sermonAtLocal(q,verId){
   /* Módulo local: se busca palabra por palabra (OR), no la frase pegada,
      porque el texto del módulo puede traer códigos Strong u otras marcas
      entre palabra y palabra («Todo<W3956> lo puedo…») y la frase exacta
@@ -1720,7 +1741,7 @@ function sermonAtLocal(q){
      Después cada versículo se puntúa ya limpio. */
   var keys=sermonAtKeys(q).slice(0,8);
   if(!keys.length)keys=sermonAtWords(q).slice(0,4);
-  return bibLocalDb(curVer).then(function(db){
+  return bibLocalDb(verId||curVer).then(function(db){
     var pats=keys.map(function(k){return '%'+k.replace(/[\\%_]/g,'\\$&').replace(/[aeiou]/g,'_')+'%'});
     var cond=pats.map(function(){return "Scripture LIKE ? ESCAPE '\\'"}).join(' OR ');
     var rank=pats.map(function(){return "(Scripture LIKE ? ESCAPE '\\')"}).join('+');
@@ -2815,11 +2836,86 @@ var CROSSREFS={'43-3-16':['Romanos 5:8','1 Juan 4:9','Juan 1:12','Efesios 2:8','
 var CROSS_THEMES=[['Salmos 119:105','Juan 5:39','2 Timoteo 3:16'],['Mateo 11:28','Juan 14:27','Filipenses 4:7'],['Romanos 8:28','Jeremías 29:11','Proverbios 3:5']];
 function showCrossRefs(book,chap,verse){var bk=bookById(book);var key=book+'-'+chap+'-'+verse;var refs=CROSSREFS[key];var vt='';if(curChapData&&curBook===book&&curChap===chap)curChapData.verses.forEach(function(x){if(x.verse===verse)vt=x.text});if(!refs||!refs.length){var ti=(book+chap+verse)%CROSS_THEMES.length;refs=CROSS_THEMES[ti]}document.getElementById('xrefTitle').textContent='🔗 Referencias cruzadas';document.getElementById('xrefVerse').innerHTML='<b>'+esc(bk.name+' '+chap+':'+verse)+'</b>'+(vt?'<br>“'+esc(vt)+'”':'');var box=document.getElementById('xrefList');box.innerHTML='<p class="mut">Cargando pasajes relacionados…</p>';document.getElementById('xrefModal').classList.add('open');Promise.all(refs.map(function(r){var p=parseRef(r);if(!p)return Promise.resolve({ref:r,text:''});return getChapter(p.book,p.chap).then(function(d){var tx='';d.verses.forEach(function(x){if(x.verse===p.verse)tx=x.text});return{ref:r,text:tx,book:p.book,chap:p.chap,verse:p.verse}}).catch(function(){return{ref:r,text:'',book:p.book,chap:p.chap,verse:p.verse}})})).then(function(list){box.innerHTML=list.map(function(it){return '<button type="button" class="xrefitem" onclick="goCrossRef('+it.book+','+it.chap+','+it.verse+')"><b>'+esc(it.ref)+'</b><span>'+esc(it.text||'Toca para leerlo en la Biblia')+'</span></button>'}).join('')})}
 function goCrossRef(b,c,v){document.getElementById('xrefModal').classList.remove('open');go('biblia');bibliaTab('busqueda');loadChapter(b,c,v)}
+
+/* ---------- BUSCADOR DE TEXTO Y COMPARADOR ---------- */
+function bibVerName(id){var all=allVersions();for(var i=0;i<all.length;i++)if(all[i].id===id)return all[i].name+(all[i].local?' (en este aparato)':'');return id}
+function bibSearchCompareInit(t){
+  var sel=document.getElementById('bibSearchVer');
+  if(sel){var cur=sel.value||curVer;sel.innerHTML=allVersions().map(function(v){return '<option value="'+esc(v.id)+'">'+esc(v.name+(v.local?' (en este aparato)':''))+'</option>'}).join('');sel.value=allVersions().some(function(v){return v.id===cur})?cur:curVer}
+  var box=document.getElementById('cmpVers');
+  if(box){var checked={};Array.prototype.forEach.call(box.querySelectorAll('input:checked'),function(c){checked[c.value]=1});
+    if(!Object.keys(checked).length){checked[curVer]=1;VERSIONS.slice(0,3).forEach(function(v){checked[v.id]=1});LOCAL_VERSIONS.forEach(function(v){checked[v.id]=1})}
+    box.innerHTML=allVersions().map(function(v){return '<label class="cmp-ver"><input type="checkbox" value="'+esc(v.id)+'"'+(checked[v.id]?' checked':'')+'><span>'+esc(v.name)+(v.local?'<br><small class="mut">Módulo en este aparato</small>':'')+'</span></label>'}).join('')}
+  var ref=document.getElementById('cmpRefInput');
+  if(t==='comparar'&&ref&&!ref.value.trim()){var bk=bookById(curBook);ref.value=(bk?bk.name:'Juan')+' '+curChap+':'+(hlVerse||1)}
+}
+function bibTextSearch(q,verId){
+  q=String(q||'').trim();verId=verId||curVer;
+  var found=[],seen={};
+  function add(vs,note){(vs||[]).forEach(function(v){var ref=sermonAtRef(v.reference||'');if(!ref||seen[ref])return;seen[ref]=1;var text=String(v.text||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();found.push({ref:ref,text:text,note:note||'',score:sermonAtScore(text,q)})});found.sort(function(a,b){return b.score-a.score})}
+  function best(){return found.length?found[0].score:0}
+  function done(){return found.filter(function(it){return it.score>=70}).slice(0,20)}
+  if(isLocalVer(verId))return sermonAtLocal(q,verId).then(function(vs){add(vs);return done()});
+  var cands=sermonAtCandidates(q);
+  function fallback(i){
+    var vers=['592420522e16049f-01','01c25b8715dbb632-01'].filter(function(v){return v!==verId});
+    if(i>=vers.length||sermonAtGood(best(),q))return Promise.resolve(done());
+    var keys=sermonAtKeys(q).join(' ')||q;
+    return sermonAtApi(vers[i],keys).then(function(vs){add(vs,vers[i]==='592420522e16049f-01'?'RV 1909':'NVI 2025');return fallback(i+1)}).catch(function(){return fallback(i+1)});
+  }
+  function next(i){
+    if(i>=cands.length||sermonAtGood(best(),q))return fallback(0);
+    return sermonAtApi(verId,cands[i]).then(function(vs){add(vs);return next(i+1)}).catch(function(){return next(i+1)});
+  }
+  return next(0);
+}
+function bibSearchItemHtml(it){
+  var p=parseRef(it.ref);
+  return '<div class="item"><h4>'+esc(it.ref)+(it.note?' <small class="mut">(encontrado en '+esc(it.note)+')</small>':'')+'</h4><p style="color:var(--ink)">'+esc(it.text)+'</p><div class="row" style="margin-top:8px">'+(p?'<button class="btn teal btnsm" onclick="goCrossRef('+p.book+','+p.chap+','+p.verse+')">Leer en contexto →</button>':'')+'<button class="btn ghost btnsm" onclick="bibCompareRef(\''+esc(it.ref).replace(/'/g,"\\'")+'\')">⚖️ Comparar</button></div></div>';
+}
+function bibTextSearchRun(){
+  var inp=document.getElementById('bibSearchInput'),sel=document.getElementById('bibSearchVer'),msg=document.getElementById('bibSearchMsg'),box=document.getElementById('bibSearchResults');
+  var q=(inp.value||'').trim(),verId=sel?sel.value:curVer;
+  if(q.length<3){msg.textContent='Escribe al menos 3 letras del versículo.';box.innerHTML='';return}
+  msg.textContent='Buscando «'+q+'» en '+bibVerName(verId)+'…';box.innerHTML='';
+  bibTextSearch(q,verId).then(function(items){
+    if(!items.length){msg.textContent='Sin coincidencias para «'+q+'». Prueba con las palabras más conocidas del versículo, aunque no sea la frase completa.';return}
+    msg.textContent=items.length+' resultado'+(items.length>1?'s':'')+' para «'+q+'» en '+bibVerName(verId)+'. El mejor primero.';
+    box.innerHTML=items.map(bibSearchItemHtml).join('');
+  }).catch(function(){msg.textContent='No se pudo buscar. Revisa tu conexión e inténtalo de nuevo.'});
+}
+function bibVerseInVersion(verId,b,c,v){
+  var pr=isLocalVer(verId)?bibLocalChapter(verId,b,c):apiGet('/bibles/'+verId+'/chapters/'+CODES[b-1]+'.'+c+'?content-type=text&include-verse-numbers=true').then(function(d){return parseContent(d.content)});
+  return pr.then(function(d){var tx='';(d.verses||[]).forEach(function(x){if(x.verse===v)tx=x.text});if(!tx)throw new Error('sin versículo');return tx});
+}
+function bibCompareRef(ref){
+  bibliaTab('comparar');
+  var inp=document.getElementById('cmpRefInput');if(inp)inp.value=ref;
+  bibCompareRun();
+}
+function bibCompareRun(){
+  var inp=document.getElementById('cmpRefInput'),msg=document.getElementById('cmpMsg'),box=document.getElementById('cmpResults');
+  var raw=(inp.value||'').trim(),p=parseRef(raw);
+  if(!p||!p.verse){msg.textContent='Escribe una cita con versículo, por ejemplo Filipenses 4:13.';box.innerHTML='';return}
+  var bk=bookById(p.book),ref=(bk?bk.name:'')+' '+p.chap+':'+p.verse;
+  var ids=Array.prototype.map.call(document.querySelectorAll('#cmpVers input:checked'),function(c){return c.value});
+  if(!ids.length){msg.textContent='Marca al menos una Biblia para comparar.';box.innerHTML='';return}
+  msg.textContent='Comparando '+ref+' en '+ids.length+' Biblia'+(ids.length>1?'s':'')+'…';box.innerHTML='';
+  Promise.all(ids.map(function(id){
+    return bibVerseInVersion(id,p.book,p.chap,p.verse).then(function(tx){return{id:id,text:tx}}).catch(function(){return{id:id,text:'',error:true}});
+  })).then(function(list){
+    var ok=list.filter(function(x){return x.text}).length;
+    msg.textContent=ref+' en '+ok+' de '+list.length+' Biblias.';
+    box.innerHTML=list.map(function(x){
+      return '<div class="cmp-card"><h4>'+esc(bibVerName(x.id))+'</h4>'+(x.text?'<p><b>'+esc(ref)+'</b> '+esc(x.text)+'</p>':'<p class="mut">No se pudo cargar este texto en esta versión.</p>')+'</div>';
+    }).join('')+'<button class="btn teal" style="width:100%;margin-top:12px" onclick="goCrossRef('+p.book+','+p.chap+','+p.verse+')">Leer en contexto →</button>';
+  });
+}
 /* ---------- 6) CONCORDANCIA ---------- */
 var CONC_INDEX={amor:['Juan 3:16','Romanos 5:8','1 Juan 4:8','1 Juan 4:9','1 Corintios 13:4','1 Corintios 13:13','Juan 15:13','Efesios 2:4'],fe:['Hebreos 11:1','Hebreos 11:6','Romanos 10:17','Marcos 11:22','Santiago 2:17','Gálatas 5:6','Mateo 17:20'],gracia:['Efesios 2:8','Romanos 3:24','Romanos 6:14','Tito 2:11','2 Corintios 12:9','Hebreos 4:16'],paz:['Juan 14:27','Filipenses 4:7','Isaías 26:3','Juan 16:33','Romanos 5:1','Colosenses 3:15'],esperanza:['Romanos 15:13','Jeremías 29:11','Hebreos 6:19','Romanos 5:5','Salmos 42:11'],salvacion:['Efesios 2:8','Hechos 4:12','Romanos 10:9','Tito 2:11','Juan 3:17','1 Pedro 1:9'],perdon:['1 Juan 1:9','Efesios 4:32','Colosenses 3:13','Salmos 103:12','Mateo 6:14','Lucas 6:37'],oracion:['Mateo 6:9','Filipenses 4:6','1 Tesalonicenses 5:17','Santiago 5:16','Jeremías 33:3','Juan 15:7'],gozo:['Filipenses 4:4','Nehemías 8:10','Juan 15:11','Romanos 15:13','Salmos 16:11','Gálatas 5:22'],misericordia:['Lamentaciones 3:22','Salmos 103:8','Miqueas 7:18','Lucas 6:36','Santiago 2:13'],pecado:['Romanos 3:23','Romanos 6:23','1 Juan 1:9','Isaías 59:2','Santiago 4:17'],espiritu:['Gálatas 5:22','Hechos 1:8','Romanos 8:14','Juan 14:26','Efesios 5:18'],vida:['Juan 10:10','Juan 14:6','Juan 6:35','Romanos 6:23','Juan 11:25'],luz:['Juan 8:12','Salmos 119:105','Mateo 5:14','Juan 1:9','Isaías 9:2'],consuelo:['2 Corintios 1:3','Salmos 23:4','Isaías 41:10','Mateo 11:28','Apocalipsis 21:4']};
 function renderConcChips(){var box=document.getElementById('concChips');if(!box||box.innerHTML)return;box.innerHTML=Object.keys(CONC_INDEX).map(function(w){return '<button type="button" class="wchip" onclick="concQuick(\''+w+'\')">'+w+'</button>'}).join('')}
 function concQuick(w){document.getElementById('concInput').value=w;concSearch()}
-function concSearch(){var inp=document.getElementById('concInput');var raw=(inp.value||'').trim();var box=document.getElementById('concResults');var msg=document.getElementById('concMsg');if(raw.length<3){msg.textContent='Escribe una palabra de al menos 3 letras.';box.innerHTML='';return}var key=normName(raw);var refs=CONC_INDEX[key];msg.textContent='Buscando «'+raw+'»…';box.innerHTML='';if(refs&&refs.length){concRenderRefs(refs,raw);return}/* Búsqueda en los capítulos ya abiertos en este dispositivo + intento con el buscador de la versión */var found=[];Object.keys(chapCache).forEach(function(k){var parts=k.split('|')[1].split('-');var bk=+parts[0],cp=+parts[1];chapCache[k].verses.forEach(function(v){if(normName(v.text).indexOf(key)>=0)found.push({book:bk,chap:cp,verse:v.verse,ref:(bookById(bk)?bookById(bk).name:'')+' '+cp+':'+v.verse,text:v.text})})});if(found.length){msg.textContent=found.length+' resultado'+(found.length>1?'s':'')+' en los capítulos que ya abriste. Para una búsqueda en toda la Biblia, prueba con las palabras sugeridas arriba.';box.innerHTML=found.map(concItemHtml).join('');return}(isLocalVer(curVer)?bibLocalSearch(curVer,raw):apiGet('/bibles/'+curVer+'/search?query='+encodeURIComponent(raw)+'&limit=20')).then(function(d){var vs=(d&&d.verses)||[];if(!vs.length)throw new Error('none');msg.textContent=vs.length+' resultados para «'+raw+'» en '+verObj().name+'.';box.innerHTML=vs.map(function(v){var rf=v.reference||'';var p=parseRef(rf);return '<div class="item"><h4>'+esc(rf)+'</h4><p style="color:var(--ink)">'+esc((v.text||'').trim())+'</p>'+(p?'<button class="btn teal btnsm" style="margin-top:8px" onclick="goCrossRef('+p.book+','+p.chap+','+p.verse+')">Leer en contexto →</button>':'')+'</div>'}).join('')}).catch(function(){msg.textContent='No encontré «'+raw+'» en el índice rápido ni en los capítulos ya abiertos. Prueba con una de las palabras sugeridas (amor, fe, gracia, paz…) o abre primero los capítulos donde crees que aparece y vuelve a buscar.';box.innerHTML=''})}
+function concSearch(){var inp=document.getElementById('concInput');var raw=(inp.value||'').trim();var box=document.getElementById('concResults');var msg=document.getElementById('concMsg');if(raw.length<3){msg.textContent='Escribe una palabra de al menos 3 letras.';box.innerHTML='';return}msg.textContent='Buscando «'+raw+'» en '+verObj().name+'…';box.innerHTML='';bibTextSearch(raw,curVer).then(function(items){if(!items.length){msg.textContent='Sin coincidencias para «'+raw+'» en '+verObj().name+'.';return}msg.textContent=items.length+' resultado'+(items.length>1?'s':'')+' para «'+raw+'» en '+verObj().name+'. Toca «Leer en contexto» para abrir el capítulo.';box.innerHTML=items.map(bibSearchItemHtml).join('')}).catch(function(){msg.textContent='No se pudo buscar. Revisa tu conexión e inténtalo de nuevo.'})}
 function concItemHtml(it){return '<div class="item"><h4>'+esc(it.ref)+'</h4><p style="color:var(--ink)">'+esc(it.text)+'</p><button class="btn teal btnsm" style="margin-top:8px" onclick="goCrossRef('+it.book+','+it.chap+','+it.verse+')">Leer en contexto →</button></div>'}
 function concRenderRefs(refs,word){var msg=document.getElementById('concMsg');var box=document.getElementById('concResults');Promise.all(refs.map(function(r){var p=parseRef(r);if(!p)return Promise.resolve(null);return getChapter(p.book,p.chap).then(function(d){var tx='';d.verses.forEach(function(x){if(x.verse===p.verse)tx=x.text});return{book:p.book,chap:p.chap,verse:p.verse,ref:r,text:tx}}).catch(function(){return{book:p.book,chap:p.chap,verse:p.verse,ref:r,text:''}})})).then(function(list){list=list.filter(Boolean);msg.textContent=list.length+' versículos con «'+word+'» — toca «Leer en contexto» para abrir el capítulo completo.';box.innerHTML=list.map(concItemHtml).join('')})}
 /* ---------- 4) DICCIONARIO BÍBLICO ---------- */
