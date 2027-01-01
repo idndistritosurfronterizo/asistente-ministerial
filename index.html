@@ -145,6 +145,18 @@ textarea{min-height:90px} label{font-size:13px;font-weight:700;display:block;mar
 #himnario .bigsearch{background:#fdf6e9;border-color:#d9a441;color:#2a1215;box-shadow:inset 0 1px 3px rgba(87,16,29,.18)}
 #himnario .bigsearch::placeholder{color:#8a6a5e}
 #himnario .bigsearch:focus{outline:2px solid #e8c584;outline-offset:1px}
+.hymnsearchwrap{position:relative}
+.hymnsearchwrap .bigsearch{width:100%;box-sizing:border-box;padding-right:58px}
+.hymnkeybtn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:10px;background:#7B1E2B;color:#fdf6e9;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.hymnkeybtn:active{background:#57101d}
+.hymnkeypad{display:none;margin-top:10px;background:#fdf8ee;border:1px solid #e6cf9e;border-radius:16px;padding:12px;box-shadow:0 4px 14px rgba(40,4,10,.25)}
+.hymnkeypad.open{display:block}
+.hymnkeypad .hkdisp{text-align:center;font-size:28px;font-weight:700;color:#7B1E2B;min-height:38px;letter-spacing:2px}
+.hymnkeypad .hkgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.hymnkeypad .hkgrid button{min-height:56px;border:1px solid #d9c391;border-radius:12px;background:#fffdf6;color:#4a0f1c;font-size:24px;font-weight:700;cursor:pointer}
+.hymnkeypad .hkgrid button:active{background:#fbeec3}
+.hymnkeypad .hkgrid .hkenter{background:#7B1E2B;color:#fdf6e9;border-color:#7B1E2B;font-size:20px}
+.hymnkeypad .hkmsg{text-align:center;color:#8a2432;min-height:20px;margin-top:8px;font-size:14px}
 #himnario .hymncount{color:#f3e3c8}
 #himnario .hitem{background:#fdf8ee;border-color:#e6cf9e;color:#2a1215;box-shadow:0 2px 6px rgba(40,4,10,.25)}
 #himnario .hitem:hover{border-color:#d9a441;background:#fffaf0}
@@ -918,7 +930,17 @@ body.help-open{overflow:hidden}
 <!-- HIMNARIO: buscador a pantalla completa, 424 himnos -->
 <section class="sec fullsec" id="himnario">
 <div id="hymnListView">
-<input class="bigsearch" id="hymnSearch" placeholder="🎵 Buscar por nombre o número…" autocomplete="off">
+<div class="hymnsearchwrap"><input class="bigsearch" id="hymnSearch" placeholder="🎵 Buscar por nombre o número…" autocomplete="off"><button type="button" class="hymnkeybtn" id="hymnKeyBtn" onclick="toggleHymnKeypad()" aria-label="Tablero numérico para poner el número del himno" aria-expanded="false">▦</button></div>
+<div class="hymnkeypad" id="hymnKeypad" aria-label="Tablero numérico del himno">
+<div class="hkdisp" id="hymnKeyDisp">—</div>
+<div class="hkgrid">
+<button type="button" onclick="hymnKey('1')">1</button><button type="button" onclick="hymnKey('2')">2</button><button type="button" onclick="hymnKey('3')">3</button>
+<button type="button" onclick="hymnKey('4')">4</button><button type="button" onclick="hymnKey('5')">5</button><button type="button" onclick="hymnKey('6')">6</button>
+<button type="button" onclick="hymnKey('7')">7</button><button type="button" onclick="hymnKey('8')">8</button><button type="button" onclick="hymnKey('9')">9</button>
+<button type="button" onclick="hymnKey('back')" aria-label="Retroceder">⌫</button><button type="button" onclick="hymnKey('0')">0</button><button type="button" class="hkenter" onclick="hymnKey('enter')" aria-label="Enter, abrir himno">⏎</button>
+</div>
+<div class="hkmsg" id="hymnKeyMsg"></div>
+</div>
 <div class="hymnrow"><button class="btn ghost" id="hymnFavFilter" onclick="toggleHymnFavFilter()">⭐ Favoritos</button><span class="hymncount" id="hymnCount"></span></div>
 <div class="list" id="hymnList"></div>
 </div>
@@ -2996,6 +3018,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeHymnPre
 function openHymn(n){if(n<1||n>424)return;closeHymnPresentation();curHymn=n;curHymnData=null;document.getElementById('himnario').classList.add('hymn-open');document.getElementById('hymnListView').style.display='none';document.getElementById('hymnDetail').style.display='block';window.scrollTo({top:0,behavior:'smooth'});document.getElementById('hdNum').textContent='Himno '+n;document.getElementById('hdTitle').textContent=n+' - '+hymnTitle(n);document.getElementById('hdTopTitle').textContent=n+' - '+hymnTitle(n);document.getElementById('hdPresentBtn').disabled=true;updHymnFavBtn();applyHymnFont();document.getElementById('hdPrev').disabled=n<=1;document.getElementById('hdNext').disabled=n>=424;if(hymnCache[n]){renderHymnData(hymnCache[n]);return}document.getElementById('hdBody').innerHTML='<p style="color:#777">Cargando la letra…</p>';fetch(PROXY+'/himno/'+n).then(function(r){if(!r.ok)throw new Error('http');return r.json()}).then(function(d){if(!d||!d.estrofas)throw new Error('api');hymnCache[n]=d;lsSet('pn_hymn_cache',hymnCache);if(curHymn===n)renderHymnData(d)}).catch(function(){if(curHymn===n)document.getElementById('hdBody').innerHTML='<p style="color:#777">Sin conexión: este himno todavía no está guardado en tu dispositivo. Conéctate una vez para abrirlo y quedará guardado para releerlo sin internet. <a href="#" onclick="openHymn('+n+');return false">Reintentar</a>.</p>'})}
 function closeHymn(){closeHymnPresentation();curHymnData=null;document.getElementById('himnario').classList.remove('hymn-open');document.getElementById('hymnDetail').style.display='none';document.getElementById('hymnListView').style.display='block';renderHymns();window.scrollTo({top:0,behavior:'smooth'})}
 renderHymns();document.getElementById('hymnSearch').addEventListener('input',renderHymns);
+var hymnKeyVal='';
+function updHymnKeyDisp(){var d=document.getElementById('hymnKeyDisp');if(d)d.textContent=hymnKeyVal||'—';var m=document.getElementById('hymnKeyMsg');if(m)m.textContent=''}
+function toggleHymnKeypad(){var k=document.getElementById('hymnKeypad'),b=document.getElementById('hymnKeyBtn');if(!k)return;var open=k.classList.toggle('open');if(b)b.setAttribute('aria-expanded',open?'true':'false');if(open){hymnKeyVal='';updHymnKeyDisp()}}
+function closeHymnKeypad(){var k=document.getElementById('hymnKeypad'),b=document.getElementById('hymnKeyBtn');if(k)k.classList.remove('open');if(b)b.setAttribute('aria-expanded','false')}
+function hymnKey(k){var m=document.getElementById('hymnKeyMsg');if(k==='back'){hymnKeyVal=hymnKeyVal.slice(0,-1);updHymnKeyDisp();return}if(k==='enter'){var n=parseInt(hymnKeyVal,10);if(!hymnKeyVal||isNaN(n)||n<1||n>424){if(m)m.textContent='Pon un número del 1 al 424.';return}closeHymnKeypad();hymnKeyVal='';openHymn(n);return}if(hymnKeyVal.length>=3)return;hymnKeyVal+=k;updHymnKeyDisp();var s=document.getElementById('hymnSearch');if(s){s.value=hymnKeyVal;renderHymns()}}
 /* ===== Directorio de Ministros: leído en vivo de Firestore,
    la misma base de la app de asistencias (proyecto videoconferencia-bf1a6,
    colección asistencia-distrito, documento estado, campo "pastores").
