@@ -1657,54 +1657,132 @@ function sermonAtRef(ref){
   if(p&&p.verse){var bk=bookById(p.book);if(bk)return bk.name+' '+p.chap+':'+p.verse}
   return String(ref||'').trim();
 }
+function sermonAtWords(t){
+  return sermonAtNorm(String(t||'').replace(/<[^>]*>/g,' '))
+    .replace(/[^a-z0-9ñ ]+/g,' ').split(/\s+/).filter(Boolean);
+}
+var SERMON_AT_STOP={el:1,la:1,los:1,las:1,un:1,una:1,unos:1,unas:1,de:1,del:1,en:1,y:1,o:1,a:1,al:1,que:1,es:1,se:1,su:1,sus:1,mi:1,mis:1,tu:1,tus:1,con:1,por:1,para:1,lo:1,le:1,les:1,me:1,te:1,nos:1,no:1,si:1,como:1,mas:1,pero:1,cuando:1,donde:1,quien:1,este:1,esta:1,esto:1,ese:1,esa:1,eso:1,ha:1,he:1,han:1,son:1,fue:1,ser:1,ya:1,muy:1,tan:1};
+function sermonAtKeys(q){
+  var ws=sermonAtWords(q),keys=ws.filter(function(w){return w.length>=2&&!SERMON_AT_STOP[w]});
+  return keys.length?keys:ws.filter(function(w){return w.length>=2});
+}
+function sermonAtScore(text,q){
+  var tw=sermonAtWords(text),qw=sermonAtWords(q),keys=sermonAtKeys(q);
+  if(!tw.length||!qw.length)return 0;
+  var tset={},i,j;
+  tw.forEach(function(w){tset[w]=1});
+  var score=0,phrase=qw.join(' '),tphrase=tw.join(' ');
+  if(tphrase.indexOf(phrase)>=0)score+=1200+phrase.length*4;
+  /* Tramo más largo de palabras seguidas tal como se escribió */
+  var bestRun=0;
+  for(i=0;i<qw.length;i++){
+    var run=0;
+    for(j=0;j<tw.length;j++){
+      if(tw[j]===qw[i+run]){run++;if(run>bestRun)bestRun=run;if(i+run>=qw.length)break}
+      else run=(tw[j]===qw[i])?1:0;
+    }
+  }
+  score+=bestRun*bestRun*45;
+  var hit=0,pos=-1,ordered=0;
+  keys.forEach(function(k){
+    if(tset[k]){hit++;score+=35}
+    else if(k.length>=5&&tw.some(function(w){return w.indexOf(k.slice(0,5))===0||k.indexOf(w.slice(0,5))===0&&w.length>=5})){hit+=0.5;score+=14}
+    var p=tw.indexOf(k,pos+1);if(p>pos){ordered++;pos=p}
+  });
+  if(keys.length)score+=Math.round(160*hit/keys.length)+ordered*8;
+  return score;
+}
+function sermonAtGood(score,q){
+  var n=sermonAtWords(q).length;
+  return score>=900||(n<=3&&score>=260)||score>=430;
+}
 function sermonAtCandidates(q){
-  var words=q.split(/\s+/).filter(Boolean),out=[],seen={};
-  function push(s){s=s.trim();if(s.length>=3&&!seen[sermonAtNorm(s)]){seen[sermonAtNorm(s)]=1;out.push(s)}}
-  push(q);
-  for(var i=1;i<words.length-1;i++)push(words.slice(i).join(' '));
-  for(var j=words.length-1;j>=2;j--)push(words.slice(0,j).join(' '));
+  var words=sermonAtWords(q),keys=sermonAtKeys(q),out=[],seen={};
+  function push(s){s=String(s||'').trim();var n=sermonAtNorm(s);if(s.length>=3&&!seen[n]){seen[n]=1;out.push(s)}}
+  push(q.replace(/[.,;:!?]+$/,''));
+  if(keys.length&&keys.join(' ')!==sermonAtNorm(q))push(keys.join(' '));
+  if(keys.length>4)push(keys.slice(0,4).join(' '));
+  if(keys.length>=2){
+    var byLen=keys.slice().sort(function(a,b){return b.length-a.length});
+    var pair=[byLen[0],byLen[1]].sort(function(a,b){return keys.indexOf(a)-keys.indexOf(b)});
+    push(pair.join(' '));
+    push(byLen[0]);
+    if(byLen[1]&&byLen[1].length>=5)push(byLen[1]);
+  }
+  if(words.length>3)push(words.slice(0,3).join(' '));
   return out.slice(0,6);
 }
-function sermonAtSearchOnce(q){
-  if(typeof isLocalVer==='function'&&isLocalVer(curVer)){
-    /* Módulo local: las vocales van como comodín para que «deleitate»
-       encuentre «Deléitate» aunque se escriba sin acentos. */
-    return bibLocalDb(curVer).then(function(db){
-      var pat='%'+q.replace(/[\\%_]/g,'\\$&').replace(/[aeiouáéíóúü]/gi,'_')+'%';
-      var rows=bibRows(db,"SELECT Book,Chapter,Verse,Scripture FROM Bible WHERE Scripture LIKE ? ESCAPE '\\' LIMIT 40",[pat]);
-      return rows.map(function(r){var bk=bookById(+r.Book);return{reference:(bk?bk.name:'Libro '+r.Book)+' '+r.Chapter+':'+r.Verse,text:bibCleanVerse(r.Scripture)}});
-    });
-  }
-  return apiGet('/bibles/'+curVer+'/search?query='+encodeURIComponent(q)+'&limit=20')
+function sermonAtLocal(q){
+  /* Módulo local: se busca palabra por palabra (OR), no la frase pegada,
+     porque el texto del módulo puede traer códigos Strong u otras marcas
+     entre palabra y palabra («Todo<W3956> lo puedo…») y la frase exacta
+     nunca aparece. Las vocales van como comodín para los acentos.
+     Después cada versículo se puntúa ya limpio. */
+  var keys=sermonAtKeys(q).slice(0,8);
+  if(!keys.length)keys=sermonAtWords(q).slice(0,4);
+  return bibLocalDb(curVer).then(function(db){
+    var pats=keys.map(function(k){return '%'+k.replace(/[\\%_]/g,'\\$&').replace(/[aeiou]/g,'_')+'%'});
+    var cond=pats.map(function(){return "Scripture LIKE ? ESCAPE '\\'"}).join(' OR ');
+    var rank=pats.map(function(){return "(Scripture LIKE ? ESCAPE '\\')"}).join('+');
+    var rows=bibRows(db,'SELECT Book,Chapter,Verse,Scripture,('+rank+') AS hits FROM Bible WHERE '+cond+' ORDER BY hits DESC LIMIT 400',pats.concat(pats));
+    return rows.map(function(r){var bk=bookById(+r.Book);return{reference:(bk?bk.name:'Libro '+r.Book)+' '+r.Chapter+':'+r.Verse,text:bibCleanVerse(r.Scripture)}});
+  });
+}
+function sermonAtApi(ver,q){
+  return apiGet('/bibles/'+ver+'/search?query='+encodeURIComponent(q)+'&limit=20')
     .then(function(d){return (d&&d.verses)||[]});
 }
 function sermonAtSearch(){
-  var q=sermonAt.query,seq=++sermonAt.seq;
+  var q=sermonAt.query.replace(/[.,;:!?]+$/,'').trim(),seq=++sermonAt.seq;
   if(q.length<3){sermonAtShow('<div class="atmsg">Sigue escribiendo parte del versículo…</div>');return}
   sermonAtShow('<div class="atmsg">Buscando «'+esc(q)+'» en '+(typeof verObj==='function'?esc(verObj().name):'la Biblia cargada')+'…</div>');
-  var cands=sermonAtCandidates(q),found=[],seen={};
+  var found=[],seen={};
+  function add(vs,note){
+    (vs||[]).forEach(function(v){
+      var ref=sermonAtRef(v.reference||'');if(!ref||seen[ref])return;seen[ref]=1;
+      var text=String(v.text||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+      found.push({ref:ref,text:text,note:note||'',score:sermonAtScore(text,q)});
+    });
+    found.sort(function(a,b){return b.score-a.score});
+  }
+  function best(){return found.length?found[0].score:0}
+  function finish(){
+    if(seq!==sermonAt.seq||!sermonAt.ed)return;
+    var items=found.filter(function(it){return it.score>=70}).slice(0,10);
+    if(!items.length){sermonAtShow('<div class="atmsg">Sin coincidencias para «'+esc(q)+'». Prueba con las palabras más conocidas del versículo, aunque no sea la frase completa.</div>');return}
+    sermonAt.items=items;sermonAt.sel=0;
+    sermonAtShow(items.map(function(it,ix){
+      return '<button type="button" class="sermon-atitem'+(ix===0?' sel':'')+'" data-ix="'+ix+'"><b>'+esc(it.ref)+(it.note?' <small>('+esc(it.note)+')</small>':'')+'</b><span>'+esc(it.text)+'</span></button>';
+    }).join(''));
+    Array.prototype.forEach.call(document.querySelectorAll('#sermonAtPop .sermon-atitem'),function(btn){
+      btn.addEventListener('mousedown',function(e){e.preventDefault()});
+      btn.addEventListener('click',function(){sermonAtPick(+btn.getAttribute('data-ix'))});
+    });
+  }
+  if(typeof isLocalVer==='function'&&isLocalVer(curVer)){
+    sermonAtLocal(q).then(function(vs){if(seq!==sermonAt.seq)return;add(vs);finish()})
+      .catch(function(){if(seq===sermonAt.seq)finish()});
+    return;
+  }
+  var cands=sermonAtCandidates(q);
+  function fallback(i){
+    /* Si en la versión elegida la redacción es otra y no salió nada bueno,
+       se identifica la cita en RV 1909 / NVI 2025; al insertarla se abre
+       en la versión elegida como cualquier cita. */
+    var vers=['592420522e16049f-01','01c25b8715dbb632-01'].filter(function(v){return v!==curVer});
+    if(i>=vers.length||sermonAtGood(best(),q)){finish();return}
+    var keys=sermonAtKeys(q).join(' ')||q;
+    sermonAtApi(vers[i],keys).then(function(vs){
+      if(seq!==sermonAt.seq)return;
+      var nm=vers[i]==='592420522e16049f-01'?'RV 1909':'NVI 2025';
+      add(vs,nm);fallback(i+1);
+    }).catch(function(){fallback(i+1)});
+  }
   function next(i){
     if(seq!==sermonAt.seq||!sermonAt.ed)return;
-    if(found.length>=10||i>=cands.length){
-      if(!found.length){sermonAtShow('<div class="atmsg">Sin coincidencias para «'+esc(q)+'». Prueba con menos palabras o con otra parte del versículo.</div>');return}
-      var nq=sermonAtNorm(q);
-      found.sort(function(a,b){return (sermonAtNorm(b.text).indexOf(nq)>=0)-(sermonAtNorm(a.text).indexOf(nq)>=0)});
-      sermonAt.items=found.slice(0,10);sermonAt.sel=0;
-      sermonAtShow(sermonAt.items.map(function(it,ix){
-        return '<button type="button" class="sermon-atitem'+(ix===0?' sel':'')+'" data-ix="'+ix+'"><b>'+esc(it.ref)+'</b><span>'+esc(it.text)+'</span></button>';
-      }).join(''));
-      Array.prototype.forEach.call(document.querySelectorAll('#sermonAtPop .sermon-atitem'),function(btn){
-        btn.addEventListener('mousedown',function(e){e.preventDefault()});
-        btn.addEventListener('click',function(){sermonAtPick(+btn.getAttribute('data-ix'))});
-      });
-      return;
-    }
-    sermonAtSearchOnce(cands[i]).then(function(vs){
-      (vs||[]).forEach(function(v){
-        var ref=sermonAtRef(v.reference||'');if(!ref||seen[ref])return;seen[ref]=1;
-        found.push({ref:ref,text:String(v.text||'').replace(/\s+/g,' ').trim()});
-      });
-      next(i+1);
+    if(i>=cands.length||sermonAtGood(best(),q)){fallback(0);return}
+    sermonAtApi(curVer,cands[i]).then(function(vs){
+      if(seq!==sermonAt.seq)return;add(vs);next(i+1);
     }).catch(function(){next(i+1)});
   }
   next(0);
