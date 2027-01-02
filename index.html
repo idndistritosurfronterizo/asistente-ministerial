@@ -535,7 +535,7 @@ body.biblia-mode #barTitle{display:none}
 .bibmore button:hover,.bibmore button.active{background:var(--teal2)}
 .reader-simple{background:transparent;border:0;box-shadow:none;padding:2px 2px 8px;margin-bottom:0}
 .reader-head{display:flex;align-items:flex-start;gap:8px;margin:2px 0 18px}
-.reader-title{flex:1 1 auto;min-width:0}
+.reader-title{flex:1 1 auto;min-width:0}.reader-titlerow{display:flex;align-items:center;gap:4px}.reader-titlerow .reader-icon{width:42px;height:42px;min-height:42px;font-size:23px}
 .reader-title h3{font-size:30px;line-height:1.08;letter-spacing:-.02em}
 .reader-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px;color:var(--mut);font-size:14.5px}
 .readpill{display:inline-flex;align-items:center;background:var(--teal2);color:#087f76;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
@@ -750,14 +750,12 @@ body.help-open{overflow:hidden}
 <nav class="bibtopnav" id="bibTopNav" aria-label="Secciones de lectura">
 <button class="bibtopbtn active" id="subBusqBtn" onclick="bibliaTab('busqueda')">Lectura</button>
 <button class="bibtopbtn plan" id="subPlanBtn" onclick="bibliaTab('plan')">Plan 1 año</button>
-<button class="bibtopbtn conc" id="subConcBtn" onclick="bibliaTab('concordancia')">Concordancia</button>
 <button class="bibtopbtn stats" id="subEstBtn" onclick="bibliaTab('estadisticas')">Estadísticas</button>
 <button class="bibtopbtn bibmorebtn" id="bibMoreBtn" onclick="bibToggleMore(event)" aria-label="Más opciones" aria-haspopup="menu" aria-expanded="false">⋮</button>
 </nav>
 <button class="iconbtn" type="button" title="Sincronizar" aria-label="Sincronizar" onclick="go('cuenta')" style="margin-left:auto;font-size:17px;width:38px;min-width:38px">🔄</button>
 </div></header>
 <div class="bibmore" id="bibMoreMenu" role="menu" aria-label="Más opciones">
-<button id="subBuscarBtn" onclick="bibliaTab('buscar')">🔎 Buscar texto</button>
 <button id="subCompararBtn" onclick="bibliaTab('comparar')">⚖️ Comparar</button>
 <button id="subFavBtn" onclick="bibliaTab('favoritos')">⭐ Favoritos</button>
 <button id="subNotasBtn" onclick="bibliaTab('notas')">📝 Mis notas</button>
@@ -1270,6 +1268,7 @@ body.help-open{overflow:hidden}
 <!-- Menú secundario al seleccionar texto: nota, referencias, favorito y resaltado -->
 <div class="selbar" id="bibSelBar" role="menu" aria-label="Opciones del texto seleccionado">
 <div class="selacts"><button type="button" class="selact" onclick="bibSelCreate()">✎ Nota</button><button type="button" class="selact" onclick="bibSelCrossRefs()">🔗 Referencias</button><button type="button" class="selact" onclick="bibSelFavorite()">☆ Favorito</button></div>
+<div class="selacts" style="grid-template-columns:1fr 1fr"><button type="button" class="selact" onclick="bibSelCompare()">⚖️ Comparar</button><button type="button" class="selact" onclick="bibSelNotes()">📝 Mis notas</button></div>
 <div class="selhl"><span>Resaltar</span><button type="button" class="swatch c-y" onclick="bibApplyHl('y')" aria-label="Resaltar en amarillo" title="Amarillo"></button><button type="button" class="swatch c-g" onclick="bibApplyHl('g')" aria-label="Resaltar en verde" title="Verde"></button><button type="button" class="swatch c-p" onclick="bibApplyHl('p')" aria-label="Resaltar en rosa" title="Rosa"></button><button type="button" class="swatch c-b" onclick="bibApplyHl('b')" aria-label="Resaltar en azul" title="Azul"></button><button type="button" class="swatch c-o" onclick="bibApplyHl('o')" aria-label="Resaltar en naranja" title="Naranja"></button></div>
 </div>
 <div class="selbar" id="auxSelBar" role="menu" aria-label="Opciones del texto seleccionado en comentario o diccionario">
@@ -2360,7 +2359,7 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 var chapPending={};function getChapter(b,c){var k=curVer+'|'+(isLocalVer(curVer)&&bibShowStrong?'S|':'')+b+'-'+c;if(chapCache[k])return Promise.resolve(chapCache[k]);if(chapPending[k])return chapPending[k];var pr=isLocalVer(curVer)?bibLocalChapter(curVer,b,c):apiGet('/bibles/'+curVer+'/chapters/'+CODES[b-1]+'.'+c+'?content-type=text&include-verse-numbers=true').then(function(d){var parsed=parseContent(d.content);parsed.copyright=d.copyright||'';return parsed});chapPending[k]=pr.then(function(parsed){chapCache[k]=parsed;delete chapPending[k];return parsed},function(e){delete chapPending[k];throw e});return chapPending[k]}
 function fillBooks(){var sel=document.getElementById('bookSel');sel.innerHTML='';var at=document.createElement('optgroup');at.label='Antiguo Testamento';var nt=document.createElement('optgroup');nt.label='Nuevo Testamento';BOOKS.forEach(function(b){var o=document.createElement('option');o.value=b.bookid;o.textContent=b.name;(b.bookid<=39?at:nt).appendChild(o)});sel.appendChild(at);sel.appendChild(nt);sel.value=curBook}
 function fillChaps(){var b=bookById(curBook),sel=document.getElementById('chapSel');sel.innerHTML='';for(var i=1;i<=b.chapters;i++){var o=document.createElement('option');o.value=i;o.textContent=i;sel.appendChild(o)}sel.value=curChap}
-function bibReaderHeadHtml(b,c,verName){var on=READ[curBook]&&READ[curBook][curChap];return '<div class="reader-head"><div class="reader-title"><h3>'+esc(b.name)+'</h3><div class="reader-sub"><span>Capítulo '+c+'</span>'+(on?'<span class="readpill" id="readPill">Leído</span>':'<span class="readpill" id="readPill" style="display:none">Leído</span>')+(verName?'<span>'+esc(verName)+'</span>':'')+'</div></div><div class="reader-actions"><button type="button" class="reader-icon" id="readerPlayBtn" onclick="bibAudioPlay()" aria-label="Escuchar el capítulo" title="Escuchar el capítulo">▶</button><button type="button" class="reader-icon" onclick="bibToggleQuick()" aria-label="Buscar libro y capítulo" title="Buscar libro y capítulo">🔍</button></div><button type="button" class="reader-icon" onclick="bibToggleReaderTools()" aria-label="Versiones de Biblia" title="Versiones de Biblia">⋮</button></div>'}
+function bibReaderHeadHtml(b,c,verName){var on=READ[curBook]&&READ[curBook][curChap];return '<div class="reader-head"><div class="reader-title"><div class="reader-titlerow"><h3>'+esc(b.name)+'</h3><button type="button" class="reader-icon" onclick="bibToggleQuick()" aria-label="Buscar libro y capítulo" title="Buscar libro y capítulo">📖</button></div><div class="reader-sub"><span>Capítulo '+c+'</span>'+(on?'<span class="readpill" id="readPill">Leído</span>':'<span class="readpill" id="readPill" style="display:none">Leído</span>')+(verName?'<span>'+esc(verName)+'</span>':'')+'</div></div><div class="reader-actions"><button type="button" class="reader-icon" id="readerPlayBtn" onclick="bibAudioPlay()" aria-label="Escuchar el capítulo" title="Escuchar el capítulo">▶</button><button type="button" class="reader-icon" onclick="bibliaTab(\'buscar\')" aria-label="Buscar texto" title="Buscar texto">🔍</button></div><button type="button" class="reader-icon" onclick="bibToggleReaderTools()" aria-label="Versiones de Biblia" title="Versiones de Biblia">⋮</button></div>'}
 function updMarkBtn(){var btn=document.getElementById('markReadBtn'),on=READ[curBook]&&READ[curBook][curChap];if(btn){btn.textContent=on?'✓ Capítulo leído — toca para desmarcar':'Marcar capítulo como leído';btn.className=on?'btn ghost':'btn teal';btn.style.width='100%';btn.style.marginTop='12px'}var pill=document.getElementById('readPill');if(pill)pill.style.display=on?'':'none'}
 function renderChapter(d){curChapData=d;var b=bookById(curBook);document.getElementById('readerHead').innerHTML=bibReaderHeadHtml(b,curChap,verObj().name);document.getElementById('readerBody').innerHTML=(d.head?'<p class="chead">'+esc(d.head)+'</p>':'')+d.verses.map(function(v){return '<p data-bverse="'+v.verse+'"><span class="vnum">'+v.verse+'.</span><span class="vs'+(v.verse===hlVerse?' hl':'')+'">'+(v.html||bibTextWithMarks(v.text,curBook,curChap,v.verse))+'</span></p>'}).join('');showCopyright(d.copyright);updMarkBtn();(function(rb,rc){setTimeout(function(){if(curBook===rb&&curChap===rc)bibRenderCommentary()},250)})(curBook,curChap);if(hlVerse){var el=document.querySelector('#readerBody .hl');if(el)el.scrollIntoView({block:'center'})}}
 function loadChapter(b,c,hl,cb){if(typeof bibAudioStop==='function'&&(curBook!==b||curChap!==c))bibAudioStop();curBook=b;curChap=c;hlVerse=hl||0;document.getElementById('bookSel').value=b;fillChaps();var bk=bookById(b);document.getElementById('readerHead').innerHTML=bibReaderHeadHtml(bk,c,'');document.getElementById('readerBody').innerHTML='<p class="mut">Cargando '+bk.name+' '+c+'…</p>';var cbx=document.getElementById('commentaryBox');if(cbx)cbx.innerHTML='';getChapter(b,c).then(function(d){if(curBook===b&&curChap===c)renderChapter(d);if(cb)cb()}).catch(function(){if(curBook===b&&curChap===c)document.getElementById('readerBody').innerHTML='<p class="mut">No se pudo cargar el capítulo en esta versión. Tus notas y tu avance siguen guardados en este dispositivo. <a href="#" onclick="loadChapter('+b+','+c+');return false">Reintentar</a>.</p>'})}
@@ -2409,7 +2408,7 @@ function bibShowSelBar(rect,x,y){
   var left=(typeof x==='number')?x:(rect.left+rect.width/2);
   var half=Math.min(175,(window.innerWidth-20)/2);
   left=Math.min(Math.max(left,half+10),window.innerWidth-half-10);
-  var below=rect.top<205;
+  var below=rect.top<265;
   bar.classList.toggle('below',below);
   bar.style.left=left+'px';
   bar.style.top=(below?rect.bottom:Math.max(rect.top-12,66))+'px';
@@ -2417,6 +2416,8 @@ function bibShowSelBar(rect,x,y){
 }
 function bibSelCrossRefs(){if(!bibPendingSel)return;var p=bibPendingSel;bibHideSelBar();showCrossRefs(p.book,p.chap,p.verse)}
 function bibSelFavorite(){if(!bibPendingSel)return;var p=bibPendingSel;bibHideSelBar();bibOpenFav(p.book,p.chap,p.verse)}
+function bibSelCompare(){if(!bibPendingSel)return;var p=bibPendingSel;bibHideSelBar();bibCompareRef(p.ref)}
+function bibSelNotes(){bibHideSelBar();bibliaTab('notas')}
 function bibHideSelBar(){var bar=document.getElementById('bibSelBar');if(bar)bar.classList.remove('open')}
 function bibRefreshSelBar(){
   if(document.getElementById('noteModal').classList.contains('open'))return;
